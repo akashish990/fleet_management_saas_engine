@@ -79,7 +79,7 @@ func (s *AlertService) isOnCooldown(rule models.AlertRule, vehicleID uint) bool 
 	if rule.CooldownMinutes <= 0 {
 		return false
 	}
-	cutoff := time.Now().Add(-time.Duration(rule.CooldownMinutes) * time.Minute)
+	cutoff := time.Now().UTC().Add(-time.Duration(rule.CooldownMinutes) * time.Minute)
 	var count int64
 	s.db.Model(&models.AlertNotification{}).
 		Where("alert_rule_id = ? AND vehicle_id = ? AND triggered_at > ?", rule.ID, vehicleID, cutoff).
@@ -190,7 +190,7 @@ func (s *AlertService) evaluate(rule models.AlertRule, t *models.TelemetryData, 
 		base.Unit = "km/h"
 
 	case "low_battery":
-		battMv := float64(t.BatteryVoltageMv)
+		battMv := float64(t.BatteryVoltageV) * 1000
 		thresholdMv := threshold
 		if thresholdMv <= 0 {
 			thresholdMv = 3600 // default: 3.6V

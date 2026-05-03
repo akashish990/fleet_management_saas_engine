@@ -9,7 +9,8 @@ import {
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { subscriptionAdminAPI } from '../../api/endpoints'
 import { adminAPI } from '../../api/endpoints'
-import dayjs from 'dayjs'
+import { dayjs, formatTime } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 import { useState } from 'react'
 
 const { Title, Text } = Typography
@@ -31,6 +32,7 @@ const subStatusColor: Record<string, string> = {
 }
 
 export default function SubscriptionManagementPage() {
+  const userTz = useUserTimezone()
   const qc = useQueryClient()
   const [confirmModal, setConfirmModal]   = useState<any>(null)
   const [rejectModal, setRejectModal]     = useState<any>(null)
@@ -161,15 +163,15 @@ export default function SubscriptionManagementPage() {
       title: 'Payment Date',
       dataIndex: 'payment_date',
       key: 'date',
-      render: (v: string) => v ? dayjs(v).format('DD MMM YYYY') : '—',
+      render: (v: string) => v ? formatTime(v, 'DD MMM YYYY', userTz) : '—',
     },
     {
       title: 'Submitted',
       dataIndex: 'created_at',
       key: 'submitted',
       render: (v: string) => (
-        <Tooltip title={dayjs(v).format('DD MMM YYYY HH:mm')}>
-          {dayjs(v).fromNow()}
+        <Tooltip title={formatTime(v, 'DD MMM YYYY HH:mm', userTz)}>
+          {formatTime(v, 'DD MMM YYYY HH:mm', userTz)}
         </Tooltip>
       ),
     },
@@ -252,7 +254,7 @@ export default function SubscriptionManagementPage() {
       title: 'Start Date',
       dataIndex: 'start_date',
       key: 'start',
-      render: (v: string) => dayjs(v).format('DD MMM YYYY'),
+      render: (v: string) => formatTime(v, 'DD MMM YYYY', userTz),
     },
     {
       title: 'License Expires',
@@ -260,8 +262,8 @@ export default function SubscriptionManagementPage() {
       render: (_: any, r: any) => {
         const d = r.license_expires_at || r.end_date
         if (!d) return '—'
-        const isNear = dayjs(d).diff(dayjs(), 'days') <= 30
-        return <Text type={isNear ? 'danger' : undefined}>{dayjs(d).format('DD MMM YYYY')}</Text>
+        const isNear = dayjs.utc(d).diff(dayjs.utc(), 'days') <= 30
+        return <Text type={isNear ? 'danger' : undefined}>{formatTime(d, 'DD MMM YYYY', userTz)}</Text>
       },
     },
     {
@@ -449,7 +451,7 @@ export default function SubscriptionManagementPage() {
               <Descriptions.Item label="Payment Method">{confirmModal.payment_method}</Descriptions.Item>
               {confirmModal.payment_date && (
                 <Descriptions.Item label="Payment Date">
-                  {dayjs(confirmModal.payment_date).format('DD MMM YYYY')}
+                  {formatTime(confirmModal.payment_date, 'DD MMM YYYY', userTz)}
                 </Descriptions.Item>
               )}
               {confirmModal.notes && (
@@ -529,7 +531,7 @@ export default function SubscriptionManagementPage() {
               <Text code>{detailModal.reference_number || '—'}</Text>
             </Descriptions.Item>
             <Descriptions.Item label="Payment Date">
-              {detailModal.payment_date ? dayjs(detailModal.payment_date).format('DD MMM YYYY') : '—'}
+              {detailModal.payment_date ? formatTime(detailModal.payment_date, 'DD MMM YYYY', userTz) : '—'}
             </Descriptions.Item>
             <Descriptions.Item label="Receipt">
               {detailModal.receipt_url
@@ -542,7 +544,7 @@ export default function SubscriptionManagementPage() {
             </Descriptions.Item>
             {detailModal.confirmed_at && (
               <Descriptions.Item label="Reviewed At">
-                {dayjs(detailModal.confirmed_at).format('DD MMM YYYY HH:mm')}
+                {formatTime(detailModal.confirmed_at, 'DD MMM YYYY HH:mm', userTz)}
               </Descriptions.Item>
             )}
             {detailModal.rejection_reason && (
@@ -551,7 +553,7 @@ export default function SubscriptionManagementPage() {
               </Descriptions.Item>
             )}
             <Descriptions.Item label="Submitted">
-              {dayjs(detailModal.created_at).format('DD MMM YYYY HH:mm')}
+              {formatTime(detailModal.created_at, 'DD MMM YYYY HH:mm', userTz)}
             </Descriptions.Item>
           </Descriptions>
         )}

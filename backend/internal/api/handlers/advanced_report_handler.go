@@ -65,7 +65,7 @@ func (h *AdvancedReportHandler) RecordHistory(c *gin.Context) {
 	history := models.ReportHistory{
 		UserID:      userID,
 		ReportType:  req.ReportType,
-		GeneratedAt: time.Now(),
+		GeneratedAt: time.Now().UTC(),
 		Parameters:  models.JSON(paramsJSON),
 		RowCount:    req.RowCount,
 	}

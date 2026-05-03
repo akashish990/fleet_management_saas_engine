@@ -5,7 +5,8 @@ import L from 'leaflet'
 import { useQuery } from '@tanstack/react-query'
 import { vehiclesAPI, tripsAPI } from '../../api/endpoints'
 import { PlayCircleOutlined, PauseCircleOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
-import dayjs from 'dayjs'
+import { dayjs, formatTime } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 import MapOptionsPanel, {
   DEFAULT_MAP_OPTIONS, MapOptions, TILE_URLS, TILE_ATTRIBUTIONS,
 } from '../../components/common/MapOptionsPanel'
@@ -37,6 +38,7 @@ function ReplayController({ position }: { position?: [number, number] }) {
 }
 
 export default function RouteReplayPage() {
+  const userTz = useUserTimezone()
   const [vehicleId, setVehicleId] = useState<number | null>(null)
   const [tripId, setTripId] = useState<number | null>(null)
   const [date, setDate] = useState(dayjs())
@@ -137,7 +139,7 @@ export default function RouteReplayPage() {
               disabled={!vehicleId || trips.length === 0}
               options={trips.map((t: any) => ({
                 value: t.id,
-                label: `${dayjs(t.start_timestamp).format('HH:mm')} - ${t.status === 'ongoing' ? 'Ongoing' : dayjs(t.end_timestamp).format('HH:mm')} (${(t.distance_m / 1000).toFixed(1)} km)`,
+                label: `${formatTime(t.start_timestamp, 'HH:mm', userTz)} - ${t.status === 'ongoing' ? 'Ongoing' : formatTime(t.end_timestamp, 'HH:mm', userTz)} (${(t.distance_m / 1000).toFixed(1)} km)`,
               }))}
               onChange={loadRoute}
             />
@@ -205,7 +207,7 @@ export default function RouteReplayPage() {
               min={0}
               max={points.length - 1}
               onChange={setCurrentIdx}
-              tooltip={{ formatter: (v: any) => points[v] ? dayjs(points[v].timestamp).format('HH:mm:ss') : v }}
+              tooltip={{ formatter: (v: any) => points[v] ? formatTime(points[v].timestamp, 'HH:mm:ss', userTz) : v }}
               style={{ marginBottom: 12 }}
             />
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
@@ -238,7 +240,7 @@ export default function RouteReplayPage() {
               </div>
               {current && (
                 <Tag color="blue">
-                  {dayjs(current.timestamp).format('HH:mm:ss')} — {current.speed_kmh} km/h
+                  {formatTime(current.timestamp, 'HH:mm:ss', userTz)} — {current.speed_kmh} km/h
                 </Tag>
               )}
             </div>

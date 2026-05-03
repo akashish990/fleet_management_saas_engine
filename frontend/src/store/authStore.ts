@@ -12,7 +12,10 @@ interface User {
   is_admin: boolean
   role_id: number | null
   role?: { name: string; display_name: string }
+  country?: string
+  timezone?: string
 }
+
 
 interface AuthState {
   user: User | null
@@ -60,3 +63,6 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 )
+
+export const useUserTimezone = (): string =>
+  useAuthStore(s => s.user?.timezone || 'UTC')

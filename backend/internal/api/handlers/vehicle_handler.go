@@ -253,10 +253,13 @@ func (h *VehicleHandler) GetHistory(c *gin.Context) {
 	if limit > 20000 {
 		limit = 20000
 	}
-	db.Where("vehicle_id = ? AND timestamp BETWEEN ? AND ?", vehicle.ID, start, end).
-		Order("timestamp ASC").
-		Limit(limit).
-		Find(&telemetry)
+	// telemetry_data has no vehicle_id column — resolve via IMEI
+	if vehicle.IMEI != "" {
+		db.Where("imei = ? AND timestamp BETWEEN ? AND ?", vehicle.IMEI, start, end).
+			Order("timestamp ASC").
+			Limit(limit).
+			Find(&telemetry)
+	}
 
 	var alerts []models.AlertNotification
 	db.Where("vehicle_id = ? AND triggered_at BETWEEN ? AND ?", vehicle.ID, start, end).
@@ -295,6 +298,10 @@ func (h *VehicleHandler) GetHistory(c *gin.Context) {
 	var lastValid *HistoryPoint
 
 	for _, row := range telemetry {
+		rowOdometer := row.TotalOdometerM
+		if rowOdometer == 0 && row.OdometerM != 0 {
+			rowOdometer = row.OdometerM
+		}
 		point := HistoryPoint{
 			ID:          row.ID,
 			Timestamp:   row.Timestamp,
@@ -303,12 +310,12 @@ func (h *VehicleHandler) GetHistory(c *gin.Context) {
 			SpeedKmh:    row.SpeedKmh,
 			Ignition:    bool(row.Ignition),
 			Movement:    bool(row.Movement),
-			AngleDeg:    row.AngleDeg,
+			AngleDeg:    row.AngleDeg, // reads heading_deg via column tag
 			Satellites:  row.Satellites,
 			GsmSignal:   row.GsmSignal,
-			ExternalMv:  row.ExternalVoltageMv,
-			BatteryMv:   row.BatteryVoltageMv,
-			OdometerM:   row.OdometerM,
+			ExternalMv:  int(row.ExternalVoltageV * 1000), // convert volts → mv
+			BatteryMv:   int(row.BatteryVoltageV * 1000),  // convert volts → mv
+			OdometerM:   rowOdometer,
 			EventIoName: row.EventIoName,
 		}
 		if point.Latitude == 0 && point.Longitude == 0 {
@@ -398,5 +405,81 @@ func (h *VehicleHandler) AssignDevice(c *gin.Context) {
 		return
 	}
 
+	vehicleID, _ := strconv.ParseUint(id, 10, 64)
+
+	if req.DeviceID != nil {
+		// Copy the device IMEI onto the vehicle so telemetry can resolve it
+		var device models.Device
+		if err := db.Where("id = ?", *req.DeviceID).First(&device).Error; err == nil && device.IMEI != "" {
+			db.Model(&models.Vehicle{}).Where("id = ?", id).Update("imei", device.IMEI)
+			// Backfill last position from existing telemetry for this IMEI
+			backfillLastPosition(nil, uint(vehicleID), device.IMEI)
+		}
+	} else {
+		// Unassigning device — clear the IMEI
+		db.Model(&models.Vehicle{}).Where("id = ?", id).Update("imei", "")
+	}
+
 	c.JSON(http.StatusOK, models.MessageResponse("Device assigned successfully"))
+}
+
+// backfillLastPosition seeds vehicle_last_positions with the most recent telemetry
+// row for the given IMEI. Called after a device is assigned so the live map
+// shows the vehicle immediately without waiting for the next live packet.
+func backfillLastPosition(_ interface{}, vehicleID uint, imei string) {
+	gdb := database.GetDB()
+
+	var row struct {
+		Latitude         float64
+		Longitude        float64
+		AltitudeM        int16
+		HeadingDeg       int16
+		SpeedKmh         int16
+		Ignition         int8
+		Movement         int8
+		GsmSignal        int8
+		ExternalVoltageV float32
+		BatteryVoltageV  float32
+		TotalOdometerM   int64
+		Satellites       int8
+		Timestamp        time.Time
+	}
+
+	err := gdb.Raw(`
+		SELECT latitude, longitude, altitude_m, heading_deg, speed_kmh,
+		       ignition, movement, gsm_signal,
+		       COALESCE(external_voltage_v, 0) AS external_voltage_v,
+		       COALESCE(battery_voltage_v, 0)  AS battery_voltage_v,
+		       COALESCE(total_odometer_m, 0)   AS total_odometer_m,
+		       COALESCE(satellites, 0)         AS satellites,
+		       timestamp
+		FROM telemetry_data
+		WHERE imei = ?
+		ORDER BY timestamp DESC
+		LIMIT 1`, imei).Scan(&row).Error
+
+	if err != nil || row.Timestamp.IsZero() {
+		return
+	}
+
+	pos := models.VehicleLastPosition{
+		VehicleID:         vehicleID,
+		IMEI:              imei,
+		Latitude:          row.Latitude,
+		Longitude:         row.Longitude,
+		AltitudeM:         row.AltitudeM,
+		AngleDeg:          row.HeadingDeg,
+		SpeedKmh:          row.SpeedKmh,
+		Ignition:          row.Ignition == 1,
+		Movement:          row.Movement == 1,
+		GsmSignal:         row.GsmSignal,
+		ExternalVoltageMv: int(row.ExternalVoltageV * 1000),
+		BatteryVoltageMv:  int(row.BatteryVoltageV * 1000),
+		OdometerM:         row.TotalOdometerM,
+		Satellites:        row.Satellites,
+		Timestamp:         row.Timestamp.UTC(),
+		UpdatedAt:         time.Now().UTC(),
+	}
+
+	gdb.Save(&pos)
 }

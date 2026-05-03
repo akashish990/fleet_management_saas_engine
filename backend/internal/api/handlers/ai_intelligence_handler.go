@@ -53,7 +53,7 @@ func parseAITime(value string) (time.Time, error) {
 	layouts := []string{time.RFC3339, "2006-01-02 15:04:05", "2006-01-02"}
 	var lastErr error
 	for _, layout := range layouts {
-		parsed, err := time.ParseInLocation(layout, value, time.Local)
+		parsed, err := time.ParseInLocation(layout, value, time.UTC)
 		if err == nil {
 			if layout == "2006-01-02" {
 				return parsed, nil

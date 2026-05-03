@@ -1,8 +1,9 @@
-import { Card, Form, Input, Button, Typography, Avatar, Row, Col, Divider, message } from 'antd'
-import { UserOutlined, LockOutlined } from '@ant-design/icons'
+import { Card, Form, Input, Button, Typography, Avatar, Row, Col, Divider, message, Select, Tag } from 'antd'
+import { UserOutlined, LockOutlined, GlobalOutlined } from '@ant-design/icons'
 import { useAuthStore } from '../store/authStore'
 import { authAPI } from '../api/endpoints'
 import { useState } from 'react'
+import { COUNTRIES } from '../data/countries'
 
 const { Title, Text } = Typography
 
@@ -12,12 +13,23 @@ export default function ProfilePage() {
   const [pwForm] = Form.useForm()
   const [profileLoading, setProfileLoading] = useState(false)
   const [pwLoading, setPwLoading] = useState(false)
+  const [selectedTimezone, setSelectedTimezone] = useState<string>(user?.timezone || 'UTC')
 
   profileForm.setFieldsValue({
     first_name: user?.first_name,
     last_name: user?.last_name,
     phone: user?.phone,
+    country: user?.country,
+    timezone: user?.timezone || 'UTC',
   })
+
+  function handleCountryChange(countryCode: string) {
+    const found = COUNTRIES.find(c => c.code === countryCode)
+    if (found) {
+      profileForm.setFieldValue('timezone', found.timezone)
+      setSelectedTimezone(found.timezone)
+    }
+  }
 
   const handleUpdateProfile = async (values: any) => {
     setProfileLoading(true)
@@ -75,6 +87,11 @@ export default function ProfilePage() {
                 <Text type="secondary" style={{ fontSize: 12 }}>
                   {user?.is_admin ? '🔴 Administrator' : user?.role?.display_name || 'User'}
                 </Text>
+                {user?.timezone && user.timezone !== 'UTC' && (
+                  <div style={{ marginTop: 6 }}>
+                    <Tag icon={<GlobalOutlined />} color="blue">{user.timezone}</Tag>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -98,9 +115,54 @@ export default function ProfilePage() {
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item name="timezone" label="Timezone">
-                    <Input placeholder="UTC" />
+                  <Form.Item name="country" label="Country">
+                    <Select
+                      showSearch
+                      allowClear
+                      placeholder="Select your country"
+                      onChange={handleCountryChange}
+                      filterOption={(input, option) =>
+                        (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
+                      }
+                      options={COUNTRIES.map(c => ({ value: c.code, label: c.name }))}
+                    />
                   </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item
+                    name="timezone"
+                    label={
+                      <span>
+                        Timezone
+                        <Text type="secondary" style={{ fontSize: 11, marginLeft: 8 }}>
+                          (auto-filled from country — all times in the app will display in this timezone)
+                        </Text>
+                      </span>
+                    }
+                  >
+                    <Select
+                      showSearch
+                      placeholder="Select timezone"
+                      onChange={setSelectedTimezone}
+                      filterOption={(input, option) =>
+                        (option?.value as string ?? '').toLowerCase().includes(input.toLowerCase())
+                      }
+                      options={[
+                        ...Array.from(new Set(COUNTRIES.map(c => c.timezone))).sort().map(tz => ({
+                          value: tz,
+                          label: tz,
+                        })),
+                      ]}
+                    />
+                  </Form.Item>
+                  {selectedTimezone && selectedTimezone !== 'UTC' && (
+                    <div style={{ marginBottom: 16, padding: '8px 12px', background: '#f0f9ff', borderRadius: 6, border: '1px solid #bae0ff' }}>
+                      <GlobalOutlined style={{ color: '#1677ff', marginRight: 6 }} />
+                      <Text style={{ fontSize: 12 }}>
+                        All timestamps will display in <strong>{selectedTimezone}</strong> timezone
+                      </Text>
+                    </div>
+                  )}
                 </Col>
               </Row>
               <Button
@@ -153,6 +215,32 @@ export default function ProfilePage() {
                 Change Password
               </Button>
             </Form>
+          </Card>
+
+          {/* Timezone info card */}
+          <Card
+            style={{ borderRadius: 12, border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', marginTop: 24 }}
+            title={<><GlobalOutlined /> Timezone Info</>}
+          >
+            <div style={{ marginBottom: 8 }}>
+              <Text type="secondary" style={{ fontSize: 12 }}>Current timezone</Text>
+              <br />
+              <Text strong>{user?.timezone || 'UTC'}</Text>
+            </div>
+            <div>
+              <Text type="secondary" style={{ fontSize: 12 }}>Country</Text>
+              <br />
+              <Text strong>
+                {user?.country
+                  ? COUNTRIES.find(c => c.code === user.country)?.name || user.country
+                  : '—'}
+              </Text>
+            </div>
+            <Divider style={{ margin: '12px 0' }} />
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              All dates and times across the application are stored in UTC and displayed in your selected timezone.
+              Changing your timezone takes effect immediately on the next page load.
+            </Text>
           </Card>
         </Col>
       </Row>

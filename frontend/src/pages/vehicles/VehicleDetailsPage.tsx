@@ -5,7 +5,9 @@ import { Button, Checkbox, DatePicker, Empty, Segmented, Slider, Spin, Typograph
 import { ArrowLeftOutlined, BellOutlined, EnvironmentOutlined, FileTextOutlined, PauseCircleFilled, PlayCircleFilled, ShareAltOutlined, UpOutlined } from '@ant-design/icons'
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
-import dayjs, { Dayjs } from 'dayjs'
+import { Dayjs } from 'dayjs'
+import { dayjs, formatTime } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 import { vehiclesAPI } from '../../api/endpoints'
 import MapOptionsPanel, {
   DEFAULT_MAP_OPTIONS, MapOptions, TILE_ATTRIBUTIONS, TILE_URLS,
@@ -123,6 +125,7 @@ function pointState(point: any) {
 export default function VehicleDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const userTz = useUserTimezone()
   const vehicleId = Number(id)
   const [tab, setTab] = useState<'live' | 'history'>('live')
   const [mapOptions, setMapOptions] = useState<MapOptions>(DEFAULT_MAP_OPTIONS)
@@ -441,7 +444,7 @@ export default function VehicleDetailsPage() {
                         {event.title}
                       </Text>
                       <Text style={{ color: '#475569', fontSize: 13, whiteSpace: 'nowrap' }}>
-                        {dayjs(event.time).format('MMM DD, hh:mm A')}
+                        {formatTime(event.time, 'MMM DD, HH:mm', userTz)}
                       </Text>
                     </div>
                     <div style={{ display: 'flex', gap: 10, marginTop: 9 }}>
@@ -465,7 +468,7 @@ export default function VehicleDetailsPage() {
                     )}
                     {event.endTime && (
                       <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
-                        Until {dayjs(event.endTime).format('MMM DD, hh:mm A')}
+                        Until {formatTime(event.endTime, 'MMM DD, HH:mm', userTz)}
                       </Text>
                     )}
                   </div>
@@ -529,7 +532,7 @@ export default function VehicleDetailsPage() {
             >
               <Popup>
                 <strong>{vehicleTitle(vehicle)}</strong><br />
-                {dayjs(playbackPoint.timestamp).format('DD MMM YYYY, hh:mm:ss A')}<br />
+                {formatTime(playbackPoint.timestamp, 'DD MMM YYYY, HH:mm:ss', userTz)}<br />
                 Speed: {playbackPoint.speed_kmh || 0} km/h<br />
                 {formatCoords(playbackPoint)}
               </Popup>
@@ -537,12 +540,12 @@ export default function VehicleDetailsPage() {
           )}
           {tab === 'history' && visibleAlertMarkers.map((alert: any, index: number) => (
             <Marker key={`derived-alert-${index}-${alert.time}`} position={[alert.point.latitude, alert.point.longitude]} icon={alertIcon}>
-              <Popup><strong>{alert.title}</strong><br />Speed: {alert.speed} km/h<br />{dayjs(alert.time).format('DD MMM YYYY, hh:mm A')}<br />{formatCoords(alert.point)}</Popup>
+              <Popup><strong>{alert.title}</strong><br />Speed: {alert.speed} km/h<br />{formatTime(alert.time, 'DD MMM YYYY, HH:mm', userTz)}<br />{formatCoords(alert.point)}</Popup>
             </Marker>
           ))}
           {tab === 'history' && showAlerts && alerts.map((alert: any) => (
             <Marker key={alert.id} position={[alert.latitude, alert.longitude]} icon={alertIcon}>
-              <Popup><strong>{alert.title}</strong><br />{alert.message}<br />{dayjs(alert.triggered_at).format('DD MMM YYYY, hh:mm A')}</Popup>
+              <Popup><strong>{alert.title}</strong><br />{alert.message}<br />{formatTime(alert.triggered_at, 'DD MMM YYYY, HH:mm', userTz)}</Popup>
             </Marker>
           ))}
           {tab === 'live' && livePosition && (
@@ -575,10 +578,10 @@ export default function VehicleDetailsPage() {
                   setIsPlaying(false)
                   setPlaybackIndex(Number(value))
                 }}
-                tooltip={{ formatter: (value) => points[value || 0] ? dayjs(points[value || 0].timestamp).format('hh:mm:ss A') : '' }}
+                tooltip={{ formatter: (value) => points[value || 0] ? formatTime(points[value || 0].timestamp, 'HH:mm:ss', userTz) : '' }}
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: -6 }}>
-                <Text style={{ fontSize: 11, color: '#64748B' }}>{playbackPoint ? dayjs(playbackPoint.timestamp).format('DD MMM, hh:mm:ss A') : 'No point'}</Text>
+                <Text style={{ fontSize: 11, color: '#64748B' }}>{playbackPoint ? formatTime(playbackPoint.timestamp, 'DD MMM, HH:mm:ss', userTz) : 'No point'}</Text>
                 <Text style={{ fontSize: 11, color: '#64748B' }}>{playbackPoint ? `${playbackPoint.speed_kmh || 0} km/h` : ''}</Text>
               </div>
             </div>

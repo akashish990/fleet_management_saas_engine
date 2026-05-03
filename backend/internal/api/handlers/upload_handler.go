@@ -84,7 +84,7 @@ func (h *UploadHandler) UploadFile(c *gin.Context) {
 		"filename":     filename,
 		"size":         header.Size,
 		"content_type": contentType,
-		"uploaded_at":  time.Now(),
+		"uploaded_at":  time.Now().UTC(),
 	}))
 }
 

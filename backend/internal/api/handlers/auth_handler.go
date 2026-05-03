@@ -47,7 +47,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	now := time.Now()
+	now := time.Now().UTC()
 	db.Model(&user).Update("last_login_at", now)
 
 	user.PasswordHash = ""
@@ -80,6 +80,11 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
+	timezone := req.Timezone
+	if timezone == "" {
+		timezone = "UTC"
+	}
+
 	createdBy := middleware.GetUserID(c)
 	user := models.User{
 		UUID:         uuid.New().String(),
@@ -89,6 +94,8 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		LastName:     req.LastName,
 		Phone:        req.Phone,
 		RoleID:       req.RoleID,
+		Country:      req.Country,
+		Timezone:     timezone,
 		IsActive:     true,
 		CreatedBy:    &createdBy,
 	}
@@ -127,6 +134,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 		FirstName string `json:"first_name"`
 		LastName  string `json:"last_name"`
 		Phone     string `json:"phone"`
+		Country   string `json:"country"`
 		Timezone  string `json:"timezone"`
 		Language  string `json:"language"`
 	}
@@ -140,6 +148,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 		"first_name": req.FirstName,
 		"last_name":  req.LastName,
 		"phone":      req.Phone,
+		"country":    req.Country,
 		"timezone":   req.Timezone,
 		"language":   req.Language,
 	}

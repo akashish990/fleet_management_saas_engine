@@ -163,7 +163,8 @@ type User struct {
 	LastLoginAt          *time.Time `json:"last_login_at"`
 	PasswordResetToken   string     `gorm:"size:255" json:"-"`
 	PasswordResetExpires *time.Time `json:"-"`
-	Timezone             string     `gorm:"size:50;default:'UTC'" json:"timezone"`
+	Country              string     `gorm:"size:100;default:''" json:"country"`
+	Timezone             string     `gorm:"size:100;default:'UTC'" json:"timezone"`
 	Language             string     `gorm:"size:10;default:'en'" json:"language"`
 	NotificationPrefs    JSON       `gorm:"type:json" json:"notification_prefs"`
 	CreatedBy            *uint      `json:"created_by"`
@@ -266,52 +267,54 @@ func (Vehicle) TableName() string { return "vehicles" }
 // ============================================================
 
 type TelemetryData struct {
-	ID                uint       `gorm:"primaryKey" json:"id"`
-	IMEI              string     `gorm:"size:20;not null;index" json:"imei"`
-	DeviceID          *uint      `json:"device_id"`
-	VehicleID         *uint      `json:"vehicle_id"`
-	Timestamp         time.Time  `gorm:"not null;index" json:"timestamp"`
-	Priority          int8       `gorm:"default:0" json:"priority"`
-	PriorityName      string     `gorm:"size:20" json:"priority_name"`
-	Longitude         float64    `json:"longitude"`
-	Latitude          float64    `json:"latitude"`
-	AltitudeM         int16      `gorm:"default:0" json:"altitude_m"`
-	AngleDeg          int16      `gorm:"default:0" json:"angle_deg"`
-	Satellites        int8       `gorm:"default:0" json:"satellites"`
-	SpeedKmh          int16      `gorm:"default:0" json:"speed_kmh"`
-	EventIoID         int        `gorm:"default:0" json:"event_io_id"`
-	EventIoName       string     `gorm:"size:100" json:"event_io_name"`
-	Ignition          FlexBool   `gorm:"default:false" json:"ignition"`
-	Movement          FlexBool   `gorm:"default:false" json:"movement"`
-	DataMode          int8       `gorm:"default:0" json:"data_mode"`
-	GsmSignal         int8       `gorm:"default:0" json:"gsm_signal"`
-	SleepMode         int8       `gorm:"default:0" json:"sleep_mode"`
-	Io6               int        `gorm:"default:0;column:io_6" json:"io_6"`
-	Io69              int8       `gorm:"default:0" json:"io_69"`
-	DigitalInput1     FlexBool   `gorm:"default:false" json:"digital_input_1"`
-	DigitalOutput1    FlexBool   `gorm:"default:false" json:"digital_output_1"`
-	DigitalInput2     FlexBool   `gorm:"default:false" json:"digital_input_2"`
-	DigitalInput3     FlexBool   `gorm:"default:false" json:"digital_input_3"`
-	Io252             int8       `gorm:"default:0" json:"io_252"`
-	Io181             int16      `gorm:"default:0" json:"io_181"`
-	Io182             int16      `gorm:"default:0" json:"io_182"`
-	ExternalVoltageMv int        `gorm:"default:0" json:"external_voltage_mv"`
-	GsmAreaCode       int        `gorm:"default:0" json:"gsm_area_code"`
-	BatteryVoltageMv  int        `gorm:"default:0" json:"battery_voltage_mv"`
-	BatteryCurrentMa  int        `gorm:"default:0" json:"battery_current_ma"`
-	AnalogInput1      int        `gorm:"default:0" json:"analog_input_1"`
-	AxisX             int        `gorm:"default:0" json:"axis_x"`
-	AxisY             int        `gorm:"default:0" json:"axis_y"`
-	AxisZ             int        `gorm:"default:0" json:"axis_z"`
-	ActiveGsmOperator int        `gorm:"default:0" json:"active_gsm_operator"`
-	TripOdometerM     int64      `gorm:"default:0" json:"trip_odometer_m"`
-	TotalOdometerM    int64      `gorm:"default:0" json:"total_odometer_m"`
-	OdometerM         int64      `gorm:"default:0" json:"odometer_m"`
-	ExtVoltageMv      int        `gorm:"default:0" json:"ext_voltage_mv"`
-	Ibutton           FlexString `gorm:"size:50" json:"ibutton"`
-	Codec             string     `gorm:"size:20" json:"codec"`
-	RawData           JSON       `gorm:"type:json" json:"raw_data,omitempty"`
-	CreatedAt         time.Time  `json:"created_at"`
+	ID           uint      `gorm:"primaryKey" json:"id"`
+	IMEI         string    `gorm:"size:20;not null;index" json:"imei"`
+	DeviceID     *uint     `gorm:"-" json:"device_id"`  // not a DB column — resolved in handler
+	VehicleID    *uint     `gorm:"-" json:"vehicle_id"` // not a DB column — resolved in handler
+	Timestamp    time.Time `gorm:"not null;index" json:"timestamp"`
+	Priority     int8      `gorm:"default:0" json:"priority"`
+	PriorityName string    `gorm:"-" json:"priority_name"` // no DB column
+	Longitude    float64   `json:"longitude"`
+	Latitude     float64   `json:"latitude"`
+	AltitudeM    int16     `gorm:"default:0" json:"altitude_m"`
+	// DB column is heading_deg; JSON keeps angle_deg for device/API compatibility
+	AngleDeg          int16   `gorm:"column:heading_deg;default:0" json:"angle_deg"`
+	Satellites        int8    `gorm:"default:0" json:"satellites"`
+	SpeedKmh          int16   `gorm:"default:0" json:"speed_kmh"`
+	EventIoID         int     `gorm:"default:0" json:"event_io_id"`
+	EventIoName       string  `gorm:"-" json:"event_io_name"` // no DB column
+	Ignition          FlexBool `gorm:"default:false" json:"ignition"`
+	Movement          FlexBool `gorm:"default:false" json:"movement"`
+	DataMode          int8    `gorm:"default:0" json:"data_mode"`
+	GsmSignal         int8    `gorm:"default:0" json:"gsm_signal"`
+	SleepMode         int8    `gorm:"default:0" json:"sleep_mode"`
+	Io6               int     `gorm:"-" json:"io_6"`   // no DB column
+	Io69              int8    `gorm:"-" json:"io_69"`  // no DB column
+	DigitalInput1     FlexBool `gorm:"default:false" json:"digital_input_1"`
+	DigitalOutput1    FlexBool `gorm:"default:false" json:"digital_output_1"`
+	DigitalInput2     FlexBool `gorm:"default:false" json:"digital_input_2"`
+	DigitalInput3     FlexBool `gorm:"default:false" json:"digital_input_3"`
+	Io252             int8    `gorm:"-" json:"io_252"` // no DB column
+	Io181             int16   `gorm:"-" json:"io_181"` // no DB column
+	Io182             int16   `gorm:"-" json:"io_182"` // no DB column
+	// DB stores volts; JSON field renamed to match — used by updateLastPosition (×1000 → mv)
+	ExternalVoltageV  float32 `gorm:"column:external_voltage_v;default:0" json:"external_voltage_v"`
+	GsmAreaCode       int     `gorm:"default:0" json:"gsm_area_code"`
+	BatteryVoltageV   float32 `gorm:"column:battery_voltage_v;default:0" json:"battery_voltage_v"`
+	BatteryCurrentMa  int     `gorm:"-" json:"battery_current_ma"` // DB col is battery_current_a
+	AnalogInput1      int     `gorm:"-" json:"analog_input_1"`     // DB col is analog_input_1_v
+	AxisX             int     `gorm:"-" json:"axis_x"`             // DB col is axis_x_mg
+	AxisY             int     `gorm:"-" json:"axis_y"`             // DB col is axis_y_mg
+	AxisZ             int     `gorm:"-" json:"axis_z"`             // DB col is axis_z_mg
+	ActiveGsmOperator int     `gorm:"default:0" json:"active_gsm_operator"`
+	TripOdometerM     int64   `gorm:"default:0" json:"trip_odometer_m"`
+	TotalOdometerM    int64   `gorm:"default:0" json:"total_odometer_m"`
+	OdometerM         int64   `gorm:"-" json:"odometer_m"` // no dedicated DB column; use total_odometer_m
+	ExtVoltageMv      int     `gorm:"-" json:"ext_voltage_mv"` // duplicate/legacy — no DB column
+	Ibutton           FlexString `gorm:"column:ibutton_id;size:50" json:"ibutton"` // DB col is ibutton_id
+	Codec             string  `gorm:"size:20" json:"codec"`
+	RawData           JSON    `gorm:"type:json" json:"raw_data,omitempty"`
+	CreatedAt         time.Time `json:"created_at"`
 }
 
 func (TelemetryData) TableName() string { return "telemetry_data" }
@@ -332,8 +335,8 @@ type VehicleLastPosition struct {
 	OdometerM         int64     `json:"odometer_m"`
 	Satellites        int8      `json:"satellites"`
 	Address           string    `gorm:"size:500" json:"address"`
-	Timestamp         time.Time `json:"timestamp"`
-	UpdatedAt         time.Time `json:"updated_at"`
+	Timestamp         time.Time `gorm:"autoUpdateTime:false" json:"timestamp"`
+	UpdatedAt         time.Time `gorm:"autoUpdateTime:false" json:"updated_at"`
 }
 
 func (VehicleLastPosition) TableName() string { return "vehicle_last_positions" }
@@ -480,7 +483,7 @@ type VehicleGroupAssignment struct {
 	ID             uint      `gorm:"primaryKey" json:"id"`
 	VehicleGroupID uint      `gorm:"not null;index" json:"vehicle_group_id"`
 	VehicleID      uint      `gorm:"not null;index" json:"vehicle_id"`
-	AssignedAt     time.Time `gorm:"autoCreateTime" json:"assigned_at"`
+	AssignedAt     time.Time `gorm:"autoCreateTime:false;default:CURRENT_TIMESTAMP" json:"assigned_at"`
 }
 
 func (VehicleGroupAssignment) TableName() string { return "vehicle_group_assignments" }
@@ -875,6 +878,8 @@ type RegisterUserRequest struct {
 	LastName  string `json:"last_name" binding:"required"`
 	Phone     string `json:"phone"`
 	RoleID    *uint  `json:"role_id"`
+	Country   string `json:"country"`
+	Timezone  string `json:"timezone"`
 }
 
 type AuthResponse struct {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Card, Button, Typography, Row, Col, Space, Tag, Modal,
   Table, Select, Tooltip, message, Spin, Badge, Tabs,
@@ -10,8 +10,8 @@ import {
 } from '@ant-design/icons'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { reportsAPI, vehiclesAPI, driversAPI, adminAPI } from '../../api/endpoints'
-import { useAuthStore } from '../../store/authStore'
-import dayjs from 'dayjs'
+import { useAuthStore, useUserTimezone } from '../../store/authStore'
+import { dayjs, formatTime } from '../../utils/time'
 import TimeRangeSelector, { TimeRange } from '../../components/common/TimeRangeSelector'
 
 const { Title, Text, Paragraph } = Typography
@@ -56,7 +56,8 @@ function exportToCSV(rows: any[], columns: ColDef[], filename: string) {
 
 // ─── Report Catalog ───────────────────────────────────────────────────────
 
-const REPORTS: ReportDef[] = [
+function getReports(userTz: string): ReportDef[] {
+  return [
   // ── Vehicle ──────────────────────────────────────────────────────────────
   {
     key: 'vehicle-summary',
@@ -88,8 +89,8 @@ const REPORTS: ReportDef[] = [
       { title: 'Vehicle No.', dataIndex: 'vehicle_number', key: 'vn' },
       { title: 'Vehicle Name', dataIndex: 'vehicle_name', key: 'vname' },
       { title: 'Driver', dataIndex: 'driver_name', key: 'drv' },
-      { title: 'Start Time', dataIndex: 'start_time', key: 'st', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
-      { title: 'End Time', dataIndex: 'end_time', key: 'et', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Start Time', dataIndex: 'start_time', key: 'st', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
+      { title: 'End Time', dataIndex: 'end_time', key: 'et', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Start Address', dataIndex: 'start_address', key: 'sa' },
       { title: 'End Address', dataIndex: 'end_address', key: 'ea' },
       { title: 'Distance (km)', dataIndex: 'distance_km', key: 'dist', render: v => v?.toFixed(1) },
@@ -127,8 +128,8 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle No.', dataIndex: 'vehicle_number', key: 'vn' },
       { title: 'Vehicle Name', dataIndex: 'vehicle_name', key: 'vname' },
-      { title: 'Ignition ON', dataIndex: 'ignition_on_time', key: 'on', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
-      { title: 'Ignition OFF', dataIndex: 'ignition_off_time', key: 'off', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Ignition ON', dataIndex: 'ignition_on_time', key: 'on', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
+      { title: 'Ignition OFF', dataIndex: 'ignition_off_time', key: 'off', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Duration (h)', dataIndex: 'duration_h', key: 'dur', render: v => v?.toFixed(2) },
       { title: 'Distance (km)', dataIndex: 'distance_km', key: 'dist', render: v => v?.toFixed(1) },
       { title: 'Start Address', dataIndex: 'start_address', key: 'addr' },
@@ -159,7 +160,7 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle No.', dataIndex: 'vehicle_number', key: 'vn' },
       { title: 'Vehicle Name', dataIndex: 'vehicle_name', key: 'vname' },
-      { title: 'Alert Time', dataIndex: 'alert_time', key: 'at', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Alert Time', dataIndex: 'alert_time', key: 'at', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Duration (min)', dataIndex: 'duration_min', key: 'dur', render: v => v?.toFixed(1) },
       { title: 'Location', dataIndex: 'location', key: 'loc' },
       { title: 'Severity', dataIndex: 'severity', key: 'sev', render: (v: string) => <Tag color={v === 'high' ? 'red' : v === 'medium' ? 'orange' : 'blue'}>{v}</Tag> },
@@ -175,10 +176,10 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle No.', dataIndex: 'vehicle_number', key: 'vn' },
       { title: 'Vehicle Name', dataIndex: 'vehicle_name', key: 'vname' },
-      { title: 'Alert Time', dataIndex: 'alert_time', key: 'at', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Alert Time', dataIndex: 'alert_time', key: 'at', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Idle (min)', dataIndex: 'idle_time_min', key: 'dur', render: v => v?.toFixed(1) },
-      { title: 'Trip Start', dataIndex: 'trip_start', key: 'ts', render: v => v ? dayjs(v).format('HH:mm') : '-' },
-      { title: 'Trip End', dataIndex: 'trip_end', key: 'te', render: v => v ? dayjs(v).format('HH:mm') : '-' },
+      { title: 'Trip Start', dataIndex: 'trip_start', key: 'ts', render: v => v ? formatTime(v, 'HH:mm', userTz) : '-' },
+      { title: 'Trip End', dataIndex: 'trip_end', key: 'te', render: v => v ? formatTime(v, 'HH:mm', userTz) : '-' },
     ],
     apiFn: reportsAPI.idlingOnTrips,
   },
@@ -191,8 +192,8 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle No.', dataIndex: 'vehicle_number', key: 'vn' },
       { title: 'Vehicle Name', dataIndex: 'vehicle_name', key: 'vname' },
-      { title: 'Stop Time', dataIndex: 'stop_time', key: 'st', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
-      { title: 'Resume Time', dataIndex: 'resume_time', key: 'rt', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Stop Time', dataIndex: 'stop_time', key: 'st', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
+      { title: 'Resume Time', dataIndex: 'resume_time', key: 'rt', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Duration (min)', dataIndex: 'duration_min', key: 'dur', render: v => v?.toFixed(1) },
       { title: 'Location', dataIndex: 'location', key: 'loc' },
     ],
@@ -217,7 +218,7 @@ const REPORTS: ReportDef[] = [
       },
       { title: 'Speed (km/h)', dataIndex: 'speed_kmh', key: 'spd' },
       { title: 'Driver', dataIndex: 'driver_name', key: 'drv' },
-      { title: 'Last Seen', dataIndex: 'last_seen', key: 'ls', render: v => v ? dayjs(v).format('DD MMM HH:mm') : '-' },
+      { title: 'Last Seen', dataIndex: 'last_seen', key: 'ls', render: v => v ? formatTime(v, 'DD MMM HH:mm', userTz) : '-' },
     ],
     apiFn: reportsAPI.currentStatus,
   },
@@ -231,8 +232,8 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle', key: 'v', dataIndex: 'vehicle_id', render: (_v: any, r: any) => r.vehicle?.name || r.vehicle?.registration_number || '-' },
       { title: 'Driver', key: 'd', dataIndex: 'driver_id', render: (_v: any, r: any) => r.driver ? `${r.driver.first_name} ${r.driver.last_name}` : '-' },
-      { title: 'Start', dataIndex: 'start_timestamp', key: 'st', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
-      { title: 'End', dataIndex: 'end_timestamp', key: 'et', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Start', dataIndex: 'start_timestamp', key: 'st', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
+      { title: 'End', dataIndex: 'end_timestamp', key: 'et', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Distance (km)', dataIndex: 'distance_m', key: 'dist', render: (v: number) => v ? (v / 1000).toFixed(1) : '0' },
       { title: 'Avg Speed', dataIndex: 'avg_speed_kmh', key: 'avg', render: v => `${v?.toFixed(1)} km/h` },
       { title: 'Max Speed', dataIndex: 'max_speed_kmh', key: 'max', render: (v: number) => <Text type={v > 120 ? 'danger' : undefined}>{v} km/h</Text> },
@@ -248,7 +249,7 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle', key: 'v', dataIndex: 'vehicle_id', render: (_v: any, r: any) => r.vehicle?.name || '-' },
       { title: 'Driver', key: 'd', dataIndex: 'driver_id', render: (_v: any, r: any) => r.driver ? `${r.driver.first_name} ${r.driver.last_name}` : '-' },
-      { title: 'Start', dataIndex: 'start_timestamp', key: 'st', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Start', dataIndex: 'start_timestamp', key: 'st', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Distance (km)', dataIndex: 'distance_m', key: 'dist', render: (v: number) => v ? (v / 1000).toFixed(1) : '0' },
       { title: 'Status', dataIndex: 'status', key: 'status', render: () => <Tag color="processing">Ongoing</Tag> },
     ],
@@ -263,7 +264,7 @@ const REPORTS: ReportDef[] = [
     columns: [
       { title: 'Vehicle No.', dataIndex: 'vehicle_number', key: 'vn' },
       { title: 'Driver', dataIndex: 'driver_name', key: 'drv' },
-      { title: 'Start', dataIndex: 'start_time', key: 'st', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Start', dataIndex: 'start_time', key: 'st', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Distance (km)', dataIndex: 'distance_km', key: 'dist', render: v => v?.toFixed(1) },
       { title: 'Avg Speed', dataIndex: 'avg_speed_kmh', key: 'avg', render: v => `${v?.toFixed(1)} km/h` },
       { title: 'Max Speed', dataIndex: 'max_speed_kmh', key: 'max', render: (v: number) => <Text type={v > 120 ? 'danger' : undefined}>{v} km/h</Text> },
@@ -377,7 +378,7 @@ const REPORTS: ReportDef[] = [
         title: 'Event', dataIndex: 'event_type', key: 'et',
         render: (v: string) => <Tag color={v === 'enter' ? 'green' : 'red'}>{v?.toUpperCase()}</Tag>,
       },
-      { title: 'Event Time', dataIndex: 'event_time', key: 'time', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Event Time', dataIndex: 'event_time', key: 'time', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Driver', dataIndex: 'driver_name', key: 'drv' },
     ],
     apiFn: reportsAPI.movementByGeofence,
@@ -447,7 +448,7 @@ const REPORTS: ReportDef[] = [
         title: 'Severity', dataIndex: 'severity', key: 'sev',
         render: (v: string) => <Tag color={v === 'high' ? 'red' : v === 'medium' ? 'orange' : 'blue'}>{v}</Tag>,
       },
-      { title: 'Triggered At', dataIndex: 'triggered_at', key: 'ta', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Triggered At', dataIndex: 'triggered_at', key: 'ta', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
       { title: 'Read', dataIndex: 'is_read', key: 'read', render: (v: boolean) => v ? <Tag color="green">Yes</Tag> : <Tag>No</Tag> },
     ],
     apiFn: reportsAPI.alertLog,
@@ -466,8 +467,8 @@ const REPORTS: ReportDef[] = [
         title: 'Expiry Date', dataIndex: 'expiry_date', key: 'exp',
         render: (v: string) => {
           if (!v) return '-'
-          const days = dayjs(v).diff(dayjs(), 'day')
-          return <Text type={days < 0 ? 'danger' : days < 30 ? 'warning' : undefined}>{dayjs(v).format('DD MMM YYYY')}</Text>
+          const days = dayjs.utc(v).diff(dayjs.utc(), 'day')
+          return <Text type={days < 0 ? 'danger' : days < 30 ? 'warning' : undefined}>{formatTime(v, 'DD MMM YYYY', userTz)}</Text>
         },
       },
       { title: 'Status', dataIndex: 'is_active', key: 'active', render: (v: boolean) => v ? <Tag color="green">Active</Tag> : <Tag color="red">Inactive</Tag> },
@@ -503,11 +504,12 @@ const REPORTS: ReportDef[] = [
       { title: 'Direction', dataIndex: 'direction', key: 'dir' },
       { title: 'Speed (RPM)', dataIndex: 'speed_rpm', key: 'rpm', render: v => v?.toFixed(1) },
       { title: 'Rotations', dataIndex: 'rotations', key: 'rot' },
-      { title: 'Timestamp', dataIndex: 'timestamp', key: 'ts', render: v => v ? dayjs(v).format('DD MMM YYYY HH:mm') : '-' },
+      { title: 'Timestamp', dataIndex: 'timestamp', key: 'ts', render: v => v ? formatTime(v, 'DD MMM YYYY HH:mm', userTz) : '-' },
     ],
     apiFn: reportsAPI.rotationInstances,
   },
-]
+  ]
+}
 
 const CATEGORIES = ['Vehicle', 'Trip', 'Driver', 'Geofence', 'Expense & Maintenance', 'Documents & Alerts']
 
@@ -525,6 +527,8 @@ const CATEGORY_ICON: Record<string, React.ReactNode> = {
 export default function ReportsPage() {
   const { user } = useAuthStore()
   const isAdmin = user?.is_admin
+  const userTz = useUserTimezone()
+  const REPORTS = useMemo(() => getReports(userTz), [userTz])
 
   const [activeCategory, setActiveCategory] = useState('Vehicle')
   const [infoReport, setInfoReport] = useState<ReportDef | null>(null)
@@ -698,7 +702,7 @@ export default function ReportsPage() {
                 {/* Last generated */}
                 <Text style={{ fontSize: 11, color: '#9ca3af', display: 'block', marginBottom: 12 }}>
                   {h
-                    ? <>Last Generated: <strong>{dayjs(h.generated_at).format('DD MMM YYYY HH:mm')}</strong> &middot; {h.row_count} rows</>
+                    ? <>Last Generated: <strong>{formatTime(h.generated_at, 'DD MMM YYYY HH:mm', userTz)}</strong> &middot; {h.row_count} rows</>
                     : 'Not yet generated'
                   }
                 </Text>
@@ -878,7 +882,7 @@ export default function ReportsPage() {
             <Button
               icon={<DownloadOutlined />}
               size="small"
-              onClick={() => resultReport && exportToCSV(resultData, resultReport.columns, `${resultReport.key}-${dayjs().format('YYYY-MM-DD')}.csv`)}
+              onClick={() => resultReport && exportToCSV(resultData, resultReport.columns, `${resultReport.key}-${dayjs.utc().format('YYYY-MM-DD')}.csv`)}
             >
               Export CSV
             </Button>

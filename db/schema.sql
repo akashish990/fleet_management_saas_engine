@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict RAcWyMTIPlgQxUPaIbKzZRgvthzshfkLzI6tEDc4ksUFS6EpMk6QzHLxxSGAaLW
+\restrict VcdDH7FDR2ZR4J8u40HVfEhEn5UX3sO0PDImNy357GTEhemdY5oMEEP5Vm9klIC
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -27,14 +27,14 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
+-- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: 
 --
 
 COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
 
 
 --
--- Name: ai_insights_severity_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: ai_insights_severity_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.ai_insights_severity_enum AS ENUM (
@@ -44,8 +44,10 @@ CREATE TYPE public.ai_insights_severity_enum AS ENUM (
 );
 
 
+ALTER TYPE public.ai_insights_severity_enum OWNER TO postgres;
+
 --
--- Name: alert_notifications_severity_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: alert_notifications_severity_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.alert_notifications_severity_enum AS ENUM (
@@ -55,8 +57,10 @@ CREATE TYPE public.alert_notifications_severity_enum AS ENUM (
 );
 
 
+ALTER TYPE public.alert_notifications_severity_enum OWNER TO postgres;
+
 --
--- Name: alert_rules_alert_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: alert_rules_alert_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.alert_rules_alert_type_enum AS ENUM (
@@ -81,8 +85,10 @@ CREATE TYPE public.alert_rules_alert_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.alert_rules_alert_type_enum OWNER TO postgres;
+
 --
--- Name: documents_entity_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: documents_entity_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.documents_entity_type_enum AS ENUM (
@@ -93,8 +99,10 @@ CREATE TYPE public.documents_entity_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.documents_entity_type_enum OWNER TO postgres;
+
 --
--- Name: driver_performance_scores_period_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: driver_performance_scores_period_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.driver_performance_scores_period_type_enum AS ENUM (
@@ -104,8 +112,10 @@ CREATE TYPE public.driver_performance_scores_period_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.driver_performance_scores_period_type_enum OWNER TO postgres;
+
 --
--- Name: drivers_status_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: drivers_status_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.drivers_status_enum AS ENUM (
@@ -116,8 +126,10 @@ CREATE TYPE public.drivers_status_enum AS ENUM (
 );
 
 
+ALTER TYPE public.drivers_status_enum OWNER TO postgres;
+
 --
--- Name: expenses_payment_method_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: expenses_payment_method_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.expenses_payment_method_enum AS ENUM (
@@ -128,8 +140,10 @@ CREATE TYPE public.expenses_payment_method_enum AS ENUM (
 );
 
 
+ALTER TYPE public.expenses_payment_method_enum OWNER TO postgres;
+
 --
--- Name: geofence_events_event_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: geofence_events_event_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.geofence_events_event_type_enum AS ENUM (
@@ -138,8 +152,10 @@ CREATE TYPE public.geofence_events_event_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.geofence_events_event_type_enum OWNER TO postgres;
+
 --
--- Name: geofences_shape_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: geofences_shape_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.geofences_shape_type_enum AS ENUM (
@@ -149,8 +165,10 @@ CREATE TYPE public.geofences_shape_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.geofences_shape_type_enum OWNER TO postgres;
+
 --
--- Name: maintenance_records_status_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: maintenance_records_status_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.maintenance_records_status_enum AS ENUM (
@@ -161,8 +179,10 @@ CREATE TYPE public.maintenance_records_status_enum AS ENUM (
 );
 
 
+ALTER TYPE public.maintenance_records_status_enum OWNER TO postgres;
+
 --
--- Name: saved_reports_report_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: saved_reports_report_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.saved_reports_report_type_enum AS ENUM (
@@ -178,8 +198,10 @@ CREATE TYPE public.saved_reports_report_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.saved_reports_report_type_enum OWNER TO postgres;
+
 --
--- Name: support_tickets_category_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: support_tickets_category_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.support_tickets_category_enum AS ENUM (
@@ -192,8 +214,10 @@ CREATE TYPE public.support_tickets_category_enum AS ENUM (
 );
 
 
+ALTER TYPE public.support_tickets_category_enum OWNER TO postgres;
+
 --
--- Name: support_tickets_priority_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: support_tickets_priority_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.support_tickets_priority_enum AS ENUM (
@@ -204,8 +228,10 @@ CREATE TYPE public.support_tickets_priority_enum AS ENUM (
 );
 
 
+ALTER TYPE public.support_tickets_priority_enum OWNER TO postgres;
+
 --
--- Name: support_tickets_status_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: support_tickets_status_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.support_tickets_status_enum AS ENUM (
@@ -217,8 +243,10 @@ CREATE TYPE public.support_tickets_status_enum AS ENUM (
 );
 
 
+ALTER TYPE public.support_tickets_status_enum OWNER TO postgres;
+
 --
--- Name: trips_status_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: trips_status_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.trips_status_enum AS ENUM (
@@ -228,8 +256,10 @@ CREATE TYPE public.trips_status_enum AS ENUM (
 );
 
 
+ALTER TYPE public.trips_status_enum OWNER TO postgres;
+
 --
--- Name: trips_trip_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: trips_trip_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.trips_trip_type_enum AS ENUM (
@@ -238,8 +268,10 @@ CREATE TYPE public.trips_trip_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.trips_trip_type_enum OWNER TO postgres;
+
 --
--- Name: user_subscriptions_billing_cycle_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: user_subscriptions_billing_cycle_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.user_subscriptions_billing_cycle_enum AS ENUM (
@@ -248,8 +280,10 @@ CREATE TYPE public.user_subscriptions_billing_cycle_enum AS ENUM (
 );
 
 
+ALTER TYPE public.user_subscriptions_billing_cycle_enum OWNER TO postgres;
+
 --
--- Name: user_subscriptions_status_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: user_subscriptions_status_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.user_subscriptions_status_enum AS ENUM (
@@ -261,8 +295,10 @@ CREATE TYPE public.user_subscriptions_status_enum AS ENUM (
 );
 
 
+ALTER TYPE public.user_subscriptions_status_enum OWNER TO postgres;
+
 --
--- Name: vehicles_fuel_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: vehicles_fuel_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.vehicles_fuel_type_enum AS ENUM (
@@ -275,8 +311,10 @@ CREATE TYPE public.vehicles_fuel_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.vehicles_fuel_type_enum OWNER TO postgres;
+
 --
--- Name: vehicles_status_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: vehicles_status_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.vehicles_status_enum AS ENUM (
@@ -287,8 +325,10 @@ CREATE TYPE public.vehicles_status_enum AS ENUM (
 );
 
 
+ALTER TYPE public.vehicles_status_enum OWNER TO postgres;
+
 --
--- Name: vehicles_vehicle_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: vehicles_vehicle_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.vehicles_vehicle_type_enum AS ENUM (
@@ -302,8 +342,10 @@ CREATE TYPE public.vehicles_vehicle_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.vehicles_vehicle_type_enum OWNER TO postgres;
+
 --
--- Name: vendors_vendor_type_enum; Type: TYPE; Schema: public; Owner: -
+-- Name: vendors_vendor_type_enum; Type: TYPE; Schema: public; Owner: postgres
 --
 
 CREATE TYPE public.vendors_vendor_type_enum AS ENUM (
@@ -315,8 +357,10 @@ CREATE TYPE public.vendors_vendor_type_enum AS ENUM (
 );
 
 
+ALTER TYPE public.vendors_vendor_type_enum OWNER TO postgres;
+
 --
--- Name: set_updated_at(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: set_updated_at(); Type: FUNCTION; Schema: public; Owner: postgres
 --
 
 CREATE FUNCTION public.set_updated_at() RETURNS trigger
@@ -329,8 +373,10 @@ END;
 $$;
 
 
+ALTER FUNCTION public.set_updated_at() OWNER TO postgres;
+
 --
--- Name: sync_vehicle_last_position(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: sync_vehicle_last_position(); Type: FUNCTION; Schema: public; Owner: postgres
 --
 
 CREATE FUNCTION public.sync_vehicle_last_position() RETURNS trigger
@@ -390,12 +436,14 @@ END;
 $$;
 
 
+ALTER FUNCTION public.sync_vehicle_last_position() OWNER TO postgres;
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
 --
--- Name: ai_insights; Type: TABLE; Schema: public; Owner: -
+-- Name: ai_insights; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.ai_insights (
@@ -415,8 +463,10 @@ CREATE TABLE public.ai_insights (
 );
 
 
+ALTER TABLE public.ai_insights OWNER TO postgres;
+
 --
--- Name: ai_insights_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: ai_insights_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.ai_insights ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -430,7 +480,7 @@ ALTER TABLE public.ai_insights ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENT
 
 
 --
--- Name: alert_notifications; Type: TABLE; Schema: public; Owner: -
+-- Name: alert_notifications; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.alert_notifications (
@@ -454,8 +504,10 @@ CREATE TABLE public.alert_notifications (
 );
 
 
+ALTER TABLE public.alert_notifications OWNER TO postgres;
+
 --
--- Name: alert_notifications_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: alert_notifications_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.alert_notifications ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -469,7 +521,7 @@ ALTER TABLE public.alert_notifications ALTER COLUMN id ADD GENERATED BY DEFAULT 
 
 
 --
--- Name: alert_rules; Type: TABLE; Schema: public; Owner: -
+-- Name: alert_rules; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.alert_rules (
@@ -492,8 +544,10 @@ CREATE TABLE public.alert_rules (
 );
 
 
+ALTER TABLE public.alert_rules OWNER TO postgres;
+
 --
--- Name: alert_rules_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: alert_rules_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.alert_rules ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -507,7 +561,7 @@ ALTER TABLE public.alert_rules ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENT
 
 
 --
--- Name: audit_logs; Type: TABLE; Schema: public; Owner: -
+-- Name: audit_logs; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.audit_logs (
@@ -524,8 +578,10 @@ CREATE TABLE public.audit_logs (
 );
 
 
+ALTER TABLE public.audit_logs OWNER TO postgres;
+
 --
--- Name: audit_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: audit_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.audit_logs ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -539,7 +595,7 @@ ALTER TABLE public.audit_logs ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTI
 
 
 --
--- Name: devices; Type: TABLE; Schema: public; Owner: -
+-- Name: devices; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.devices (
@@ -558,8 +614,10 @@ CREATE TABLE public.devices (
 );
 
 
+ALTER TABLE public.devices OWNER TO postgres;
+
 --
--- Name: devices_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: devices_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.devices ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -573,7 +631,7 @@ ALTER TABLE public.devices ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY 
 
 
 --
--- Name: documents; Type: TABLE; Schema: public; Owner: -
+-- Name: documents; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.documents (
@@ -596,8 +654,10 @@ CREATE TABLE public.documents (
 );
 
 
+ALTER TABLE public.documents OWNER TO postgres;
+
 --
--- Name: documents_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: documents_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.documents ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -611,7 +671,7 @@ ALTER TABLE public.documents ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTIT
 
 
 --
--- Name: driver_performance_scores; Type: TABLE; Schema: public; Owner: -
+-- Name: driver_performance_scores; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.driver_performance_scores (
@@ -637,8 +697,10 @@ CREATE TABLE public.driver_performance_scores (
 );
 
 
+ALTER TABLE public.driver_performance_scores OWNER TO postgres;
+
 --
--- Name: driver_performance_scores_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: driver_performance_scores_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.driver_performance_scores ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -652,7 +714,7 @@ ALTER TABLE public.driver_performance_scores ALTER COLUMN id ADD GENERATED BY DE
 
 
 --
--- Name: driver_vehicle_assignments; Type: TABLE; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.driver_vehicle_assignments (
@@ -666,8 +728,10 @@ CREATE TABLE public.driver_vehicle_assignments (
 );
 
 
+ALTER TABLE public.driver_vehicle_assignments OWNER TO postgres;
+
 --
--- Name: driver_vehicle_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.driver_vehicle_assignments ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -681,7 +745,7 @@ ALTER TABLE public.driver_vehicle_assignments ALTER COLUMN id ADD GENERATED BY D
 
 
 --
--- Name: drivers; Type: TABLE; Schema: public; Owner: -
+-- Name: drivers; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.drivers (
@@ -714,8 +778,10 @@ CREATE TABLE public.drivers (
 );
 
 
+ALTER TABLE public.drivers OWNER TO postgres;
+
 --
--- Name: drivers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: drivers_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.drivers ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -729,7 +795,7 @@ ALTER TABLE public.drivers ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY 
 
 
 --
--- Name: expense_categories; Type: TABLE; Schema: public; Owner: -
+-- Name: expense_categories; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.expense_categories (
@@ -741,8 +807,10 @@ CREATE TABLE public.expense_categories (
 );
 
 
+ALTER TABLE public.expense_categories OWNER TO postgres;
+
 --
--- Name: expense_categories_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: expense_categories_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.expense_categories ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -756,7 +824,7 @@ ALTER TABLE public.expense_categories ALTER COLUMN id ADD GENERATED BY DEFAULT A
 
 
 --
--- Name: expenses; Type: TABLE; Schema: public; Owner: -
+-- Name: expenses; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.expenses (
@@ -783,8 +851,10 @@ CREATE TABLE public.expenses (
 );
 
 
+ALTER TABLE public.expenses OWNER TO postgres;
+
 --
--- Name: expenses_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: expenses_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.expenses ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -798,7 +868,7 @@ ALTER TABLE public.expenses ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY
 
 
 --
--- Name: geofence_events; Type: TABLE; Schema: public; Owner: -
+-- Name: geofence_events; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.geofence_events (
@@ -813,8 +883,10 @@ CREATE TABLE public.geofence_events (
 );
 
 
+ALTER TABLE public.geofence_events OWNER TO postgres;
+
 --
--- Name: geofence_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: geofence_events_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.geofence_events ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -828,7 +900,7 @@ ALTER TABLE public.geofence_events ALTER COLUMN id ADD GENERATED BY DEFAULT AS I
 
 
 --
--- Name: geofence_vehicle_assignments; Type: TABLE; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.geofence_vehicle_assignments (
@@ -841,8 +913,10 @@ CREATE TABLE public.geofence_vehicle_assignments (
 );
 
 
+ALTER TABLE public.geofence_vehicle_assignments OWNER TO postgres;
+
 --
--- Name: geofence_vehicle_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.geofence_vehicle_assignments ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -856,7 +930,7 @@ ALTER TABLE public.geofence_vehicle_assignments ALTER COLUMN id ADD GENERATED BY
 
 
 --
--- Name: geofences; Type: TABLE; Schema: public; Owner: -
+-- Name: geofences; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.geofences (
@@ -878,8 +952,10 @@ CREATE TABLE public.geofences (
 );
 
 
+ALTER TABLE public.geofences OWNER TO postgres;
+
 --
--- Name: geofences_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: geofences_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.geofences ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -893,7 +969,7 @@ ALTER TABLE public.geofences ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTIT
 
 
 --
--- Name: maintenance_records; Type: TABLE; Schema: public; Owner: -
+-- Name: maintenance_records; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.maintenance_records (
@@ -920,8 +996,10 @@ CREATE TABLE public.maintenance_records (
 );
 
 
+ALTER TABLE public.maintenance_records OWNER TO postgres;
+
 --
--- Name: maintenance_records_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: maintenance_records_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.maintenance_records ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -935,7 +1013,7 @@ ALTER TABLE public.maintenance_records ALTER COLUMN id ADD GENERATED BY DEFAULT 
 
 
 --
--- Name: maintenance_schedules; Type: TABLE; Schema: public; Owner: -
+-- Name: maintenance_schedules; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.maintenance_schedules (
@@ -957,8 +1035,10 @@ CREATE TABLE public.maintenance_schedules (
 );
 
 
+ALTER TABLE public.maintenance_schedules OWNER TO postgres;
+
 --
--- Name: maintenance_schedules_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: maintenance_schedules_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.maintenance_schedules ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -972,7 +1052,7 @@ ALTER TABLE public.maintenance_schedules ALTER COLUMN id ADD GENERATED BY DEFAUL
 
 
 --
--- Name: maintenance_types; Type: TABLE; Schema: public; Owner: -
+-- Name: maintenance_types; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.maintenance_types (
@@ -983,8 +1063,10 @@ CREATE TABLE public.maintenance_types (
 );
 
 
+ALTER TABLE public.maintenance_types OWNER TO postgres;
+
 --
--- Name: maintenance_types_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: maintenance_types_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.maintenance_types ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -998,7 +1080,7 @@ ALTER TABLE public.maintenance_types ALTER COLUMN id ADD GENERATED BY DEFAULT AS
 
 
 --
--- Name: permissions; Type: TABLE; Schema: public; Owner: -
+-- Name: permissions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.permissions (
@@ -1009,8 +1091,10 @@ CREATE TABLE public.permissions (
 );
 
 
+ALTER TABLE public.permissions OWNER TO postgres;
+
 --
--- Name: permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.permissions ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1024,7 +1108,7 @@ ALTER TABLE public.permissions ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENT
 
 
 --
--- Name: report_history; Type: TABLE; Schema: public; Owner: -
+-- Name: report_history; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.report_history (
@@ -1037,8 +1121,10 @@ CREATE TABLE public.report_history (
 );
 
 
+ALTER TABLE public.report_history OWNER TO postgres;
+
 --
--- Name: report_history_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: report_history_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.report_history ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1052,7 +1138,7 @@ ALTER TABLE public.report_history ALTER COLUMN id ADD GENERATED BY DEFAULT AS ID
 
 
 --
--- Name: role_permissions; Type: TABLE; Schema: public; Owner: -
+-- Name: role_permissions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.role_permissions (
@@ -1061,8 +1147,10 @@ CREATE TABLE public.role_permissions (
 );
 
 
+ALTER TABLE public.role_permissions OWNER TO postgres;
+
 --
--- Name: roles; Type: TABLE; Schema: public; Owner: -
+-- Name: roles; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.roles (
@@ -1076,8 +1164,10 @@ CREATE TABLE public.roles (
 );
 
 
+ALTER TABLE public.roles OWNER TO postgres;
+
 --
--- Name: roles_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: roles_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.roles ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1091,7 +1181,7 @@ ALTER TABLE public.roles ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
 
 
 --
--- Name: saved_reports; Type: TABLE; Schema: public; Owner: -
+-- Name: saved_reports; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.saved_reports (
@@ -1109,8 +1199,10 @@ CREATE TABLE public.saved_reports (
 );
 
 
+ALTER TABLE public.saved_reports OWNER TO postgres;
+
 --
--- Name: saved_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: saved_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.saved_reports ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1124,7 +1216,7 @@ ALTER TABLE public.saved_reports ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDE
 
 
 --
--- Name: subscription_payments; Type: TABLE; Schema: public; Owner: -
+-- Name: subscription_payments; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.subscription_payments (
@@ -1150,8 +1242,10 @@ CREATE TABLE public.subscription_payments (
 );
 
 
+ALTER TABLE public.subscription_payments OWNER TO postgres;
+
 --
--- Name: subscription_payments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: subscription_payments_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.subscription_payments ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1165,7 +1259,7 @@ ALTER TABLE public.subscription_payments ALTER COLUMN id ADD GENERATED BY DEFAUL
 
 
 --
--- Name: subscription_plans; Type: TABLE; Schema: public; Owner: -
+-- Name: subscription_plans; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.subscription_plans (
@@ -1185,8 +1279,10 @@ CREATE TABLE public.subscription_plans (
 );
 
 
+ALTER TABLE public.subscription_plans OWNER TO postgres;
+
 --
--- Name: subscription_plans_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: subscription_plans_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.subscription_plans ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1200,7 +1296,7 @@ ALTER TABLE public.subscription_plans ALTER COLUMN id ADD GENERATED BY DEFAULT A
 
 
 --
--- Name: support_ticket_replies; Type: TABLE; Schema: public; Owner: -
+-- Name: support_ticket_replies; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.support_ticket_replies (
@@ -1214,8 +1310,10 @@ CREATE TABLE public.support_ticket_replies (
 );
 
 
+ALTER TABLE public.support_ticket_replies OWNER TO postgres;
+
 --
--- Name: support_ticket_replies_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: support_ticket_replies_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.support_ticket_replies ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1229,7 +1327,7 @@ ALTER TABLE public.support_ticket_replies ALTER COLUMN id ADD GENERATED BY DEFAU
 
 
 --
--- Name: support_tickets; Type: TABLE; Schema: public; Owner: -
+-- Name: support_tickets; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.support_tickets (
@@ -1250,8 +1348,10 @@ CREATE TABLE public.support_tickets (
 );
 
 
+ALTER TABLE public.support_tickets OWNER TO postgres;
+
 --
--- Name: support_tickets_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: support_tickets_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.support_tickets ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1265,7 +1365,7 @@ ALTER TABLE public.support_tickets ALTER COLUMN id ADD GENERATED BY DEFAULT AS I
 
 
 --
--- Name: telemetry_data; Type: TABLE; Schema: public; Owner: -
+-- Name: telemetry_data; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.telemetry_data (
@@ -1278,7 +1378,7 @@ CREATE TABLE public.telemetry_data (
     server_received_at timestamp without time zone,
     latitude double precision,
     longitude double precision,
-    altitude_m smallint,
+    altitude_m integer,
     heading_deg smallint,
     speed_kmh smallint,
     satellites smallint,
@@ -1471,8 +1571,10 @@ CREATE TABLE public.telemetry_data (
 );
 
 
+ALTER TABLE public.telemetry_data OWNER TO postgres;
+
 --
--- Name: telemetry_data_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: telemetry_data_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 CREATE SEQUENCE public.telemetry_data_id_seq
@@ -1483,15 +1585,17 @@ CREATE SEQUENCE public.telemetry_data_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.telemetry_data_id_seq OWNER TO postgres;
+
 --
--- Name: telemetry_data_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: telemetry_data_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
 ALTER SEQUENCE public.telemetry_data_id_seq OWNED BY public.telemetry_data.id;
 
 
 --
--- Name: trips; Type: TABLE; Schema: public; Owner: -
+-- Name: trips; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.trips (
@@ -1527,8 +1631,10 @@ CREATE TABLE public.trips (
 );
 
 
+ALTER TABLE public.trips OWNER TO postgres;
+
 --
--- Name: trips_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: trips_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.trips ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1542,7 +1648,7 @@ ALTER TABLE public.trips ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
 
 
 --
--- Name: user_sessions; Type: TABLE; Schema: public; Owner: -
+-- Name: user_sessions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.user_sessions (
@@ -1557,8 +1663,10 @@ CREATE TABLE public.user_sessions (
 );
 
 
+ALTER TABLE public.user_sessions OWNER TO postgres;
+
 --
--- Name: user_sessions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: user_sessions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.user_sessions ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1572,7 +1680,7 @@ ALTER TABLE public.user_sessions ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDE
 
 
 --
--- Name: user_subscriptions; Type: TABLE; Schema: public; Owner: -
+-- Name: user_subscriptions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.user_subscriptions (
@@ -1600,8 +1708,10 @@ CREATE TABLE public.user_subscriptions (
 );
 
 
+ALTER TABLE public.user_subscriptions OWNER TO postgres;
+
 --
--- Name: user_subscriptions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: user_subscriptions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.user_subscriptions ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1615,7 +1725,7 @@ ALTER TABLE public.user_subscriptions ALTER COLUMN id ADD GENERATED BY DEFAULT A
 
 
 --
--- Name: users; Type: TABLE; Schema: public; Owner: -
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.users (
@@ -1640,12 +1750,15 @@ CREATE TABLE public.users (
     created_by bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    deleted_at timestamp without time zone
+    deleted_at timestamp without time zone,
+    country character varying(100) DEFAULT ''::character varying
 );
 
 
+ALTER TABLE public.users OWNER TO postgres;
+
 --
--- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.users ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1659,7 +1772,7 @@ ALTER TABLE public.users ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
 
 
 --
--- Name: vehicle_group_assignments; Type: TABLE; Schema: public; Owner: -
+-- Name: vehicle_group_assignments; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vehicle_group_assignments (
@@ -1670,8 +1783,10 @@ CREATE TABLE public.vehicle_group_assignments (
 );
 
 
+ALTER TABLE public.vehicle_group_assignments OWNER TO postgres;
+
 --
--- Name: vehicle_group_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: vehicle_group_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.vehicle_group_assignments ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1685,7 +1800,7 @@ ALTER TABLE public.vehicle_group_assignments ALTER COLUMN id ADD GENERATED BY DE
 
 
 --
--- Name: vehicle_groups; Type: TABLE; Schema: public; Owner: -
+-- Name: vehicle_groups; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vehicle_groups (
@@ -1701,8 +1816,10 @@ CREATE TABLE public.vehicle_groups (
 );
 
 
+ALTER TABLE public.vehicle_groups OWNER TO postgres;
+
 --
--- Name: vehicle_groups_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: vehicle_groups_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.vehicle_groups ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1716,7 +1833,7 @@ ALTER TABLE public.vehicle_groups ALTER COLUMN id ADD GENERATED BY DEFAULT AS ID
 
 
 --
--- Name: vehicle_last_positions; Type: TABLE; Schema: public; Owner: -
+-- Name: vehicle_last_positions; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vehicle_last_positions (
@@ -1740,8 +1857,10 @@ CREATE TABLE public.vehicle_last_positions (
 );
 
 
+ALTER TABLE public.vehicle_last_positions OWNER TO postgres;
+
 --
--- Name: vehicles; Type: TABLE; Schema: public; Owner: -
+-- Name: vehicles; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vehicles (
@@ -1777,8 +1896,10 @@ CREATE TABLE public.vehicles (
 );
 
 
+ALTER TABLE public.vehicles OWNER TO postgres;
+
 --
--- Name: vehicles_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: vehicles_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.vehicles ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1792,7 +1913,7 @@ ALTER TABLE public.vehicles ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY
 
 
 --
--- Name: vendors; Type: TABLE; Schema: public; Owner: -
+-- Name: vendors; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.vendors (
@@ -1815,8 +1936,10 @@ CREATE TABLE public.vendors (
 );
 
 
+ALTER TABLE public.vendors OWNER TO postgres;
+
 --
--- Name: vendors_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: vendors_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.vendors ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
@@ -1830,14 +1953,14 @@ ALTER TABLE public.vendors ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY 
 
 
 --
--- Name: telemetry_data id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: telemetry_data id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.telemetry_data ALTER COLUMN id SET DEFAULT nextval('public.telemetry_data_id_seq'::regclass);
 
 
 --
--- Name: ai_insights ai_insights_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: ai_insights ai_insights_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.ai_insights
@@ -1845,7 +1968,7 @@ ALTER TABLE ONLY public.ai_insights
 
 
 --
--- Name: alert_notifications alert_notifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: alert_notifications alert_notifications_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.alert_notifications
@@ -1853,7 +1976,7 @@ ALTER TABLE ONLY public.alert_notifications
 
 
 --
--- Name: alert_rules alert_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: alert_rules alert_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.alert_rules
@@ -1861,7 +1984,7 @@ ALTER TABLE ONLY public.alert_rules
 
 
 --
--- Name: audit_logs audit_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: audit_logs audit_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.audit_logs
@@ -1869,7 +1992,7 @@ ALTER TABLE ONLY public.audit_logs
 
 
 --
--- Name: devices devices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: devices devices_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.devices
@@ -1877,7 +2000,7 @@ ALTER TABLE ONLY public.devices
 
 
 --
--- Name: documents documents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: documents documents_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.documents
@@ -1885,7 +2008,7 @@ ALTER TABLE ONLY public.documents
 
 
 --
--- Name: driver_performance_scores driver_performance_scores_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: driver_performance_scores driver_performance_scores_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.driver_performance_scores
@@ -1893,7 +2016,7 @@ ALTER TABLE ONLY public.driver_performance_scores
 
 
 --
--- Name: driver_vehicle_assignments driver_vehicle_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments driver_vehicle_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.driver_vehicle_assignments
@@ -1901,7 +2024,7 @@ ALTER TABLE ONLY public.driver_vehicle_assignments
 
 
 --
--- Name: drivers drivers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: drivers drivers_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.drivers
@@ -1909,7 +2032,7 @@ ALTER TABLE ONLY public.drivers
 
 
 --
--- Name: expense_categories expense_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: expense_categories expense_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expense_categories
@@ -1917,7 +2040,7 @@ ALTER TABLE ONLY public.expense_categories
 
 
 --
--- Name: expenses expenses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: expenses expenses_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expenses
@@ -1925,7 +2048,7 @@ ALTER TABLE ONLY public.expenses
 
 
 --
--- Name: geofence_events geofence_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: geofence_events geofence_events_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofence_events
@@ -1933,7 +2056,7 @@ ALTER TABLE ONLY public.geofence_events
 
 
 --
--- Name: geofence_vehicle_assignments geofence_vehicle_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments geofence_vehicle_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofence_vehicle_assignments
@@ -1941,7 +2064,7 @@ ALTER TABLE ONLY public.geofence_vehicle_assignments
 
 
 --
--- Name: geofences geofences_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: geofences geofences_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofences
@@ -1949,7 +2072,7 @@ ALTER TABLE ONLY public.geofences
 
 
 --
--- Name: maintenance_records maintenance_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_records maintenance_records_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_records
@@ -1957,7 +2080,7 @@ ALTER TABLE ONLY public.maintenance_records
 
 
 --
--- Name: maintenance_schedules maintenance_schedules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_schedules maintenance_schedules_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_schedules
@@ -1965,7 +2088,7 @@ ALTER TABLE ONLY public.maintenance_schedules
 
 
 --
--- Name: maintenance_types maintenance_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_types maintenance_types_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_types
@@ -1973,7 +2096,7 @@ ALTER TABLE ONLY public.maintenance_types
 
 
 --
--- Name: permissions permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: permissions permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.permissions
@@ -1981,7 +2104,7 @@ ALTER TABLE ONLY public.permissions
 
 
 --
--- Name: report_history report_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: report_history report_history_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.report_history
@@ -1989,7 +2112,7 @@ ALTER TABLE ONLY public.report_history
 
 
 --
--- Name: role_permissions role_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: role_permissions role_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.role_permissions
@@ -1997,7 +2120,7 @@ ALTER TABLE ONLY public.role_permissions
 
 
 --
--- Name: roles roles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: roles roles_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.roles
@@ -2005,7 +2128,7 @@ ALTER TABLE ONLY public.roles
 
 
 --
--- Name: saved_reports saved_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: saved_reports saved_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.saved_reports
@@ -2013,7 +2136,7 @@ ALTER TABLE ONLY public.saved_reports
 
 
 --
--- Name: subscription_payments subscription_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: subscription_payments subscription_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.subscription_payments
@@ -2021,7 +2144,7 @@ ALTER TABLE ONLY public.subscription_payments
 
 
 --
--- Name: subscription_plans subscription_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: subscription_plans subscription_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.subscription_plans
@@ -2029,7 +2152,7 @@ ALTER TABLE ONLY public.subscription_plans
 
 
 --
--- Name: support_ticket_replies support_ticket_replies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: support_ticket_replies support_ticket_replies_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.support_ticket_replies
@@ -2037,7 +2160,7 @@ ALTER TABLE ONLY public.support_ticket_replies
 
 
 --
--- Name: support_tickets support_tickets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: support_tickets support_tickets_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.support_tickets
@@ -2045,7 +2168,7 @@ ALTER TABLE ONLY public.support_tickets
 
 
 --
--- Name: telemetry_data telemetry_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: telemetry_data telemetry_data_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.telemetry_data
@@ -2053,7 +2176,7 @@ ALTER TABLE ONLY public.telemetry_data
 
 
 --
--- Name: trips trips_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: trips trips_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.trips
@@ -2061,7 +2184,7 @@ ALTER TABLE ONLY public.trips
 
 
 --
--- Name: telemetry_data uq_telemetry_data_imei_timestamp; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: telemetry_data uq_telemetry_data_imei_timestamp; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.telemetry_data
@@ -2069,7 +2192,7 @@ ALTER TABLE ONLY public.telemetry_data
 
 
 --
--- Name: user_sessions user_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: user_sessions user_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_sessions
@@ -2077,7 +2200,7 @@ ALTER TABLE ONLY public.user_sessions
 
 
 --
--- Name: user_subscriptions user_subscriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: user_subscriptions user_subscriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_subscriptions
@@ -2085,7 +2208,7 @@ ALTER TABLE ONLY public.user_subscriptions
 
 
 --
--- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -2093,7 +2216,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: vehicle_group_assignments vehicle_group_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicle_group_assignments vehicle_group_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicle_group_assignments
@@ -2101,7 +2224,7 @@ ALTER TABLE ONLY public.vehicle_group_assignments
 
 
 --
--- Name: vehicle_groups vehicle_groups_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicle_groups vehicle_groups_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicle_groups
@@ -2109,7 +2232,7 @@ ALTER TABLE ONLY public.vehicle_groups
 
 
 --
--- Name: vehicle_last_positions vehicle_last_positions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicle_last_positions vehicle_last_positions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicle_last_positions
@@ -2117,7 +2240,7 @@ ALTER TABLE ONLY public.vehicle_last_positions
 
 
 --
--- Name: vehicles vehicles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicles vehicles_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicles
@@ -2125,7 +2248,7 @@ ALTER TABLE ONLY public.vehicles
 
 
 --
--- Name: vendors vendors_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: vendors vendors_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vendors
@@ -2133,791 +2256,791 @@ ALTER TABLE ONLY public.vendors
 
 
 --
--- Name: ai_insights_driver_id; Type: INDEX; Schema: public; Owner: -
+-- Name: ai_insights_driver_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX ai_insights_driver_id ON public.ai_insights USING btree (driver_id);
 
 
 --
--- Name: ai_insights_idx_created; Type: INDEX; Schema: public; Owner: -
+-- Name: ai_insights_idx_created; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX ai_insights_idx_created ON public.ai_insights USING btree (created_at);
 
 
 --
--- Name: ai_insights_idx_user; Type: INDEX; Schema: public; Owner: -
+-- Name: ai_insights_idx_user; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX ai_insights_idx_user ON public.ai_insights USING btree (user_id);
 
 
 --
--- Name: ai_insights_vehicle_id; Type: INDEX; Schema: public; Owner: -
+-- Name: ai_insights_vehicle_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX ai_insights_vehicle_id ON public.ai_insights USING btree (vehicle_id);
 
 
 --
--- Name: alert_notifications_alert_rule_id; Type: INDEX; Schema: public; Owner: -
+-- Name: alert_notifications_alert_rule_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX alert_notifications_alert_rule_id ON public.alert_notifications USING btree (alert_rule_id);
 
 
 --
--- Name: alert_notifications_idx_is_read; Type: INDEX; Schema: public; Owner: -
+-- Name: alert_notifications_idx_is_read; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX alert_notifications_idx_is_read ON public.alert_notifications USING btree (is_read);
 
 
 --
--- Name: alert_notifications_idx_triggered_at; Type: INDEX; Schema: public; Owner: -
+-- Name: alert_notifications_idx_triggered_at; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX alert_notifications_idx_triggered_at ON public.alert_notifications USING btree (triggered_at);
 
 
 --
--- Name: alert_notifications_idx_vehicle; Type: INDEX; Schema: public; Owner: -
+-- Name: alert_notifications_idx_vehicle; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX alert_notifications_idx_vehicle ON public.alert_notifications USING btree (vehicle_id);
 
 
 --
--- Name: alert_rules_geofence_id; Type: INDEX; Schema: public; Owner: -
+-- Name: alert_rules_geofence_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX alert_rules_geofence_id ON public.alert_rules USING btree (geofence_id);
 
 
 --
--- Name: alert_rules_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: alert_rules_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX alert_rules_user_id ON public.alert_rules USING btree (user_id);
 
 
 --
--- Name: audit_logs_idx_created; Type: INDEX; Schema: public; Owner: -
+-- Name: audit_logs_idx_created; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX audit_logs_idx_created ON public.audit_logs USING btree (created_at);
 
 
 --
--- Name: audit_logs_idx_entity; Type: INDEX; Schema: public; Owner: -
+-- Name: audit_logs_idx_entity; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX audit_logs_idx_entity ON public.audit_logs USING btree (entity_type, entity_id);
 
 
 --
--- Name: audit_logs_idx_user; Type: INDEX; Schema: public; Owner: -
+-- Name: audit_logs_idx_user; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX audit_logs_idx_user ON public.audit_logs USING btree (user_id);
 
 
 --
--- Name: devices_assigned_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: devices_assigned_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX devices_assigned_user_id ON public.devices USING btree (assigned_user_id);
 
 
 --
--- Name: devices_idx_imei; Type: INDEX; Schema: public; Owner: -
+-- Name: devices_idx_imei; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX devices_idx_imei ON public.devices USING btree (imei);
 
 
 --
--- Name: devices_imei; Type: INDEX; Schema: public; Owner: -
+-- Name: devices_imei; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX devices_imei ON public.devices USING btree (imei);
 
 
 --
--- Name: documents_idx_entity; Type: INDEX; Schema: public; Owner: -
+-- Name: documents_idx_entity; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX documents_idx_entity ON public.documents USING btree (entity_type, entity_id);
 
 
 --
--- Name: documents_idx_expiry; Type: INDEX; Schema: public; Owner: -
+-- Name: documents_idx_expiry; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX documents_idx_expiry ON public.documents USING btree (expiry_date);
 
 
 --
--- Name: documents_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: documents_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX documents_user_id ON public.documents USING btree (user_id);
 
 
 --
--- Name: driver_performance_scores_idx_driver_period; Type: INDEX; Schema: public; Owner: -
+-- Name: driver_performance_scores_idx_driver_period; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX driver_performance_scores_idx_driver_period ON public.driver_performance_scores USING btree (driver_id, period_start);
 
 
 --
--- Name: driver_performance_scores_vehicle_id; Type: INDEX; Schema: public; Owner: -
+-- Name: driver_performance_scores_vehicle_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX driver_performance_scores_vehicle_id ON public.driver_performance_scores USING btree (vehicle_id);
 
 
 --
--- Name: driver_vehicle_assignments_idx_driver; Type: INDEX; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments_idx_driver; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX driver_vehicle_assignments_idx_driver ON public.driver_vehicle_assignments USING btree (driver_id);
 
 
 --
--- Name: driver_vehicle_assignments_idx_vehicle; Type: INDEX; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments_idx_vehicle; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX driver_vehicle_assignments_idx_vehicle ON public.driver_vehicle_assignments USING btree (vehicle_id);
 
 
 --
--- Name: drivers_idx_deleted_at; Type: INDEX; Schema: public; Owner: -
+-- Name: drivers_idx_deleted_at; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX drivers_idx_deleted_at ON public.drivers USING btree (deleted_at);
 
 
 --
--- Name: drivers_idx_ibutton; Type: INDEX; Schema: public; Owner: -
+-- Name: drivers_idx_ibutton; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX drivers_idx_ibutton ON public.drivers USING btree (ibutton_id);
 
 
 --
--- Name: drivers_idx_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: drivers_idx_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX drivers_idx_user_id ON public.drivers USING btree (user_id);
 
 
 --
--- Name: drivers_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: drivers_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX drivers_uuid ON public.drivers USING btree (uuid);
 
 
 --
--- Name: expenses_category_id; Type: INDEX; Schema: public; Owner: -
+-- Name: expenses_category_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX expenses_category_id ON public.expenses USING btree (category_id);
 
 
 --
--- Name: expenses_driver_id; Type: INDEX; Schema: public; Owner: -
+-- Name: expenses_driver_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX expenses_driver_id ON public.expenses USING btree (driver_id);
 
 
 --
--- Name: expenses_idx_date; Type: INDEX; Schema: public; Owner: -
+-- Name: expenses_idx_date; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX expenses_idx_date ON public.expenses USING btree (expense_date);
 
 
 --
--- Name: expenses_idx_user; Type: INDEX; Schema: public; Owner: -
+-- Name: expenses_idx_user; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX expenses_idx_user ON public.expenses USING btree (user_id);
 
 
 --
--- Name: expenses_idx_vehicle; Type: INDEX; Schema: public; Owner: -
+-- Name: expenses_idx_vehicle; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX expenses_idx_vehicle ON public.expenses USING btree (vehicle_id);
 
 
 --
--- Name: expenses_vendor_id; Type: INDEX; Schema: public; Owner: -
+-- Name: expenses_vendor_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX expenses_vendor_id ON public.expenses USING btree (vendor_id);
 
 
 --
--- Name: geofence_events_geofence_id; Type: INDEX; Schema: public; Owner: -
+-- Name: geofence_events_geofence_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX geofence_events_geofence_id ON public.geofence_events USING btree (geofence_id);
 
 
 --
--- Name: geofence_events_idx_vehicle_ts; Type: INDEX; Schema: public; Owner: -
+-- Name: geofence_events_idx_vehicle_ts; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX geofence_events_idx_vehicle_ts ON public.geofence_events USING btree (vehicle_id, "timestamp");
 
 
 --
--- Name: geofence_vehicle_assignments_uk_geofence_vehicle; Type: INDEX; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments_uk_geofence_vehicle; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX geofence_vehicle_assignments_uk_geofence_vehicle ON public.geofence_vehicle_assignments USING btree (geofence_id, vehicle_id);
 
 
 --
--- Name: geofence_vehicle_assignments_vehicle_id; Type: INDEX; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments_vehicle_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX geofence_vehicle_assignments_vehicle_id ON public.geofence_vehicle_assignments USING btree (vehicle_id);
 
 
 --
--- Name: geofences_idx_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: geofences_idx_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX geofences_idx_user_id ON public.geofences USING btree (user_id);
 
 
 --
--- Name: geofences_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: geofences_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX geofences_uuid ON public.geofences USING btree (uuid);
 
 
 --
--- Name: idx_telemetry_data_imei; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_telemetry_data_imei; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_telemetry_data_imei ON public.telemetry_data USING btree (imei);
 
 
 --
--- Name: idx_telemetry_data_imei_timestamp; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_telemetry_data_imei_timestamp; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_telemetry_data_imei_timestamp ON public.telemetry_data USING btree (imei, "timestamp" DESC);
 
 
 --
--- Name: idx_telemetry_data_received; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_telemetry_data_received; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_telemetry_data_received ON public.telemetry_data USING btree (server_received_at DESC);
 
 
 --
--- Name: idx_telemetry_data_timestamp; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_telemetry_data_timestamp; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_telemetry_data_timestamp ON public.telemetry_data USING btree ("timestamp" DESC);
 
 
 --
--- Name: idx_vehicles_imei; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_vehicles_imei; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX idx_vehicles_imei ON public.vehicles USING btree (imei);
 
 
 --
--- Name: maintenance_records_created_by; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_records_created_by; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_records_created_by ON public.maintenance_records USING btree (created_by);
 
 
 --
--- Name: maintenance_records_idx_service_date; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_records_idx_service_date; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_records_idx_service_date ON public.maintenance_records USING btree (service_date);
 
 
 --
--- Name: maintenance_records_idx_vehicle; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_records_idx_vehicle; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_records_idx_vehicle ON public.maintenance_records USING btree (vehicle_id);
 
 
 --
--- Name: maintenance_records_maintenance_type_id; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_records_maintenance_type_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_records_maintenance_type_id ON public.maintenance_records USING btree (maintenance_type_id);
 
 
 --
--- Name: maintenance_records_vendor_id; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_records_vendor_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_records_vendor_id ON public.maintenance_records USING btree (vendor_id);
 
 
 --
--- Name: maintenance_schedules_maintenance_type_id; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_schedules_maintenance_type_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_schedules_maintenance_type_id ON public.maintenance_schedules USING btree (maintenance_type_id);
 
 
 --
--- Name: maintenance_schedules_vehicle_id; Type: INDEX; Schema: public; Owner: -
+-- Name: maintenance_schedules_vehicle_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX maintenance_schedules_vehicle_id ON public.maintenance_schedules USING btree (vehicle_id);
 
 
 --
--- Name: permissions_uk_module_action; Type: INDEX; Schema: public; Owner: -
+-- Name: permissions_uk_module_action; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX permissions_uk_module_action ON public.permissions USING btree (module, action);
 
 
 --
--- Name: report_history_idx_report_history_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: report_history_idx_report_history_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX report_history_idx_report_history_user_id ON public.report_history USING btree (user_id);
 
 
 --
--- Name: role_permissions_permission_id; Type: INDEX; Schema: public; Owner: -
+-- Name: role_permissions_permission_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX role_permissions_permission_id ON public.role_permissions USING btree (permission_id);
 
 
 --
--- Name: roles_idx_roles_name; Type: INDEX; Schema: public; Owner: -
+-- Name: roles_idx_roles_name; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX roles_idx_roles_name ON public.roles USING btree (name);
 
 
 --
--- Name: roles_name; Type: INDEX; Schema: public; Owner: -
+-- Name: roles_name; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX roles_name ON public.roles USING btree (name);
 
 
 --
--- Name: saved_reports_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: saved_reports_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX saved_reports_user_id ON public.saved_reports USING btree (user_id);
 
 
 --
--- Name: subscription_payments_fk_subscription_payments_confirm_3298a399; Type: INDEX; Schema: public; Owner: -
+-- Name: subscription_payments_fk_subscription_payments_confirm_3298a399; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX subscription_payments_fk_subscription_payments_confirm_3298a399 ON public.subscription_payments USING btree (confirmed_by);
 
 
 --
--- Name: subscription_payments_fk_subscription_payments_plan; Type: INDEX; Schema: public; Owner: -
+-- Name: subscription_payments_fk_subscription_payments_plan; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX subscription_payments_fk_subscription_payments_plan ON public.subscription_payments USING btree (plan_id);
 
 
 --
--- Name: subscription_payments_idx_subscription_payments_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: subscription_payments_idx_subscription_payments_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX subscription_payments_idx_subscription_payments_user_id ON public.subscription_payments USING btree (user_id);
 
 
 --
--- Name: support_ticket_replies_ticket_id; Type: INDEX; Schema: public; Owner: -
+-- Name: support_ticket_replies_ticket_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX support_ticket_replies_ticket_id ON public.support_ticket_replies USING btree (ticket_id);
 
 
 --
--- Name: support_ticket_replies_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: support_ticket_replies_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX support_ticket_replies_user_id ON public.support_ticket_replies USING btree (user_id);
 
 
 --
--- Name: support_tickets_assigned_to; Type: INDEX; Schema: public; Owner: -
+-- Name: support_tickets_assigned_to; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX support_tickets_assigned_to ON public.support_tickets USING btree (assigned_to);
 
 
 --
--- Name: support_tickets_idx_status; Type: INDEX; Schema: public; Owner: -
+-- Name: support_tickets_idx_status; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX support_tickets_idx_status ON public.support_tickets USING btree (status);
 
 
 --
--- Name: support_tickets_idx_user; Type: INDEX; Schema: public; Owner: -
+-- Name: support_tickets_idx_user; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX support_tickets_idx_user ON public.support_tickets USING btree (user_id);
 
 
 --
--- Name: support_tickets_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: support_tickets_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX support_tickets_uuid ON public.support_tickets USING btree (uuid);
 
 
 --
--- Name: trips_idx_driver; Type: INDEX; Schema: public; Owner: -
+-- Name: trips_idx_driver; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX trips_idx_driver ON public.trips USING btree (driver_id);
 
 
 --
--- Name: trips_idx_status; Type: INDEX; Schema: public; Owner: -
+-- Name: trips_idx_status; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX trips_idx_status ON public.trips USING btree (status);
 
 
 --
--- Name: trips_idx_vehicle_ts; Type: INDEX; Schema: public; Owner: -
+-- Name: trips_idx_vehicle_ts; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX trips_idx_vehicle_ts ON public.trips USING btree (vehicle_id, start_timestamp);
 
 
 --
--- Name: trips_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: trips_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX trips_user_id ON public.trips USING btree (user_id);
 
 
 --
--- Name: trips_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: trips_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX trips_uuid ON public.trips USING btree (uuid);
 
 
 --
--- Name: user_sessions_idx_token_hash; Type: INDEX; Schema: public; Owner: -
+-- Name: user_sessions_idx_token_hash; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX user_sessions_idx_token_hash ON public.user_sessions USING btree (token_hash);
 
 
 --
--- Name: user_sessions_idx_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: user_sessions_idx_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX user_sessions_idx_user_id ON public.user_sessions USING btree (user_id);
 
 
 --
--- Name: user_subscriptions_fk_user_subscriptions_assigned_by_user; Type: INDEX; Schema: public; Owner: -
+-- Name: user_subscriptions_fk_user_subscriptions_assigned_by_user; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX user_subscriptions_fk_user_subscriptions_assigned_by_user ON public.user_subscriptions USING btree (assigned_by);
 
 
 --
--- Name: user_subscriptions_fk_user_subscriptions_plan; Type: INDEX; Schema: public; Owner: -
+-- Name: user_subscriptions_fk_user_subscriptions_plan; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX user_subscriptions_fk_user_subscriptions_plan ON public.user_subscriptions USING btree (plan_id);
 
 
 --
--- Name: user_subscriptions_fk_user_subscriptions_user; Type: INDEX; Schema: public; Owner: -
+-- Name: user_subscriptions_fk_user_subscriptions_user; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX user_subscriptions_fk_user_subscriptions_user ON public.user_subscriptions USING btree (user_id);
 
 
 --
--- Name: users_email; Type: INDEX; Schema: public; Owner: -
+-- Name: users_email; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX users_email ON public.users USING btree (email);
 
 
 --
--- Name: users_fk_users_role; Type: INDEX; Schema: public; Owner: -
+-- Name: users_fk_users_role; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX users_fk_users_role ON public.users USING btree (role_id);
 
 
 --
--- Name: users_idx_deleted_at; Type: INDEX; Schema: public; Owner: -
+-- Name: users_idx_deleted_at; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX users_idx_deleted_at ON public.users USING btree (deleted_at);
 
 
 --
--- Name: users_idx_email; Type: INDEX; Schema: public; Owner: -
+-- Name: users_idx_email; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX users_idx_email ON public.users USING btree (email);
 
 
 --
--- Name: users_idx_users_deleted_at; Type: INDEX; Schema: public; Owner: -
+-- Name: users_idx_users_deleted_at; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX users_idx_users_deleted_at ON public.users USING btree (deleted_at);
 
 
 --
--- Name: users_idx_users_email; Type: INDEX; Schema: public; Owner: -
+-- Name: users_idx_users_email; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX users_idx_users_email ON public.users USING btree (email);
 
 
 --
--- Name: users_idx_users_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: users_idx_users_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX users_idx_users_uuid ON public.users USING btree (uuid);
 
 
 --
--- Name: users_idx_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: users_idx_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX users_idx_uuid ON public.users USING btree (uuid);
 
 
 --
--- Name: users_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: users_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX users_uuid ON public.users USING btree (uuid);
 
 
 --
--- Name: users_uuid_2; Type: INDEX; Schema: public; Owner: -
+-- Name: users_uuid_2; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX users_uuid_2 ON public.users USING btree (uuid);
 
 
 --
--- Name: vehicle_group_assignments_idx_vehicle_group_assignment_c29b64df; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicle_group_assignments_idx_vehicle_group_assignment_c29b64df; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicle_group_assignments_idx_vehicle_group_assignment_c29b64df ON public.vehicle_group_assignments USING btree (vehicle_group_id);
 
 
 --
--- Name: vehicle_group_assignments_idx_vehicle_group_assignment_d7d692ac; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicle_group_assignments_idx_vehicle_group_assignment_d7d692ac; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicle_group_assignments_idx_vehicle_group_assignment_d7d692ac ON public.vehicle_group_assignments USING btree (vehicle_id);
 
 
 --
--- Name: vehicle_groups_idx_vehicle_groups_deleted_at; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicle_groups_idx_vehicle_groups_deleted_at; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicle_groups_idx_vehicle_groups_deleted_at ON public.vehicle_groups USING btree (deleted_at);
 
 
 --
--- Name: vehicle_groups_idx_vehicle_groups_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicle_groups_idx_vehicle_groups_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX vehicle_groups_idx_vehicle_groups_uuid ON public.vehicle_groups USING btree (uuid);
 
 
 --
--- Name: vehicles_idx_deleted_at; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicles_idx_deleted_at; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicles_idx_deleted_at ON public.vehicles USING btree (deleted_at);
 
 
 --
--- Name: vehicles_idx_device_id; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicles_idx_device_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicles_idx_device_id ON public.vehicles USING btree (device_id);
 
 
 --
--- Name: vehicles_idx_registration; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicles_idx_registration; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicles_idx_registration ON public.vehicles USING btree (registration_number);
 
 
 --
--- Name: vehicles_idx_user_id; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicles_idx_user_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicles_idx_user_id ON public.vehicles USING btree (user_id);
 
 
 --
--- Name: vehicles_uuid; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicles_uuid; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE UNIQUE INDEX vehicles_uuid ON public.vehicles USING btree (uuid);
 
 
 --
--- Name: vehicles_vendor_id; Type: INDEX; Schema: public; Owner: -
+-- Name: vehicles_vendor_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vehicles_vendor_id ON public.vehicles USING btree (vendor_id);
 
 
 --
--- Name: vendors_created_by; Type: INDEX; Schema: public; Owner: -
+-- Name: vendors_created_by; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX vendors_created_by ON public.vendors USING btree (created_by);
 
 
 --
--- Name: alert_rules alert_rules_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: alert_rules alert_rules_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER alert_rules_set_updated_at BEFORE UPDATE ON public.alert_rules FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: devices devices_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: devices devices_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER devices_set_updated_at BEFORE UPDATE ON public.devices FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: documents documents_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: documents documents_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER documents_set_updated_at BEFORE UPDATE ON public.documents FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: drivers drivers_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: drivers drivers_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER drivers_set_updated_at BEFORE UPDATE ON public.drivers FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: expenses expenses_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: expenses expenses_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER expenses_set_updated_at BEFORE UPDATE ON public.expenses FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: geofences geofences_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: geofences geofences_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER geofences_set_updated_at BEFORE UPDATE ON public.geofences FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: maintenance_records maintenance_records_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: maintenance_records maintenance_records_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER maintenance_records_set_updated_at BEFORE UPDATE ON public.maintenance_records FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: maintenance_schedules maintenance_schedules_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: maintenance_schedules maintenance_schedules_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER maintenance_schedules_set_updated_at BEFORE UPDATE ON public.maintenance_schedules FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: saved_reports saved_reports_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: saved_reports saved_reports_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER saved_reports_set_updated_at BEFORE UPDATE ON public.saved_reports FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: support_tickets support_tickets_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: support_tickets support_tickets_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER support_tickets_set_updated_at BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: telemetry_data trg_sync_last_position; Type: TRIGGER; Schema: public; Owner: -
+-- Name: telemetry_data trg_sync_last_position; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER trg_sync_last_position AFTER INSERT ON public.telemetry_data FOR EACH ROW EXECUTE FUNCTION public.sync_vehicle_last_position();
 
 
 --
--- Name: trips trips_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: trips trips_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER trips_set_updated_at BEFORE UPDATE ON public.trips FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: vehicle_last_positions vehicle_last_positions_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: vehicle_last_positions vehicle_last_positions_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER vehicle_last_positions_set_updated_at BEFORE UPDATE ON public.vehicle_last_positions FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: vehicles vehicles_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: vehicles vehicles_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER vehicles_set_updated_at BEFORE UPDATE ON public.vehicles FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: vendors vendors_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: vendors vendors_set_updated_at; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
 CREATE TRIGGER vendors_set_updated_at BEFORE UPDATE ON public.vendors FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
--- Name: ai_insights ai_insights_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: ai_insights ai_insights_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.ai_insights
@@ -2925,7 +3048,7 @@ ALTER TABLE ONLY public.ai_insights
 
 
 --
--- Name: ai_insights ai_insights_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: ai_insights ai_insights_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.ai_insights
@@ -2933,7 +3056,7 @@ ALTER TABLE ONLY public.ai_insights
 
 
 --
--- Name: ai_insights ai_insights_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: ai_insights ai_insights_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.ai_insights
@@ -2941,7 +3064,7 @@ ALTER TABLE ONLY public.ai_insights
 
 
 --
--- Name: alert_notifications alert_notifications_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: alert_notifications alert_notifications_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.alert_notifications
@@ -2949,7 +3072,7 @@ ALTER TABLE ONLY public.alert_notifications
 
 
 --
--- Name: alert_notifications alert_notifications_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: alert_notifications alert_notifications_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.alert_notifications
@@ -2957,7 +3080,7 @@ ALTER TABLE ONLY public.alert_notifications
 
 
 --
--- Name: alert_rules alert_rules_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: alert_rules alert_rules_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.alert_rules
@@ -2965,7 +3088,7 @@ ALTER TABLE ONLY public.alert_rules
 
 
 --
--- Name: alert_rules alert_rules_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: alert_rules alert_rules_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.alert_rules
@@ -2973,7 +3096,7 @@ ALTER TABLE ONLY public.alert_rules
 
 
 --
--- Name: devices devices_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: devices devices_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.devices
@@ -2981,7 +3104,7 @@ ALTER TABLE ONLY public.devices
 
 
 --
--- Name: documents documents_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: documents documents_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.documents
@@ -2989,7 +3112,7 @@ ALTER TABLE ONLY public.documents
 
 
 --
--- Name: driver_performance_scores driver_performance_scores_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: driver_performance_scores driver_performance_scores_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.driver_performance_scores
@@ -2997,7 +3120,7 @@ ALTER TABLE ONLY public.driver_performance_scores
 
 
 --
--- Name: driver_performance_scores driver_performance_scores_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: driver_performance_scores driver_performance_scores_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.driver_performance_scores
@@ -3005,7 +3128,7 @@ ALTER TABLE ONLY public.driver_performance_scores
 
 
 --
--- Name: driver_vehicle_assignments driver_vehicle_assignments_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments driver_vehicle_assignments_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.driver_vehicle_assignments
@@ -3013,7 +3136,7 @@ ALTER TABLE ONLY public.driver_vehicle_assignments
 
 
 --
--- Name: driver_vehicle_assignments driver_vehicle_assignments_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: driver_vehicle_assignments driver_vehicle_assignments_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.driver_vehicle_assignments
@@ -3021,7 +3144,7 @@ ALTER TABLE ONLY public.driver_vehicle_assignments
 
 
 --
--- Name: drivers drivers_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: drivers drivers_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.drivers
@@ -3029,7 +3152,7 @@ ALTER TABLE ONLY public.drivers
 
 
 --
--- Name: expenses expenses_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: expenses expenses_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expenses
@@ -3037,7 +3160,7 @@ ALTER TABLE ONLY public.expenses
 
 
 --
--- Name: expenses expenses_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: expenses expenses_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expenses
@@ -3045,7 +3168,7 @@ ALTER TABLE ONLY public.expenses
 
 
 --
--- Name: expenses expenses_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: expenses expenses_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expenses
@@ -3053,7 +3176,7 @@ ALTER TABLE ONLY public.expenses
 
 
 --
--- Name: expenses expenses_ibfk_4; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: expenses expenses_ibfk_4; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expenses
@@ -3061,7 +3184,7 @@ ALTER TABLE ONLY public.expenses
 
 
 --
--- Name: expenses expenses_ibfk_5; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: expenses expenses_ibfk_5; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.expenses
@@ -3069,7 +3192,7 @@ ALTER TABLE ONLY public.expenses
 
 
 --
--- Name: subscription_payments fk_subscription_payments_confirmed_by_user; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: subscription_payments fk_subscription_payments_confirmed_by_user; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.subscription_payments
@@ -3077,7 +3200,7 @@ ALTER TABLE ONLY public.subscription_payments
 
 
 --
--- Name: subscription_payments fk_subscription_payments_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: subscription_payments fk_subscription_payments_plan; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.subscription_payments
@@ -3085,7 +3208,7 @@ ALTER TABLE ONLY public.subscription_payments
 
 
 --
--- Name: subscription_payments fk_subscription_payments_user; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: subscription_payments fk_subscription_payments_user; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.subscription_payments
@@ -3093,7 +3216,7 @@ ALTER TABLE ONLY public.subscription_payments
 
 
 --
--- Name: user_subscriptions fk_user_subscriptions_assigned_by_user; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: user_subscriptions fk_user_subscriptions_assigned_by_user; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_subscriptions
@@ -3101,7 +3224,7 @@ ALTER TABLE ONLY public.user_subscriptions
 
 
 --
--- Name: user_subscriptions fk_user_subscriptions_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: user_subscriptions fk_user_subscriptions_plan; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_subscriptions
@@ -3109,7 +3232,7 @@ ALTER TABLE ONLY public.user_subscriptions
 
 
 --
--- Name: user_subscriptions fk_user_subscriptions_user; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: user_subscriptions fk_user_subscriptions_user; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_subscriptions
@@ -3117,7 +3240,7 @@ ALTER TABLE ONLY public.user_subscriptions
 
 
 --
--- Name: users fk_users_role; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: users fk_users_role; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -3125,7 +3248,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: geofence_events geofence_events_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: geofence_events geofence_events_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofence_events
@@ -3133,7 +3256,7 @@ ALTER TABLE ONLY public.geofence_events
 
 
 --
--- Name: geofence_events geofence_events_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: geofence_events geofence_events_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofence_events
@@ -3141,7 +3264,7 @@ ALTER TABLE ONLY public.geofence_events
 
 
 --
--- Name: geofence_vehicle_assignments geofence_vehicle_assignments_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments geofence_vehicle_assignments_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofence_vehicle_assignments
@@ -3149,7 +3272,7 @@ ALTER TABLE ONLY public.geofence_vehicle_assignments
 
 
 --
--- Name: geofence_vehicle_assignments geofence_vehicle_assignments_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: geofence_vehicle_assignments geofence_vehicle_assignments_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofence_vehicle_assignments
@@ -3157,7 +3280,7 @@ ALTER TABLE ONLY public.geofence_vehicle_assignments
 
 
 --
--- Name: geofences geofences_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: geofences geofences_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.geofences
@@ -3165,7 +3288,7 @@ ALTER TABLE ONLY public.geofences
 
 
 --
--- Name: maintenance_records maintenance_records_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_records maintenance_records_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_records
@@ -3173,7 +3296,7 @@ ALTER TABLE ONLY public.maintenance_records
 
 
 --
--- Name: maintenance_records maintenance_records_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_records maintenance_records_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_records
@@ -3181,7 +3304,7 @@ ALTER TABLE ONLY public.maintenance_records
 
 
 --
--- Name: maintenance_records maintenance_records_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_records maintenance_records_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_records
@@ -3189,7 +3312,7 @@ ALTER TABLE ONLY public.maintenance_records
 
 
 --
--- Name: maintenance_records maintenance_records_ibfk_4; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_records maintenance_records_ibfk_4; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_records
@@ -3197,7 +3320,7 @@ ALTER TABLE ONLY public.maintenance_records
 
 
 --
--- Name: maintenance_schedules maintenance_schedules_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_schedules maintenance_schedules_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_schedules
@@ -3205,7 +3328,7 @@ ALTER TABLE ONLY public.maintenance_schedules
 
 
 --
--- Name: maintenance_schedules maintenance_schedules_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: maintenance_schedules maintenance_schedules_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.maintenance_schedules
@@ -3213,7 +3336,7 @@ ALTER TABLE ONLY public.maintenance_schedules
 
 
 --
--- Name: role_permissions role_permissions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: role_permissions role_permissions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.role_permissions
@@ -3221,7 +3344,7 @@ ALTER TABLE ONLY public.role_permissions
 
 
 --
--- Name: role_permissions role_permissions_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: role_permissions role_permissions_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.role_permissions
@@ -3229,7 +3352,7 @@ ALTER TABLE ONLY public.role_permissions
 
 
 --
--- Name: saved_reports saved_reports_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: saved_reports saved_reports_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.saved_reports
@@ -3237,7 +3360,7 @@ ALTER TABLE ONLY public.saved_reports
 
 
 --
--- Name: support_ticket_replies support_ticket_replies_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: support_ticket_replies support_ticket_replies_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.support_ticket_replies
@@ -3245,7 +3368,7 @@ ALTER TABLE ONLY public.support_ticket_replies
 
 
 --
--- Name: support_ticket_replies support_ticket_replies_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: support_ticket_replies support_ticket_replies_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.support_ticket_replies
@@ -3253,7 +3376,7 @@ ALTER TABLE ONLY public.support_ticket_replies
 
 
 --
--- Name: support_tickets support_tickets_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: support_tickets support_tickets_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.support_tickets
@@ -3261,7 +3384,7 @@ ALTER TABLE ONLY public.support_tickets
 
 
 --
--- Name: support_tickets support_tickets_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: support_tickets support_tickets_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.support_tickets
@@ -3269,7 +3392,7 @@ ALTER TABLE ONLY public.support_tickets
 
 
 --
--- Name: trips trips_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: trips trips_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.trips
@@ -3277,7 +3400,7 @@ ALTER TABLE ONLY public.trips
 
 
 --
--- Name: trips trips_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: trips trips_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.trips
@@ -3285,7 +3408,7 @@ ALTER TABLE ONLY public.trips
 
 
 --
--- Name: trips trips_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: trips trips_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.trips
@@ -3293,7 +3416,7 @@ ALTER TABLE ONLY public.trips
 
 
 --
--- Name: user_sessions user_sessions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: user_sessions user_sessions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_sessions
@@ -3301,7 +3424,7 @@ ALTER TABLE ONLY public.user_sessions
 
 
 --
--- Name: user_subscriptions user_subscriptions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: user_subscriptions user_subscriptions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_subscriptions
@@ -3309,7 +3432,7 @@ ALTER TABLE ONLY public.user_subscriptions
 
 
 --
--- Name: user_subscriptions user_subscriptions_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: user_subscriptions user_subscriptions_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.user_subscriptions
@@ -3317,7 +3440,7 @@ ALTER TABLE ONLY public.user_subscriptions
 
 
 --
--- Name: users users_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: users users_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.users
@@ -3325,7 +3448,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: vehicle_last_positions vehicle_last_positions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicle_last_positions vehicle_last_positions_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicle_last_positions
@@ -3333,7 +3456,7 @@ ALTER TABLE ONLY public.vehicle_last_positions
 
 
 --
--- Name: vehicles vehicles_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicles vehicles_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicles
@@ -3341,7 +3464,7 @@ ALTER TABLE ONLY public.vehicles
 
 
 --
--- Name: vehicles vehicles_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicles vehicles_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicles
@@ -3349,7 +3472,7 @@ ALTER TABLE ONLY public.vehicles
 
 
 --
--- Name: vehicles vehicles_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: vehicles vehicles_ibfk_3; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vehicles
@@ -3357,7 +3480,7 @@ ALTER TABLE ONLY public.vehicles
 
 
 --
--- Name: vendors vendors_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: vendors vendors_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.vendors
@@ -3365,8 +3488,15 @@ ALTER TABLE ONLY public.vendors
 
 
 --
+-- Name: SCHEMA public; Type: ACL; Schema: -; Owner: pg_database_owner
+--
+
+GRANT USAGE ON SCHEMA public TO postgres;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict RAcWyMTIPlgQxUPaIbKzZRgvthzshfkLzI6tEDc4ksUFS6EpMk6QzHLxxSGAaLW
+\unrestrict VcdDH7FDR2ZR4J8u40HVfEhEn5UX3sO0PDImNy357GTEhemdY5oMEEP5Vm9klIC
 

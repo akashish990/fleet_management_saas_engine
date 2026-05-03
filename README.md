@@ -76,9 +76,7 @@ gunzip -c db/full_dump.sql.gz | psql -U postgres -d fleet_management
 ```bash
 copy .env.example .env
 copy .env.example backend\.env
-```
 
-Update `DB_USER`, `DB_PASSWORD`, and `DB_PORT` in both files if your local PostgreSQL credentials differ.
 
 ### 4. Install and run backend
 

@@ -4,15 +4,49 @@ import (
 	"fleet-management/internal/api/middleware"
 	"fleet-management/internal/database"
 	"fleet-management/internal/models"
+	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type DashboardHandler struct{}
 
 func NewDashboardHandler() *DashboardHandler { return &DashboardHandler{} }
+
+type VehicleStatus struct {
+	ID                          uint       `json:"id"`
+	Name                        string     `json:"name"`
+	RegistrationNumber          string     `json:"registration_number"`
+	VehicleType                 string     `json:"vehicle_type"`
+	Status                      string     `json:"status"`
+	Latitude                    float64    `json:"latitude"`
+	Longitude                   float64    `json:"longitude"`
+	AngleDeg                    int16      `json:"angle_deg"`
+	SpeedKmh                    int16      `json:"speed_kmh"`
+	Ignition                    bool       `json:"ignition"`
+	Movement                    bool       `json:"movement"`
+	GsmSignal                   int8       `json:"gsm_signal"`
+	ExternalVoltageMv           int        `json:"external_voltage_mv"`
+	BatteryVoltageMv            int        `json:"battery_voltage_mv"`
+	FuelLevelPct                *float64   `json:"fuelLevelPct"`
+	FuelSource                  string     `json:"fuelSource"`
+	VehicleBatteryVoltage       *float64   `json:"vehicleBatteryVoltage"`
+	VehicleBatteryVoltageSource string     `json:"vehicleBatteryVoltageSource"`
+	OdometerM                   int64      `json:"odometer_m"`
+	Satellites                  int8       `json:"satellites"`
+	Address                     string     `json:"address"`
+	LastSeen                    *time.Time `json:"last_seen"`
+	LastUpdateUtc               string     `json:"lastUpdateUtc"`
+	LastUpdateLocal             string     `json:"lastUpdateLocal"`
+	LastUpdateDisplay           string     `json:"lastUpdateDisplay"`
+	Timezone                    string     `json:"timezone"`
+	DriverName                  string     `json:"driver_name"`
+	DistanceTodayKm             float64    `json:"distance_today_km"`
+}
 
 func (h *DashboardHandler) GetStats(c *gin.Context) {
 	userID := middleware.GetUserID(c)
@@ -100,30 +134,8 @@ func (h *DashboardHandler) GetFleetStatus(c *gin.Context) {
 	isAdmin := middleware.IsAdmin(c)
 	db := database.GetDB()
 
-	type VehicleStatus struct {
-		ID                 uint    `json:"id"`
-		Name               string  `json:"name"`
-		RegistrationNumber string  `json:"registration_number"`
-		VehicleType        string  `json:"vehicle_type"`
-		Status             string  `json:"status"`
-		Latitude           float64 `json:"latitude"`
-		Longitude          float64 `json:"longitude"`
-		AngleDeg           int16   `json:"angle_deg"`
-		SpeedKmh           int16   `json:"speed_kmh"`
-		Ignition           bool    `json:"ignition"`
-		Movement           bool    `json:"movement"`
-		GsmSignal          int8    `json:"gsm_signal"`
-		ExternalVoltageMv  int     `json:"external_voltage_mv"`
-		BatteryVoltageMv   int     `json:"battery_voltage_mv"`
-		OdometerM          int64   `json:"odometer_m"`
-		Satellites         int8    `json:"satellites"`
-		Address            string  `json:"address"`
-		LastSeen           string  `json:"last_seen"`
-		DriverName         string  `json:"driver_name"`
-		DistanceTodayKm    float64 `json:"distance_today_km"`
-	}
-
 	var vehicles []VehicleStatus
+	userTimezone := resolveUserTimezone(db, userID)
 	q := db.Table("vehicles v").
 		Select(`v.id, v.name, v.registration_number, v.vehicle_type, v.status,
 			COALESCE(vlp.latitude, 0) as latitude,
@@ -135,6 +147,16 @@ func (h *DashboardHandler) GetFleetStatus(c *gin.Context) {
 			COALESCE(vlp.gsm_signal, 0) as gsm_signal,
 			COALESCE(vlp.external_voltage_mv, 0) as external_voltage_mv,
 			COALESCE(vlp.battery_voltage_mv, 0) as battery_voltage_mv,
+			ignition_on_td.obd_fuel_level_pct as fuel_level_pct,
+			CASE
+				WHEN ignition_on_td.obd_fuel_level_pct IS NOT NULL THEN 'latest_ignition_on_telemetry'
+				ELSE ''
+			END as fuel_source,
+			ignition_on_td.external_voltage_v as vehicle_battery_voltage,
+			CASE
+				WHEN ignition_on_td.external_voltage_v IS NOT NULL THEN 'latest_ignition_on_telemetry'
+				ELSE ''
+			END as vehicle_battery_voltage_source,
 			COALESCE(vlp.odometer_m, 0) as odometer_m,
 			COALESCE(vlp.satellites, 0) as satellites,
 			COALESCE(vlp.address, '') as address,
@@ -148,6 +170,21 @@ func (h *DashboardHandler) GetFleetStatus(c *gin.Context) {
 				  AND DATE(t.start_timestamp) = CURRENT_DATE
 			), 0) as distance_today_km`).
 		Joins("LEFT JOIN vehicle_last_positions vlp ON vlp.vehicle_id = v.id").
+		Joins(`LEFT JOIN LATERAL (
+			SELECT
+				td.obd_fuel_level_pct,
+				td.external_voltage_v,
+				td.timestamp
+			FROM telemetry_data td
+			WHERE td.imei = v.imei
+			  AND td.ignition = 1
+			  AND (
+				td.obd_fuel_level_pct IS NOT NULL
+				OR td.external_voltage_v IS NOT NULL
+			  )
+			ORDER BY td.timestamp DESC
+			LIMIT 1
+		) ignition_on_td ON true`).
 		Joins("LEFT JOIN driver_vehicle_assignments dva ON dva.vehicle_id = v.id AND dva.is_active = ?", true).
 		Joins("LEFT JOIN drivers d ON d.id = dva.driver_id").
 		Where("v.deleted_at IS NULL")
@@ -157,8 +194,86 @@ func (h *DashboardHandler) GetFleetStatus(c *gin.Context) {
 	}
 
 	q.Find(&vehicles)
+	for i := range vehicles {
+		applyLastUpdateDisplayFields(&vehicles[i], userTimezone)
+	}
 
 	c.JSON(http.StatusOK, models.SuccessResponse(vehicles))
+}
+
+func resolveUserTimezone(db *gorm.DB, userID uint) string {
+	var user struct {
+		Timezone string
+		Country  string
+	}
+	if userID != 0 {
+		if err := db.Raw("SELECT timezone, country FROM users WHERE id = ?", userID).Scan(&user).Error; err != nil {
+			log.Printf("failed to load user timezone for user %d: %v", userID, err)
+		}
+	}
+
+	if timezone := validTimezoneOrEmpty(user.Timezone); timezone != "" {
+		return timezone
+	}
+	if timezone := timezoneForCountry(user.Country); timezone != "" {
+		return timezone
+	}
+	return "UTC"
+}
+
+func validTimezoneOrEmpty(timezone string) string {
+	timezone = strings.TrimSpace(timezone)
+	if timezone == "" {
+		return ""
+	}
+	if _, err := time.LoadLocation(timezone); err != nil {
+		log.Printf("invalid user timezone %q, falling back to UTC", timezone)
+		return ""
+	}
+	return timezone
+}
+
+func timezoneForCountry(country string) string {
+	country = strings.ToUpper(strings.TrimSpace(country))
+	if country == "" {
+		return ""
+	}
+	for _, item := range CountryList {
+		if strings.EqualFold(item.Code, country) {
+			return validTimezoneOrEmpty(item.Timezone)
+		}
+	}
+	return ""
+}
+
+func applyLastUpdateDisplayFields(vehicle *VehicleStatus, userTimezone string) {
+	if vehicle == nil {
+		return
+	}
+	vehicle.Timezone = validTimezoneOrEmpty(userTimezone)
+	if vehicle.Timezone == "" {
+		vehicle.Timezone = "UTC"
+	}
+	if vehicle.LastSeen == nil || vehicle.LastSeen.IsZero() {
+		return
+	}
+
+	utcTime := time.Date(
+		vehicle.LastSeen.Year(), vehicle.LastSeen.Month(), vehicle.LastSeen.Day(),
+		vehicle.LastSeen.Hour(), vehicle.LastSeen.Minute(), vehicle.LastSeen.Second(),
+		vehicle.LastSeen.Nanosecond(), time.UTC,
+	)
+	location, err := time.LoadLocation(vehicle.Timezone)
+	if err != nil {
+		log.Printf("invalid display timezone %q, using UTC: %v", vehicle.Timezone, err)
+		location = time.UTC
+		vehicle.Timezone = "UTC"
+	}
+	localTime := utcTime.In(location)
+	vehicle.LastSeen = &utcTime
+	vehicle.LastUpdateUtc = utcTime.Format(time.RFC3339)
+	vehicle.LastUpdateLocal = localTime.Format(time.RFC3339)
+	vehicle.LastUpdateDisplay = localTime.Format("02 Jan 2006, 15:04:05")
 }
 
 func (h *DashboardHandler) GetAnalytics(c *gin.Context) {

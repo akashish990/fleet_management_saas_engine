@@ -62,6 +62,7 @@ func (h *VehicleHandler) List(c *gin.Context) {
 	for i := range vehicles {
 		var pos models.VehicleLastPosition
 		if err := db.Where("vehicle_id = ?", vehicles[i].ID).First(&pos).Error; err == nil {
+			attachIgnitionOnTelemetryFallbacks(&pos, vehicles[i].IMEI)
 			vehicles[i].LastPosition = &pos
 		}
 	}
@@ -97,6 +98,7 @@ func (h *VehicleHandler) Get(c *gin.Context) {
 
 	var pos models.VehicleLastPosition
 	if err := db.Where("vehicle_id = ?", vehicle.ID).First(&pos).Error; err == nil {
+		attachIgnitionOnTelemetryFallbacks(&pos, vehicle.IMEI)
 		vehicle.LastPosition = &pos
 	}
 
@@ -375,6 +377,42 @@ func (h *VehicleHandler) GetHistory(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, models.SuccessResponse(response))
+}
+
+func attachIgnitionOnTelemetryFallbacks(pos *models.VehicleLastPosition, imei string) {
+	if pos == nil || imei == "" {
+		return
+	}
+
+	var row struct {
+		FuelLevelPct     *float64
+		ExternalVoltageV *float64
+	}
+
+	if err := database.GetDB().Raw(`
+		SELECT
+			td.obd_fuel_level_pct AS fuel_level_pct,
+			td.external_voltage_v AS external_voltage_v
+		FROM telemetry_data td
+		WHERE td.imei = ?
+		  AND td.ignition = 1
+		  AND (
+			td.obd_fuel_level_pct IS NOT NULL
+			OR td.external_voltage_v IS NOT NULL
+		  )
+		ORDER BY td.timestamp DESC
+		LIMIT 1`, imei).Scan(&row).Error; err != nil {
+		return
+	}
+
+	if row.FuelLevelPct != nil {
+		pos.FuelLevelPct = row.FuelLevelPct
+		pos.FuelSource = "latest_ignition_on_telemetry"
+	}
+	if row.ExternalVoltageV != nil {
+		pos.VehicleBatteryVoltage = row.ExternalVoltageV
+		pos.VehicleBatteryVoltageSource = "latest_ignition_on_telemetry"
+	}
 }
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {

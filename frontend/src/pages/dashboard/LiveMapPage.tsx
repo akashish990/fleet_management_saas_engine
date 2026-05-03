@@ -144,6 +144,31 @@ function metricValue(value: any, fallback: any = 'N/A') {
   return value === undefined || value === null || value === '' ? fallback : value
 }
 
+function toFiniteNumber(value: any): number | null {
+  if (value === undefined || value === null || value === '') return null
+  const numeric = Number(value)
+  return Number.isFinite(numeric) ? numeric : null
+}
+
+function formatFuelLevel(vehicle: any) {
+  const fuel = toFiniteNumber(vehicle?.fuelLevelPct ?? vehicle?.fuel_level_pct)
+  if (fuel === null || fuel < 0) return 'N/A'
+  return `${Math.round(fuel)}%`
+}
+
+function formatVehicleBatteryVoltage(vehicle: any) {
+  const voltage = toFiniteNumber(vehicle?.vehicleBatteryVoltage ?? vehicle?.vehicle_battery_voltage)
+  if (voltage === null) return 'N/A'
+  return `${voltage.toFixed(1)} V`
+}
+
+function formatLastUpdate(vehicle: any, userTz: string) {
+  if (vehicle?.lastUpdateDisplay) {
+    return vehicle.timezone ? `${vehicle.lastUpdateDisplay} (${vehicle.timezone})` : vehicle.lastUpdateDisplay
+  }
+  return vehicle?.last_seen ? formatTime(vehicle.last_seen, 'DD MMM YYYY, HH:mm:ss', userTz) : 'N/A'
+}
+
 export default function LiveMapPage() {
   const navigate = useNavigate()
   const userTz = useUserTimezone()
@@ -386,7 +411,7 @@ export default function LiveMapPage() {
                   {[
                     { label: 'Ignition', value: v.ignition ? 'ON' : 'OFF' },
                     { label: 'Speed', value: `${v.speed_kmh || 0} km/h` },
-                    { label: 'Vehicle Battery Voltage', value: v.battery_voltage_mv ? `${(v.battery_voltage_mv / 1000).toFixed(2)} V` : 'N/A' },
+                    { label: 'Vehicle Battery Voltage', value: formatVehicleBatteryVoltage(v) },
                   ].map((item) => (
                     <div key={item.label} style={{
                       flex: 1, minHeight: 74, border: '1px solid #D5E4F3', borderRadius: 8,
@@ -564,12 +589,12 @@ export default function LiveMapPage() {
             {[
               { label: 'Vehicle', value: selectedVehicle.name },
               { label: 'Driver', value: selectedVehicle.driver_name?.trim() || 'Unassigned' },
-              { label: 'Fuel', value: 'N/A' },
+              { label: 'Fuel', value: formatFuelLevel(selectedVehicle) },
               { label: 'Temperature', value: 'N/A' },
               { label: 'GPS Satellites', value: selectedVehicle.satellites || 'N/A' },
               { label: 'Ignition', value: selectedVehicle.ignition ? 'ON' : 'OFF' },
               { label: 'Speed', value: `${selectedVehicle.speed_kmh || 0} km/h` },
-              { label: 'Vehicle Battery Voltage', value: selectedVehicle.battery_voltage_mv ? `${(selectedVehicle.battery_voltage_mv / 1000).toFixed(2)} V` : 'N/A' },
+              { label: 'Vehicle Battery Voltage', value: formatVehicleBatteryVoltage(selectedVehicle) },
               { label: 'Device Battery %', value: selectedVehicle.battery_voltage_mv ? `${Math.min(100, Math.round((selectedVehicle.battery_voltage_mv / 4200) * 100))} %` : 'N/A' },
               { label: 'Orientation Value', value: selectedVehicle.angle_deg || 0 },
               { label: 'Device External Power', value: selectedVehicle.external_voltage_mv ? 'ON' : 'N/A' },
@@ -577,7 +602,7 @@ export default function LiveMapPage() {
               { label: 'Status Duration', value: formatStatusAge(selectedVehicle) },
               { label: 'Device Odometer Value', value: selectedVehicle.odometer_m ? `${(selectedVehicle.odometer_m / 1000).toFixed(1)} km` : 'N/A' },
               { label: 'Coordinates', value: formatCoordinates(selectedVehicle) },
-              { label: 'Last Update', value: selectedVehicle.last_seen ? formatTime(selectedVehicle.last_seen, 'DD MMM YYYY, HH:mm:ss', userTz) : 'Unknown' },
+              { label: 'Last Update', value: formatLastUpdate(selectedVehicle, userTz) },
             ].map(item => (
               <div key={item.label} style={{ fontSize: 18, lineHeight: 1.45 }}>
                 <span style={{ color: '#2D2D2D' }}>{item.label}: </span>

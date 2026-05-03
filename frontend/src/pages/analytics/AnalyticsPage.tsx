@@ -7,8 +7,8 @@ import {
   Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
 } from 'recharts'
 import TimeRangeSelector, { TimeRange } from '../../components/common/TimeRangeSelector'
-import dayjs from 'dayjs'
-import { useAuthStore } from '../../store/authStore'
+import { toUTCString, nowTz } from '../../utils/time'
+import { useAuthStore, useUserTimezone } from '../../store/authStore'
 
 const { Title, Text } = Typography
 const COLORS = ['#667eea', '#52c41a', '#faad14', '#ff4d4f', '#13c2c2', '#722ed1']
@@ -16,11 +16,12 @@ const COLORS = ['#667eea', '#52c41a', '#faad14', '#ff4d4f', '#13c2c2', '#722ed1'
 export default function AnalyticsPage() {
   const { user } = useAuthStore()
   const isAdmin = user?.is_admin
+  const userTz = useUserTimezone()
 
-  const [dateRange, setDateRange] = useState<TimeRange>({
-    date_from: dayjs().startOf('day').format('YYYY-MM-DD HH:mm:ss'),
-    date_to: dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss'),
-  })
+  const [dateRange, setDateRange] = useState<TimeRange>(() => ({
+    date_from: toUTCString(nowTz(userTz).startOf('day'), userTz),
+    date_to: toUTCString(nowTz(userTz).endOf('day'), userTz),
+  }))
   const [filterUserID, setFilterUserID] = useState<string>('')
 
   // Load users list for admin filter dropdown

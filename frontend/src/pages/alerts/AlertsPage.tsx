@@ -7,10 +7,8 @@ import { PlusOutlined, BellOutlined, CheckOutlined, DeleteOutlined, EditOutlined
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { alertsAPI, vehiclesAPI } from '../../api/endpoints'
 import { message } from 'antd'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-
-dayjs.extend(relativeTime)
+import { formatTime, fromNowTz } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 
 const { Title, Text } = Typography
 
@@ -34,6 +32,7 @@ const severityColors: Record<string, string> = {
 }
 
 export default function AlertsPage() {
+  const userTz = useUserTimezone()
   const [activeTab, setActiveTab] = useState('notifications')
   const [ruleModalOpen, setRuleModalOpen] = useState(false)
   const [editingRule, setEditingRule] = useState<any>(null)
@@ -190,7 +189,9 @@ export default function AlertsPage() {
       dataIndex: 'triggered_at',
       key: 'time',
       render: (t: string) => (
-        <Text type="secondary" style={{ fontSize: 11 }}>{dayjs(t).fromNow()}</Text>
+        <Text type="secondary" style={{ fontSize: 11 }} title={formatTime(t, 'DD MMM YYYY, HH:mm:ss', userTz)}>
+          {fromNowTz(t, userTz)}
+        </Text>
       ),
     },
     {

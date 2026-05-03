@@ -135,7 +135,7 @@ func (s *TripService) CloseStaleTrips() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	cutoff := time.Now().Add(-30 * time.Minute)
+	cutoff := time.Now().UTC().Add(-30 * time.Minute)
 
 	var staleTrips []models.Trip
 	s.db.Where("status = 'ongoing' AND start_timestamp < ?", cutoff).Find(&staleTrips)

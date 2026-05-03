@@ -35,14 +35,14 @@ func Setup(r *gin.Engine, tripSvc *services.TripService, alertSvc *services.Aler
 	r.GET("/api/health/db", func(c *gin.Context) {
 		db := database.GetDB()
 		if db == nil {
-			c.JSON(503, gin.H{"database": "postgres", "status": "disconnected", "timestamp": time.Now()})
+			c.JSON(503, gin.H{"database": "postgres", "status": "disconnected", "timestamp": time.Now().UTC()})
 			return
 		}
 		tables := map[string]int64{}
 		for _, table := range []string{"vehicles", "devices", "telemetry_data", "trips"} {
 			var count int64
 			if err := db.Table(table).Count(&count).Error; err != nil {
-				c.JSON(500, gin.H{"database": "postgres", "status": "error", "error": err.Error(), "timestamp": time.Now()})
+				c.JSON(500, gin.H{"database": "postgres", "status": "error", "error": err.Error(), "timestamp": time.Now().UTC()})
 				return
 			}
 			tables[table] = count
@@ -69,6 +69,9 @@ func Setup(r *gin.Engine, tripSvc *services.TripService, alertSvc *services.Aler
 	auth := handlers.NewAuthHandler()
 	api.POST("/auth/login", auth.Login)
 	api.POST("/auth/refresh", auth.RefreshToken)
+
+	countries := handlers.NewCountriesHandler()
+	api.GET("/countries", countries.List)
 
 	// Protected routes
 	protected := api.Group("")

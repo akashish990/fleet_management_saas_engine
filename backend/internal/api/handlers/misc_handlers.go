@@ -344,7 +344,7 @@ func (h *SupportHandler) UpdateTicketStatus(c *gin.Context) {
 	db := database.GetDB()
 	updates := map[string]interface{}{"status": req.Status}
 	if req.Status == "resolved" {
-		now := time.Now()
+		now := time.Now().UTC()
 		updates["resolved_at"] = now
 	}
 
@@ -485,7 +485,7 @@ func (h *SubscriptionHandler) RequestPayment(c *gin.Context) {
 	}
 
 	// Use raw SQL INSERT so status='pending' is always stored explicitly
-	now := time.Now()
+	now := time.Now().UTC()
 	if err := db.Exec(
 		`INSERT INTO subscription_payments (user_id, plan_id, amount, currency, billing_cycle, payment_method, transaction_id, receipt_url, notes, status, payment_date, created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
@@ -547,7 +547,7 @@ func (h *SubscriptionHandler) AdminConfirmPayment(c *gin.Context) {
 		return
 	}
 
-	now := time.Now()
+	now := time.Now().UTC()
 
 	// Cancel any existing active subscription for this user
 	db.Model(&models.UserSubscription{}).
@@ -630,7 +630,7 @@ func (h *SubscriptionHandler) AdminRejectPayment(c *gin.Context) {
 		return
 	}
 
-	now := time.Now()
+	now := time.Now().UTC()
 	if err := db.Exec(
 		`UPDATE subscription_payments SET status='rejected', confirmed_by=?, confirmed_at=?, rejection_reason=?, updated_at=? WHERE id=?`,
 		adminID, now, req.Reason, now, payment.ID,
@@ -676,7 +676,7 @@ func (h *SubscriptionHandler) AdminDirectAssign(c *gin.Context) {
 		return
 	}
 
-	now := time.Now()
+	now := time.Now().UTC()
 	var endDate time.Time
 	if req.BillingCycle == "yearly" {
 		endDate = now.AddDate(1, 0, 0)
@@ -823,6 +823,8 @@ func (h *UserHandler) Update(c *gin.Context) {
 		FirstName string `json:"first_name"`
 		LastName  string `json:"last_name"`
 		Phone     string `json:"phone"`
+		Country   string `json:"country"`
+		Timezone  string `json:"timezone"`
 		RoleID    *uint  `json:"role_id"`
 		IsActive  *bool  `json:"is_active"`
 		IsAdmin   *bool  `json:"is_admin"`
@@ -836,6 +838,10 @@ func (h *UserHandler) Update(c *gin.Context) {
 		"first_name": req.FirstName,
 		"last_name":  req.LastName,
 		"phone":      req.Phone,
+		"country":    req.Country,
+	}
+	if req.Timezone != "" {
+		updates["timezone"] = req.Timezone
 	}
 	if req.RoleID != nil {
 		updates["role_id"] = req.RoleID

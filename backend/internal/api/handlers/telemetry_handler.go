@@ -48,7 +48,7 @@ func (h *TelemetryHandler) Ingest(c *gin.Context) {
 	payload.RawData = models.JSON(rawBytes)
 
 	if payload.Timestamp.IsZero() {
-		payload.Timestamp = time.Now()
+		payload.Timestamp = time.Now().UTC()
 	}
 
 	if err := db.Create(&payload).Error; err != nil {
@@ -99,7 +99,7 @@ func (h *TelemetryHandler) IngestBatch(c *gin.Context) {
 			payloads[i].DeviceID = &device.ID
 		}
 		if payloads[i].Timestamp.IsZero() {
-			payloads[i].Timestamp = time.Now()
+			payloads[i].Timestamp = time.Now().UTC()
 		}
 	}
 
@@ -158,29 +158,37 @@ func updateLastPosition(_ interface{}, t models.TelemetryData) {
 	}
 
 	db2 := database.GetDB()
+	// Resolve best odometer value: TotalOdometerM is the DB column;
+	// OdometerM is a JSON-only legacy field some devices send.
+	odometer := t.TotalOdometerM
+	if odometer == 0 && t.OdometerM != 0 {
+		odometer = t.OdometerM
+	}
+
 	pos := models.VehicleLastPosition{
 		VehicleID:         *t.VehicleID,
 		IMEI:              t.IMEI,
 		Latitude:          t.Latitude,
 		Longitude:         t.Longitude,
 		AltitudeM:         t.AltitudeM,
-		AngleDeg:          t.AngleDeg,
+		AngleDeg:          t.AngleDeg, // AngleDeg now reads from heading_deg column
 		SpeedKmh:          t.SpeedKmh,
 		Ignition:          bool(t.Ignition),
 		Movement:          bool(t.Movement),
 		GsmSignal:         t.GsmSignal,
-		ExternalVoltageMv: t.ExternalVoltageMv,
-		BatteryVoltageMv:  t.BatteryVoltageMv,
-		OdometerM:         t.OdometerM,
+		ExternalVoltageMv: int(t.ExternalVoltageV * 1000), // DB stores volts → convert to mv
+		BatteryVoltageMv:  int(t.BatteryVoltageV * 1000),  // DB stores volts → convert to mv
+		OdometerM:         odometer,
 		Satellites:        t.Satellites,
-		Timestamp:         t.Timestamp,
+		Timestamp:         t.Timestamp.UTC(),
+		UpdatedAt:         time.Now().UTC(),
 	}
 
 	db2.Save(&pos)
 
 	// Update vehicle odometer
-	if t.OdometerM > 0 {
-		db2.Model(&models.Vehicle{}).Where("id = ?", *t.VehicleID).Update("odometer_m", t.OdometerM)
+	if odometer > 0 {
+		db2.Model(&models.Vehicle{}).Where("id = ?", *t.VehicleID).Update("odometer_m", odometer)
 	}
 
 	// Update device last seen

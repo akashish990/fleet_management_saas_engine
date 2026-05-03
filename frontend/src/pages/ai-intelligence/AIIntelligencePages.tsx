@@ -9,9 +9,10 @@ import {
 import {
   Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import dayjs from 'dayjs'
 import TimeRangeSelector, { TimeRange } from '../../components/common/TimeRangeSelector'
 import { aiIntelligenceAPI, driversAPI, vehicleGroupsAPI, vehiclesAPI } from '../../api/endpoints'
+import { formatTime, toUTCString, nowTz } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 
 const { Title, Text } = Typography
 
@@ -30,10 +31,10 @@ function scoreColor(score: number) {
   return '#EF4444'
 }
 
-function defaultRange(): TimeRange {
+function defaultRange(tz = 'UTC'): TimeRange {
   return {
-    date_from: dayjs().subtract(6, 'day').startOf('day').format('YYYY-MM-DD HH:mm:ss'),
-    date_to: dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss'),
+    date_from: toUTCString(nowTz(tz).subtract(6, 'day').startOf('day'), tz),
+    date_to: toUTCString(nowTz(tz).endOf('day'), tz),
   }
 }
 
@@ -162,7 +163,8 @@ function emptyText(label: string) {
 }
 
 export function DriverIntelligencePage() {
-  const [range, setRange] = useState<TimeRange>(defaultRange())
+  const userTz = useUserTimezone()
+  const [range, setRange] = useState<TimeRange>(() => defaultRange(userTz))
   const [vehicleId, setVehicleId] = useState('')
   const [driverId, setDriverId] = useState('')
   const params = { ...range, vehicle_id: vehicleId || undefined, driver_id: driverId || undefined }
@@ -212,7 +214,8 @@ export function DriverIntelligencePage() {
 }
 
 export function RiskAnomaliesPage() {
-  const [range, setRange] = useState<TimeRange>(defaultRange())
+  const userTz = useUserTimezone()
+  const [range, setRange] = useState<TimeRange>(() => defaultRange(userTz))
   const [vehicleId, setVehicleId] = useState('')
   const [severity, setSeverity] = useState('')
   const [type, setType] = useState('')
@@ -248,7 +251,7 @@ export function RiskAnomaliesPage() {
             { title: 'Driver', dataIndex: 'driverName', width: 150 },
             { title: 'Type', dataIndex: 'type', width: 170 },
             { title: 'Location', dataIndex: 'location', width: 170 },
-            { title: 'Time', dataIndex: 'startTime', width: 150, render: (v: string) => v ? dayjs(v).format('DD MMM HH:mm') : 'N/A' },
+            { title: 'Time', dataIndex: 'startTime', width: 150, render: (v: string) => v ? formatTime(v, 'DD MMM HH:mm', userTz) : 'N/A' },
             { title: 'Description', dataIndex: 'description', width: 280 },
             { title: 'Recommendation', dataIndex: 'recommendation', width: 280 },
           ]}
@@ -259,7 +262,8 @@ export function RiskAnomaliesPage() {
 }
 
 export function FuelEfficiencyPage() {
-  const [range, setRange] = useState<TimeRange>(defaultRange())
+  const userTz = useUserTimezone()
+  const [range, setRange] = useState<TimeRange>(() => defaultRange(userTz))
   const [vehicleId, setVehicleId] = useState('')
   const params = { ...range, vehicle_id: vehicleId || undefined }
   const { data, isLoading, error } = useQuery({ queryKey: ['ai-fuel-efficiency', params], queryFn: () => aiIntelligenceAPI.fuelEfficiency(params) })
@@ -329,7 +333,8 @@ export function FuelEfficiencyPage() {
 }
 
 export function FleetUtilizationPage() {
-  const [range, setRange] = useState<TimeRange>(defaultRange())
+  const userTz = useUserTimezone()
+  const [range, setRange] = useState<TimeRange>(() => defaultRange(userTz))
   const [vehicleId, setVehicleId] = useState('')
   const params = { ...range, vehicle_id: vehicleId || undefined }
   const { data, isLoading, error } = useQuery({ queryKey: ['ai-fleet-utilization', params], queryFn: () => aiIntelligenceAPI.fleetUtilization(params) })
@@ -398,7 +403,8 @@ export function FleetUtilizationPage() {
 }
 
 export function SmartInsightsPage() {
-  const [range, setRange] = useState<TimeRange>(defaultRange())
+  const userTz = useUserTimezone()
+  const [range, setRange] = useState<TimeRange>(() => defaultRange(userTz))
   const [vehicleId, setVehicleId] = useState('')
   const [priority, setPriority] = useState('')
   const [category, setCategory] = useState('')

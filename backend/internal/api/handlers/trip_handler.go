@@ -151,7 +151,7 @@ func (h *TripHandler) GetRoute(c *gin.Context) {
 	var points []models.TelemetryData
 	endTime := trip.EndTimestamp
 	if endTime == nil {
-		now := time.Now()
+		now := time.Now().UTC()
 		endTime = &now
 	}
 	db.Where("vehicle_id = ? AND timestamp BETWEEN ? AND ?",

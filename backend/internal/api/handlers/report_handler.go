@@ -134,7 +134,7 @@ func (h *ReportHandler) GenerateDriverPerformance(c *gin.Context) {
 	db := database.GetDB()
 
 	// Default to current month; allow ?year=&month= overrides
-	now := time.Now()
+	now := time.Now().UTC()
 	year, month := now.Year(), int(now.Month())
 	if y := c.Query("year"); y != "" {
 		if v, err := strconv.Atoi(y); err == nil {

@@ -33,7 +33,7 @@ type AIQuery struct {
 }
 
 func DefaultAIRange() (time.Time, time.Time) {
-	to := time.Now()
+	to := time.Now().UTC()
 	return to.AddDate(0, 0, -7), to
 }
 

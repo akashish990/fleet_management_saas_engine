@@ -6,7 +6,8 @@ import L from 'leaflet'
 import { useQuery } from '@tanstack/react-query'
 import { dashboardAPI, tripsAPI } from '../../api/endpoints'
 import { ReloadOutlined, SearchOutlined, EnvironmentOutlined, CarOutlined, CloseCircleFilled, RightOutlined } from '@ant-design/icons'
-import dayjs from 'dayjs'
+import { dayjs, formatTime } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 import MapOptionsPanel, {
   DEFAULT_MAP_OPTIONS, MapOptions, TILE_URLS, TILE_ATTRIBUTIONS,
 } from '../../components/common/MapOptionsPanel'
@@ -26,7 +27,7 @@ const VEHICLE_ICON_DIRS: Record<string, string> = {
 
 const VEHICLE_ICON_STATES = {
   moving: 'Moving',
-  idle: 'Idel',
+  idle: 'Idle',
   stopped: 'Stopped',
   immobilize: 'Immobilize',
   lowgps: 'LowGPS',
@@ -145,6 +146,7 @@ function metricValue(value: any, fallback: any = 'N/A') {
 
 export default function LiveMapPage() {
   const navigate = useNavigate()
+  const userTz = useUserTimezone()
   const [selectedVehicle, setSelectedVehicle] = useState<any>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [filterStatus, setFilterStatus] = useState('all')
@@ -575,7 +577,7 @@ export default function LiveMapPage() {
               { label: 'Status Duration', value: formatStatusAge(selectedVehicle) },
               { label: 'Device Odometer Value', value: selectedVehicle.odometer_m ? `${(selectedVehicle.odometer_m / 1000).toFixed(1)} km` : 'N/A' },
               { label: 'Coordinates', value: formatCoordinates(selectedVehicle) },
-              { label: 'Last Update', value: selectedVehicle.last_seen ? dayjs(selectedVehicle.last_seen).format('DD MMM YYYY, HH:mm:ss') : 'Unknown' },
+              { label: 'Last Update', value: selectedVehicle.last_seen ? formatTime(selectedVehicle.last_seen, 'DD MMM YYYY, HH:mm:ss', userTz) : 'Unknown' },
             ].map(item => (
               <div key={item.label} style={{ fontSize: 18, lineHeight: 1.45 }}>
                 <span style={{ color: '#2D2D2D' }}>{item.label}: </span>

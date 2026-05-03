@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Button, DatePicker, Space } from 'antd'
-import dayjs, { Dayjs } from 'dayjs'
+import { Dayjs } from 'dayjs'
+import { dayjs, nowTz, toUTCString } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 
 const { RangePicker } = DatePicker
 
@@ -12,34 +14,37 @@ export type TimeRange = {
 type Preset = {
   label: string
   key: string
-  getRange: () => [Dayjs, Dayjs]
+  getRange: (tz: string) => [Dayjs, Dayjs]
 }
 
 const PRESETS: Preset[] = [
   {
     label: 'Today',
     key: 'today',
-    getRange: () => [dayjs().startOf('day'), dayjs().endOf('day')],
+    getRange: (tz) => [nowTz(tz).startOf('day'), nowTz(tz).endOf('day')],
   },
   {
     label: 'Last 24h',
     key: 'last24h',
-    getRange: () => [dayjs().subtract(24, 'hour'), dayjs()],
+    getRange: (tz) => [nowTz(tz).subtract(24, 'hour'), nowTz(tz)],
   },
   {
     label: 'Yesterday',
     key: 'yesterday',
-    getRange: () => [dayjs().subtract(1, 'day').startOf('day'), dayjs().subtract(1, 'day').endOf('day')],
+    getRange: (tz) => [
+      nowTz(tz).subtract(1, 'day').startOf('day'),
+      nowTz(tz).subtract(1, 'day').endOf('day'),
+    ],
   },
   {
     label: 'Last 7 Days',
     key: 'last7',
-    getRange: () => [dayjs().subtract(6, 'day').startOf('day'), dayjs().endOf('day')],
+    getRange: (tz) => [nowTz(tz).subtract(6, 'day').startOf('day'), nowTz(tz).endOf('day')],
   },
   {
     label: 'Last 30 Days',
     key: 'last30',
-    getRange: () => [dayjs().subtract(29, 'day').startOf('day'), dayjs().endOf('day')],
+    getRange: (tz) => [nowTz(tz).subtract(29, 'day').startOf('day'), nowTz(tz).endOf('day')],
   },
 ]
 
@@ -49,28 +54,31 @@ type Props = {
 }
 
 export default function TimeRangeSelector({ onChange, defaultPreset = 'today' }: Props) {
+  const userTz = useUserTimezone()
   const initial = PRESETS.find(p => p.key === defaultPreset) ?? PRESETS[0]
   const [activeKey, setActiveKey] = useState<string>(initial.key)
   const [customRange, setCustomRange] = useState<[Dayjs, Dayjs] | null>(null)
 
   useEffect(() => {
-    const [from, to] = initial.getRange()
-    onChange({ date_from: from.format('YYYY-MM-DD HH:mm:ss'), date_to: to.format('YYYY-MM-DD HH:mm:ss') })
+    const [from, to] = initial.getRange(userTz)
+    onChange({ date_from: toUTCString(from, userTz), date_to: toUTCString(to, userTz) })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function selectPreset(preset: Preset) {
     setActiveKey(preset.key)
     setCustomRange(null)
-    const [from, to] = preset.getRange()
-    onChange({ date_from: from.format('YYYY-MM-DD HH:mm:ss'), date_to: to.format('YYYY-MM-DD HH:mm:ss') })
+    const [from, to] = preset.getRange(userTz)
+    onChange({ date_from: toUTCString(from, userTz), date_to: toUTCString(to, userTz) })
   }
 
   function handleCustomRange(dates: any) {
     if (!dates || !dates[0] || !dates[1]) return
-    const [from, to]: [Dayjs, Dayjs] = [dates[0], dates[1].endOf('day')]
+    const from: Dayjs = dates[0]
+    const to: Dayjs = dates[1].endOf('day')
     setCustomRange([from, to])
     setActiveKey('custom')
-    onChange({ date_from: from.format('YYYY-MM-DD HH:mm:ss'), date_to: to.format('YYYY-MM-DD HH:mm:ss') })
+    // Treat the picked date/time as being in the user's timezone, convert to UTC for API
+    onChange({ date_from: toUTCString(from, userTz), date_to: toUTCString(to, userTz) })
   }
 
   return (

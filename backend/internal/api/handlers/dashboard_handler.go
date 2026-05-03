@@ -120,6 +120,7 @@ func (h *DashboardHandler) GetFleetStatus(c *gin.Context) {
 		Address            string  `json:"address"`
 		LastSeen           string  `json:"last_seen"`
 		DriverName         string  `json:"driver_name"`
+		DistanceTodayKm    float64 `json:"distance_today_km"`
 	}
 
 	var vehicles []VehicleStatus
@@ -138,7 +139,14 @@ func (h *DashboardHandler) GetFleetStatus(c *gin.Context) {
 			COALESCE(vlp.satellites, 0) as satellites,
 			COALESCE(vlp.address, '') as address,
 			vlp.timestamp as last_seen,
-			CONCAT(COALESCE(d.first_name,''), ' ', COALESCE(d.last_name,'')) as driver_name`).
+			CONCAT(COALESCE(d.first_name,''), ' ', COALESCE(d.last_name,'')) as driver_name,
+			COALESCE((
+				SELECT SUM(t.distance_m) / 1000.0
+				FROM trips t
+				WHERE t.vehicle_id = v.id
+				  AND t.status = 'completed'
+				  AND DATE(t.start_timestamp) = CURRENT_DATE
+			), 0) as distance_today_km`).
 		Joins("LEFT JOIN vehicle_last_positions vlp ON vlp.vehicle_id = v.id").
 		Joins("LEFT JOIN driver_vehicle_assignments dva ON dva.vehicle_id = v.id AND dva.is_active = ?", true).
 		Joins("LEFT JOIN drivers d ON d.id = dva.driver_id").

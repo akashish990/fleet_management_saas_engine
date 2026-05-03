@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Card, Table, Typography, Tag, Space, Button, Select, Row, Col, Statistic, Drawer, Descriptions } from 'antd'
 import { useQuery } from '@tanstack/react-query'
 import { tripsAPI, vehiclesAPI, driversAPI } from '../../api/endpoints'
-import dayjs from 'dayjs'
+import { dayjs, formatTime } from '../../utils/time'
 import duration from 'dayjs/plugin/duration'
+import { useUserTimezone } from '../../store/authStore'
 import { MapContainer, TileLayer, Polyline } from 'react-leaflet'
 import L from 'leaflet'
 import TimeRangeSelector from '../../components/common/TimeRangeSelector'
@@ -28,6 +29,7 @@ const statusColors: Record<string, string> = {
 }
 
 export default function TripsPage() {
+  const userTz = useUserTimezone()
   const [filters, setFilters] = useState({
     page: 1, page_size: 20,
     vehicle_id: '', driver_id: '', status: '',
@@ -110,8 +112,8 @@ export default function TripsPage() {
       key: 'start',
       render: (t: string) => (
         <Space direction="vertical" size={0}>
-          <Text style={{ fontSize: 12 }}>{dayjs(t).format('DD MMM YYYY')}</Text>
-          <Text type="secondary" style={{ fontSize: 11 }}>{dayjs(t).format('HH:mm')}</Text>
+          <Text style={{ fontSize: 12 }}>{formatTime(t, 'DD MMM YYYY', userTz)}</Text>
+          <Text type="secondary" style={{ fontSize: 11 }}>{formatTime(t, 'HH:mm', userTz)}</Text>
         </Space>
       ),
     },
@@ -290,11 +292,11 @@ export default function TripsPage() {
                 {formatDuration(selectedTrip.idle_time_seconds)}
               </Descriptions.Item>
               <Descriptions.Item label="Start" span={2}>
-                {dayjs(selectedTrip.start_timestamp).format('DD MMM YYYY HH:mm')}
+                {formatTime(selectedTrip.start_timestamp, 'DD MMM YYYY HH:mm', userTz)}
               </Descriptions.Item>
               {selectedTrip.end_timestamp && (
                 <Descriptions.Item label="End" span={2}>
-                  {dayjs(selectedTrip.end_timestamp).format('DD MMM YYYY HH:mm')}
+                  {formatTime(selectedTrip.end_timestamp, 'DD MMM YYYY HH:mm', userTz)}
                 </Descriptions.Item>
               )}
             </Descriptions>

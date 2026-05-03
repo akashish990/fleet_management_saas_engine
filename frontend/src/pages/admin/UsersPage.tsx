@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import {
   Card, Table, Button, Typography, Modal, Form, Input, Select, Tag,
-  Space, Popconfirm, Avatar, Badge, Switch, Row, Col
+  Space, Popconfirm, Avatar, Switch, Row, Col
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, KeyOutlined,
-  SearchOutlined, UserOutlined
+  SearchOutlined
 } from '@ant-design/icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminAPI } from '../../api/endpoints'
 import { message } from 'antd'
-import dayjs from 'dayjs'
+import { formatTime, fromNowTz } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
+import { COUNTRIES } from '../../data/countries'
 
 const { Title, Text } = Typography
 
@@ -23,6 +25,7 @@ export default function UsersPage() {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const qc = useQueryClient()
+  const userTz = useUserTimezone()
 
   const { data: usersRes, isLoading } = useQuery({
     queryKey: ['admin-users', search, page],
@@ -143,13 +146,13 @@ export default function UsersPage() {
       title: 'Last Login',
       dataIndex: 'last_login_at',
       key: 'login',
-      render: (d: string) => d ? dayjs(d).fromNow() : <Text type="secondary">Never</Text>,
+      render: (d: string) => d ? fromNowTz(d, userTz) : <Text type="secondary">Never</Text>,
     },
     {
       title: 'Created',
       dataIndex: 'created_at',
       key: 'created',
-      render: (d: string) => dayjs(d).format('DD MMM YYYY'),
+      render: (d: string) => formatTime(d, 'DD MMM YYYY', userTz),
     },
     {
       title: 'Actions',
@@ -253,6 +256,37 @@ export default function UsersPage() {
                   allowClear
                   placeholder="Select role"
                   options={roles.map((r: any) => ({ value: r.id, label: r.display_name }))}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="country" label="Country">
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder="Select country"
+                  onChange={(code: string) => {
+                    const found = COUNTRIES.find(c => c.code === code)
+                    if (found) form.setFieldValue('timezone', found.timezone)
+                  }}
+                  filterOption={(input, option) =>
+                    (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  options={COUNTRIES.map(c => ({ value: c.code, label: c.name }))}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="timezone" label="Timezone">
+                <Select
+                  showSearch
+                  placeholder="Auto-filled from country"
+                  filterOption={(input, option) =>
+                    (option?.value as string ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  options={Array.from(new Set(COUNTRIES.map(c => c.timezone))).sort().map(tz => ({
+                    value: tz, label: tz,
+                  }))}
                 />
               </Form.Item>
             </Col>

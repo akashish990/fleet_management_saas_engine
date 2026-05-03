@@ -10,7 +10,8 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { subscriptionsAPI } from '../../api/endpoints'
 import { message } from 'antd'
-import dayjs from 'dayjs'
+import { dayjs, formatTime } from '../../utils/time'
+import { useUserTimezone } from '../../store/authStore'
 import { useState } from 'react'
 
 const { Title, Text } = Typography
@@ -52,6 +53,7 @@ function copyToClipboard(text: string) {
 }
 
 export default function SubscriptionPage() {
+  const userTz = useUserTimezone()
   const qc = useQueryClient()
   const [form] = Form.useForm()
   const [selectedPlan, setSelectedPlan] = useState<any>(null)
@@ -150,7 +152,7 @@ export default function SubscriptionPage() {
       title: 'Payment Date',
       dataIndex: 'payment_date',
       key: 'date',
-      render: (v: string) => v ? dayjs(v).format('DD MMM YYYY') : '—',
+      render: (v: string) => v ? formatTime(v, 'DD MMM YYYY', userTz) : '—',
     },
     {
       title: 'Status',
@@ -166,7 +168,7 @@ export default function SubscriptionPage() {
       title: 'Submitted',
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (v: string) => dayjs(v).format('DD MMM YYYY HH:mm'),
+      render: (v: string) => formatTime(v, 'DD MMM YYYY HH:mm', userTz),
     },
     {
       title: 'Rejection Reason',
@@ -217,7 +219,7 @@ export default function SubscriptionPage() {
             <span>
               Your payment request (Transaction ID: <Text code>{pendingPayment.transaction_id}</Text>) for{' '}
               <Text strong>${pendingPayment.amount}</Text> is pending admin confirmation.
-              Submitted {dayjs(pendingPayment.created_at).fromNow()}.
+              Submitted {formatTime(pendingPayment.created_at, 'DD MMM YYYY HH:mm', userTz)}.
             </span>
           }
         />
@@ -262,11 +264,11 @@ export default function SubscriptionPage() {
                 </Descriptions.Item>
                 <Descriptions.Item label="License Expires">
                   {current.license_expires_at
-                    ? dayjs(current.license_expires_at).format('DD MMM YYYY')
-                    : current.end_date ? dayjs(current.end_date).format('DD MMM YYYY') : 'Unlimited'}
+                    ? formatTime(current.license_expires_at, 'DD MMM YYYY', userTz)
+                    : current.end_date ? formatTime(current.end_date, 'DD MMM YYYY', userTz) : 'Unlimited'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Next Billing">
-                  {current.next_billing_at ? dayjs(current.next_billing_at).format('DD MMM YYYY') : '—'}
+                  {current.next_billing_at ? formatTime(current.next_billing_at, 'DD MMM YYYY', userTz) : '—'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Billing Cycle">
                   {current.billing_cycle}

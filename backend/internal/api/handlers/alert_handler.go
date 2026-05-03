@@ -222,7 +222,7 @@ func (h *AlertHandler) MarkAllRead(c *gin.Context) {
 func (h *AlertHandler) Acknowledge(c *gin.Context) {
 	id := c.Param("id")
 	userID := middleware.GetUserID(c)
-	now := time.Now()
+	now := time.Now().UTC()
 
 	db := database.GetDB()
 	db.Model(&models.AlertNotification{}).Where("id = ?", id).

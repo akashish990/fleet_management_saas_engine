@@ -132,7 +132,7 @@ func Load() *Config {
 			" password="+cfg.Database.Password+
 			" dbname="+cfg.Database.DBName+
 			" sslmode="+getEnv("DB_SSLMODE", "disable")+
-			" TimeZone=Asia/Calcutta",
+			" TimeZone=UTC",
 	)
 
 	Global = cfg

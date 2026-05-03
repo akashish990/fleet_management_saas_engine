@@ -31,16 +31,16 @@ func (h *TelemetryHandler) Ingest(c *gin.Context) {
 
 	db := database.GetDB()
 
-	// Find device by IMEI
+	// Resolve vehicle directly by IMEI
+	var vehicle models.Vehicle
+	if err := db.Where("imei = ? AND deleted_at IS NULL", payload.IMEI).First(&vehicle).Error; err == nil {
+		payload.VehicleID = &vehicle.ID
+	}
+
+	// Also track device for last_seen_at updates
 	var device models.Device
 	if err := db.Where("imei = ?", payload.IMEI).First(&device).Error; err == nil {
 		payload.DeviceID = &device.ID
-
-		// Find associated vehicle
-		var vehicle models.Vehicle
-		if err := db.Where("device_id = ?", device.ID).First(&vehicle).Error; err == nil {
-			payload.VehicleID = &vehicle.ID
-		}
 	}
 
 	// Store raw JSON
@@ -88,13 +88,15 @@ func (h *TelemetryHandler) IngestBatch(c *gin.Context) {
 
 	db := database.GetDB()
 	for i := range payloads {
+		// Resolve vehicle directly by IMEI
+		var vehicle models.Vehicle
+		if err := db.Where("imei = ? AND deleted_at IS NULL", payloads[i].IMEI).First(&vehicle).Error; err == nil {
+			payloads[i].VehicleID = &vehicle.ID
+		}
+		// Also track device for last_seen_at updates
 		var device models.Device
 		if err := db.Where("imei = ?", payloads[i].IMEI).First(&device).Error; err == nil {
 			payloads[i].DeviceID = &device.ID
-			var vehicle models.Vehicle
-			if err := db.Where("device_id = ?", device.ID).First(&vehicle).Error; err == nil {
-				payloads[i].VehicleID = &vehicle.ID
-			}
 		}
 		if payloads[i].Timestamp.IsZero() {
 			payloads[i].Timestamp = time.Now()

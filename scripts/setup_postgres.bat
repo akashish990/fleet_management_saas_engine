@@ -4,9 +4,9 @@ set "ROOT=%~dp0.."
 set "DB_NAME=%DB_NAME%"
 if "%DB_NAME%"=="" set "DB_NAME=fleet_management"
 set "DB_USER=%DB_USER%"
-if "%DB_USER%"=="" set "DB_USER=fleetiq_app"
+if "%DB_USER%"=="" set "DB_USER=postgres"
 set "DB_PASSWORD=%DB_PASSWORD%"
-if "%DB_PASSWORD%"=="" set "DB_PASSWORD=fleetiq_dev_password"
+if "%DB_PASSWORD%"=="" set "DB_PASSWORD=Admin@1234"
 set "DB_HOST=%DB_HOST%"
 if "%DB_HOST%"=="" set "DB_HOST=127.0.0.1"
 set "DB_PORT=%DB_PORT%"
@@ -17,9 +17,9 @@ set "PSQL=psql.exe"
 set "CREATEDB=createdb.exe"
 where psql.exe >nul 2>&1
 if errorlevel 1 if exist "C:\Program Files\PostgreSQL\16\bin\psql.exe" set "PSQL=C:\Program Files\PostgreSQL\16\bin\psql.exe"& set "CREATEDB=C:\Program Files\PostgreSQL\16\bin\createdb.exe"
-set "DUMP_GZ=%ROOT%\db\full_dump.sql.gz"
-set "DUMP_SQL=%TEMP%\fleetiq_full_dump.sql"
-if not exist "%DUMP_GZ%" echo ERROR: Dump file not found: %DUMP_GZ%& exit /b 1
+set "FULL_DUMP_SQL=%ROOT%\db\full_dump.sql"
+set "FULL_DUMP_GZ=%ROOT%\db\full_dump.sql.gz"
+if not exist "%FULL_DUMP_SQL%" if not exist "%FULL_DUMP_GZ%" echo ERROR: Dump file not found: %FULL_DUMP_SQL% or %FULL_DUMP_GZ%& exit /b 1
 echo Creating role/database if needed...
 "%PSQL%" -h "%DB_HOST%" -p "%DB_PORT%" -U "%PGADMIN_USER%" -d postgres -v ON_ERROR_STOP=1 -c "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '%DB_USER%') THEN CREATE ROLE %DB_USER% LOGIN PASSWORD '%DB_PASSWORD%'; ELSE ALTER ROLE %DB_USER% WITH LOGIN PASSWORD '%DB_PASSWORD%'; END IF; END $$;"
 if errorlevel 1 exit /b 1
@@ -27,12 +27,10 @@ if errorlevel 1 exit /b 1
 findstr /C:"1" "%TEMP%\fleetiq_db_exists.txt" >nul 2>&1
 if errorlevel 1 "%CREATEDB%" -h "%DB_HOST%" -p "%DB_PORT%" -U "%PGADMIN_USER%" -O "%DB_USER%" "%DB_NAME%"
 del "%TEMP%\fleetiq_db_exists.txt" >nul 2>&1
-echo Decompressing dump...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$in=[IO.File]::OpenRead('%DUMP_GZ%'); $out=[IO.File]::Create('%DUMP_SQL%'); $gz=New-Object IO.Compression.GzipStream($in,[IO.Compression.CompressionMode]::Decompress); $gz.CopyTo($out); $gz.Close(); $out.Close(); $in.Close()"
-if errorlevel 1 exit /b 1
-echo Restoring FleetIQ database...
+echo Restoring FleetIQ database from full dump...
 set "PGPASSWORD=%DB_PASSWORD%"
-"%PSQL%" -h "%DB_HOST%" -p "%DB_PORT%" -U "%DB_USER%" -d "%DB_NAME%" -v ON_ERROR_STOP=1 -f "%DUMP_SQL%"
+if exist "%FULL_DUMP_SQL%" "%PSQL%" -h "%DB_HOST%" -p "%DB_PORT%" -U "%DB_USER%" -d "%DB_NAME%" -v ON_ERROR_STOP=1 -f "%FULL_DUMP_SQL%"
 if errorlevel 1 exit /b 1
-del "%DUMP_SQL%" >nul 2>&1
+if exist "%FULL_DUMP_GZ%" powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -LiteralPath '%FULL_DUMP_GZ%' -AsByteStream | ForEach-Object -Begin { $in=[IO.File]::OpenRead('%FULL_DUMP_GZ%'); $gz=New-Object IO.Compression.GzipStream($in,[IO.Compression.CompressionMode]::Decompress); $sr=New-Object IO.StreamReader($gz); $sql=$sr.ReadToEnd(); $sr.Close(); $gz.Close(); $in.Close(); $sql } | & '%PSQL%' -h '%DB_HOST%' -p '%DB_PORT%' -U '%DB_USER%' -d '%DB_NAME%' -v ON_ERROR_STOP=1"
+if errorlevel 1 exit /b 1
 echo Done. Database restored.

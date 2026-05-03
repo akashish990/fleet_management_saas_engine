@@ -106,13 +106,14 @@ func (s *AIIntelligenceService) DriverIntelligence(q AIQuery) (map[string]interf
 			       SUM(CASE WHEN speed_kmh > ? THEN 1 ELSE 0 END) AS overspeed_events,
 			       SUM(CASE WHEN LOWER(COALESCE(event_io_name,'')) LIKE '%%brak%%' OR (prev_ts IS NOT NULL AND EXTRACT(EPOCH FROM (timestamp - prev_ts)) <= 30 AND COALESCE(prev_speed, speed_kmh) - speed_kmh >= 25) THEN 1 ELSE 0 END) AS harsh_braking,
 			       SUM(CASE WHEN LOWER(COALESCE(event_io_name,'')) LIKE '%%accel%%' OR (prev_ts IS NOT NULL AND EXTRACT(EPOCH FROM (timestamp - prev_ts)) <= 30 AND speed_kmh - COALESCE(prev_speed, speed_kmh) >= 25) THEN 1 ELSE 0 END) AS harsh_acceleration,
-			       SUM(CASE WHEN ignition = true AND COALESCE(speed_kmh,0) = 0 THEN 5 ELSE 0 END) AS idle_duration
+			       SUM(CASE WHEN COALESCE(ignition,0) = 1 AND COALESCE(speed_kmh,0) = 0 THEN 5 ELSE 0 END) AS idle_duration
 			FROM (
-				SELECT vehicle_id, timestamp, speed_kmh, ignition, event_io_name,
-				       LAG(speed_kmh) OVER (PARTITION BY vehicle_id ORDER BY timestamp) AS prev_speed,
-				       LAG(timestamp) OVER (PARTITION BY vehicle_id ORDER BY timestamp) AS prev_ts
-				FROM telemetry_data
-				WHERE timestamp BETWEEN ? AND ?
+				SELECT v2.id AS vehicle_id, t.timestamp, t.speed_kmh, t.ignition, '' AS event_io_name,
+				       LAG(t.speed_kmh) OVER (PARTITION BY v2.id ORDER BY t.timestamp) AS prev_speed,
+				       LAG(t.timestamp) OVER (PARTITION BY v2.id ORDER BY t.timestamp) AS prev_ts
+				FROM telemetry_data t
+				JOIN vehicles v2 ON v2.imei = t.imei AND v2.deleted_at IS NULL
+				WHERE t.timestamp BETWEEN ? AND ?
 			) telemetry_window
 			GROUP BY vehicle_id
 		) ta ON ta.vehicle_id = v.id
@@ -315,12 +316,13 @@ func (s *AIIntelligenceService) FuelEfficiency(q AIQuery) (map[string]interface{
 			GROUP BY vehicle_id
 		) tr ON tr.vehicle_id=v.id
 		LEFT JOIN (
-			SELECT vehicle_id,
-			       COALESCE(SUM(CASE WHEN ignition=true AND COALESCE(speed_kmh,0)=0 THEN 5 ELSE 0 END),0) AS idle_minutes,
+			SELECT v2.id AS vehicle_id,
+			       COALESCE(SUM(CASE WHEN COALESCE(ignition,0)=1 AND COALESCE(speed_kmh,0)=0 THEN 5 ELSE 0 END),0) AS idle_minutes,
 			       COALESCE(SUM(CASE WHEN COALESCE(speed_kmh,0)>2 THEN 5 ELSE 0 END),0) AS move_minutes
-			FROM telemetry_data
-			WHERE timestamp BETWEEN ? AND ?
-			GROUP BY vehicle_id
+			FROM telemetry_data t
+			JOIN vehicles v2 ON v2.imei = t.imei AND v2.deleted_at IS NULL
+			WHERE t.timestamp BETWEEN ? AND ?
+			GROUP BY v2.id
 		) ta ON ta.vehicle_id=v.id
 		WHERE %s
 		ORDER BY v.name`, scope), append([]interface{}{q.From, q.To, q.From, q.To}, args...)...).Scan(&rows).Error
@@ -405,12 +407,13 @@ func (s *AIIntelligenceService) FleetUtilization(q AIQuery) (map[string]interfac
 			GROUP BY vehicle_id
 		) tr ON tr.vehicle_id=v.id
 		LEFT JOIN (
-			SELECT vehicle_id,
+			SELECT v2.id AS vehicle_id,
 			       COALESCE(SUM(CASE WHEN COALESCE(speed_kmh,0)>2 THEN 5 ELSE 0 END),0) AS active_minutes,
-			       COALESCE(SUM(CASE WHEN ignition=true AND COALESCE(speed_kmh,0)=0 THEN 5 ELSE 0 END),0) AS idle_minutes
-			FROM telemetry_data
-			WHERE timestamp BETWEEN ? AND ?
-			GROUP BY vehicle_id
+			       COALESCE(SUM(CASE WHEN COALESCE(ignition,0)=1 AND COALESCE(speed_kmh,0)=0 THEN 5 ELSE 0 END),0) AS idle_minutes
+			FROM telemetry_data t
+			JOIN vehicles v2 ON v2.imei = t.imei AND v2.deleted_at IS NULL
+			WHERE t.timestamp BETWEEN ? AND ?
+			GROUP BY v2.id
 		) ta ON ta.vehicle_id=v.id
 		WHERE %s
 		ORDER BY v.name`, scope), append([]interface{}{q.From, q.To, q.From, q.To}, args...)...).Scan(&rows).Error

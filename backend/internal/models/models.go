@@ -250,6 +250,7 @@ type Vehicle struct {
 	Status             string     `gorm:"type:enum('active','inactive','maintenance','decommissioned');default:'active'" json:"status"`
 	AvatarURL          string     `gorm:"size:500" json:"avatar_url"`
 	Notes              string     `gorm:"type:text" json:"notes"`
+	IMEI               string     `gorm:"size:20;column:imei" json:"imei"`
 	CreatedAt          time.Time  `json:"created_at"`
 	UpdatedAt          time.Time  `json:"updated_at"`
 	DeletedAt          *time.Time `gorm:"index" json:"deleted_at,omitempty"`

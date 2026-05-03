@@ -16,6 +16,8 @@ logs/
 *.log
 *.pid
 *.tmp
+.postgres-data/
+.postgres-data.log
 
 # Go build artifacts
 *.exe

@@ -2,15 +2,16 @@
 -- PostgreSQL database dump
 --
 
-\restrict rfGDig0uV1BjqFls1UVbDxa7BtAAEDlu34HHIGEMh6eu9qDkGQFn5VUFZuHRwup
+\restrict RAcWyMTIPlgQxUPaIbKzZRgvthzshfkLzI6tEDc4ksUFS6EpMk6QzHLxxSGAaLW
 
--- Dumped from database version 16.13
--- Dumped by pg_dump version 16.13
+-- Dumped from database version 18.3
+-- Dumped by pg_dump version 18.3
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'WIN1252';
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
 SET check_function_bodies = false;
@@ -328,230 +329,70 @@ END;
 $$;
 
 
+--
+-- Name: sync_vehicle_last_position(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.sync_vehicle_last_position() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_vehicle_id BIGINT;
+BEGIN
+    SELECT id INTO v_vehicle_id
+    FROM vehicles
+    WHERE imei = NEW.imei AND deleted_at IS NULL
+    LIMIT 1;
+
+    IF v_vehicle_id IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    INSERT INTO vehicle_last_positions (
+        vehicle_id, imei, latitude, longitude, altitude_m, angle_deg, speed_kmh,
+        ignition, movement, gsm_signal, external_voltage_mv, battery_voltage_mv,
+        odometer_m, satellites, timestamp
+    ) VALUES (
+        v_vehicle_id,
+        NEW.imei,
+        NEW.latitude,
+        NEW.longitude,
+        COALESCE(NEW.altitude_m, 0),
+        COALESCE(NEW.heading_deg, 0),
+        COALESCE(NEW.speed_kmh, 0),
+        (NEW.ignition = 1),
+        (NEW.movement = 1),
+        COALESCE(NEW.gsm_signal, 0),
+        COALESCE((NEW.external_voltage_v * 1000)::int, 0),
+        COALESCE((NEW.battery_voltage_v * 1000)::int, 0),
+        COALESCE(NEW.total_odometer_m, 0),
+        COALESCE(NEW.satellites, 0),
+        NEW.timestamp
+    )
+    ON CONFLICT (vehicle_id) DO UPDATE SET
+        imei                = EXCLUDED.imei,
+        latitude            = EXCLUDED.latitude,
+        longitude           = EXCLUDED.longitude,
+        altitude_m          = EXCLUDED.altitude_m,
+        angle_deg           = EXCLUDED.angle_deg,
+        speed_kmh           = EXCLUDED.speed_kmh,
+        ignition            = EXCLUDED.ignition,
+        movement            = EXCLUDED.movement,
+        gsm_signal          = EXCLUDED.gsm_signal,
+        external_voltage_mv = EXCLUDED.external_voltage_mv,
+        battery_voltage_mv  = EXCLUDED.battery_voltage_mv,
+        odometer_m          = EXCLUDED.odometer_m,
+        satellites          = EXCLUDED.satellites,
+        timestamp           = EXCLUDED.timestamp;
+
+    RETURN NEW;
+END;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
-
---
--- Name: actual_teltonika_telemetry; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.actual_teltonika_telemetry (
-    id bigint NOT NULL,
-    device_type character varying(50),
-    imei character varying(20),
-    codec character varying(20),
-    "timestamp" timestamp(3) without time zone,
-    server_received_at timestamp(3) without time zone,
-    latitude double precision,
-    longitude double precision,
-    altitude_m smallint,
-    heading_deg smallint,
-    speed_kmh smallint,
-    satellites smallint,
-    gps_priority smallint,
-    gsm_signal smallint,
-    gsm_cell_id integer,
-    gsm_area_code integer,
-    active_gsm_operator integer,
-    network_type smallint,
-    connectivity_quality smallint,
-    umts_lte_cell_id bigint,
-    external_voltage_v real,
-    battery_voltage_v real,
-    battery_current_a real,
-    battery_level_pct smallint,
-    ignition smallint,
-    movement smallint,
-    instant_movement smallint,
-    axis_x_mg smallint,
-    axis_y_mg smallint,
-    axis_z_mg smallint,
-    eco_score real,
-    axl_calibration_status smallint,
-    gnss_status smallint,
-    gnss_pdop real,
-    gnss_hdop real,
-    gnss_speed_kmh smallint,
-    data_mode smallint,
-    sleep_mode smallint,
-    total_odometer_m bigint,
-    trip_odometer_m integer,
-    iso6709_coordinates text,
-    fuel_used_gps_l real,
-    fuel_rate_gps_l_per_100km real,
-    digital_input_1 smallint,
-    digital_input_2 smallint,
-    digital_input_3 smallint,
-    digital_output_1 smallint,
-    digital_output_2 smallint,
-    digital_output_3 smallint,
-    ground_sense smallint,
-    pulse_counter_din1 integer,
-    pulse_counter_din2 integer,
-    analog_input_1_v real,
-    analog_input_2_v real,
-    ain_speed real,
-    frequency_din1_hz real,
-    frequency_din2_hz real,
-    dallas_temperature_1_c real,
-    dallas_temperature_2_c real,
-    dallas_temperature_3_c real,
-    dallas_temperature_4_c real,
-    dallas_temp_id_1 character varying(30),
-    dallas_temp_id_2 character varying(30),
-    dallas_temp_id_3 character varying(30),
-    dallas_temp_id_4 character varying(30),
-    pcb_temperature_c real,
-    lls1_fuel_level integer,
-    lls1_temperature_c real,
-    lls2_fuel_level integer,
-    lls2_temperature_c real,
-    lls3_fuel_level integer,
-    lls3_temperature_c real,
-    lls4_fuel_level integer,
-    lls4_temperature_c real,
-    lls5_fuel_level integer,
-    lls5_temperature_c real,
-    ul202_fuel_level_mm integer,
-    ul202_sensor_status smallint,
-    obd_connection_status smallint,
-    obd_vin character varying(20),
-    obd_engine_rpm integer,
-    obd_vehicle_speed_kmh smallint,
-    obd_engine_load_pct smallint,
-    obd_coolant_temp_c smallint,
-    obd_intake_air_temp_c smallint,
-    obd_ambient_air_temp_c smallint,
-    obd_engine_oil_temp_c smallint,
-    obd_fuel_level_pct smallint,
-    obd_fuel_rate_l_per_h real,
-    obd_fuel_pressure_kpa smallint,
-    obd_fuel_type smallint,
-    obd_throttle_pct smallint,
-    obd_throttle_position_group_pct smallint,
-    obd_maf_g_per_sec real,
-    obd_intake_map_kpa smallint,
-    obd_intake_map2_kpa integer,
-    obd_timing_advance_deg smallint,
-    obd_short_fuel_trim_pct smallint,
-    obd_commanded_egr_pct smallint,
-    obd_egr_error_pct smallint,
-    obd_barometric_pressure_kpa smallint,
-    obd_control_module_voltage_v real,
-    obd_absolute_load_pct integer,
-    obd_commanded_equiv_ratio real,
-    obd_fuel_injection_timing_deg real,
-    obd_runtime_since_start_s integer,
-    obd_dist_traveled_mil_on_km integer,
-    obd_time_run_mil_on_min integer,
-    obd_time_since_codes_cleared_min integer,
-    obd_dist_since_codes_clear_km integer,
-    obd_dtc_count smallint,
-    obd_fault_codes text,
-    obd_relative_fuel_rail_pressure_kpa real,
-    obd_direct_fuel_rail_pressure_kpa real,
-    obd_abs_fuel_rail_pressure_kpa real,
-    obd_hybrid_battery_life_pct real,
-    obd_hybrid_system_voltage_v real,
-    obd_hybrid_system_current_a real,
-    obd_oem_total_mileage_km integer,
-    obd_oem_fuel_level_l real,
-    obd_oem_distance_until_service_km integer,
-    obd_oem_battery_charge_pct real,
-    obd_oem_remaining_distance_km integer,
-    obd_oem_battery_soh_pct real,
-    obd_oem_battery_temp_c real,
-    driver_name character varying(100),
-    driver_gender smallint,
-    driver_card_id character varying(50),
-    driver_card_license_type character varying(20),
-    driver_card_expiry character varying(20),
-    driver_card_place_of_issue character varying(100),
-    driver_status_event smallint,
-    rfid character varying(30),
-    ibutton_id character varying(30),
-    user_id character varying(30),
-    barcode_id character varying(50),
-    bt_status smallint,
-    ble_rfid_1 character varying(50),
-    ble_rfid_2 character varying(50),
-    ble_rfid_3 character varying(50),
-    ble_rfid_4 character varying(50),
-    ble_button_1_state_1 smallint,
-    ble_button_1_state_2 smallint,
-    ble_button_1_state_3 smallint,
-    ble_button_1_state_4 smallint,
-    ble_button_2_state_1 smallint,
-    ble_button_2_state_2 smallint,
-    ble_button_2_state_3 smallint,
-    ble_button_2_state_4 smallint,
-    eye_temperature_1_c real,
-    eye_temperature_2_c real,
-    eye_temperature_3_c real,
-    eye_temperature_4_c real,
-    eye_humidity_1_pct real,
-    eye_humidity_2_pct real,
-    eye_humidity_3_pct real,
-    eye_humidity_4_pct real,
-    eye_magnet_1 smallint,
-    eye_magnet_2 smallint,
-    eye_magnet_3 smallint,
-    eye_magnet_4 smallint,
-    eye_movement_1 smallint,
-    eye_movement_2 smallint,
-    eye_movement_3 smallint,
-    eye_movement_4 smallint,
-    eye_low_battery_1 smallint,
-    eye_low_battery_2 smallint,
-    eye_low_battery_3 smallint,
-    eye_low_battery_4 smallint,
-    eye_battery_voltage_1 real,
-    eye_battery_voltage_2 real,
-    eye_battery_voltage_3 real,
-    eye_battery_voltage_4 real,
-    eye_pitch_1_deg real,
-    eye_pitch_2_deg real,
-    eye_pitch_3_deg real,
-    eye_pitch_4_deg real,
-    eye_roll_1_deg real,
-    eye_roll_2_deg real,
-    eye_roll_3_deg real,
-    eye_roll_4_deg real,
-    eye_movement_count_1 integer,
-    eye_movement_count_2 integer,
-    eye_movement_count_3 integer,
-    eye_movement_count_4 integer,
-    eye_magnet_count_1 integer,
-    eye_magnet_count_2 integer,
-    eye_magnet_count_3 integer,
-    eye_magnet_count_4 integer,
-    iccid1 bigint,
-    sd_status smallint,
-    wake_reason_rtc smallint,
-    msp500_vendor_name character varying(100),
-    msp500_vehicle_number character varying(50),
-    msp500_speed_sensor smallint,
-    event_io_id integer,
-    io_raw_14 bigint,
-    extra_fields jsonb,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP(3) NOT NULL
-);
-
-
---
--- Name: actual_teltonika_telemetry_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-ALTER TABLE public.actual_teltonika_telemetry ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
-    SEQUENCE NAME public.actual_teltonika_telemetry_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1
-);
-
 
 --
 -- Name: ai_insights; Type: TABLE; Schema: public; Owner: -
@@ -967,8 +808,8 @@ CREATE TABLE public.geofence_events (
     event_type public.geofence_events_event_type_enum NOT NULL,
     latitude double precision,
     longitude double precision,
-    "timestamp" timestamp(3) without time zone NOT NULL,
-    created_at timestamp(3) without time zone
+    "timestamp" timestamp without time zone NOT NULL,
+    created_at timestamp without time zone
 );
 
 
@@ -1190,7 +1031,7 @@ CREATE TABLE public.report_history (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
     report_type character varying(100) NOT NULL,
-    generated_at timestamp(3) without time zone NOT NULL,
+    generated_at timestamp without time zone NOT NULL,
     parameters jsonb,
     row_count bigint DEFAULT 0
 );
@@ -1230,8 +1071,8 @@ CREATE TABLE public.roles (
     display_name character varying(150) NOT NULL,
     description text,
     is_system boolean DEFAULT false,
-    created_at timestamp(3) without time zone,
-    updated_at timestamp(3) without time zone
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
 );
 
 
@@ -1298,14 +1139,14 @@ CREATE TABLE public.subscription_payments (
     transaction_id character varying(200),
     reference_number character varying(200),
     receipt_url character varying(500),
-    payment_date timestamp(3) without time zone,
+    payment_date timestamp without time zone,
     notes text,
     status character varying(20),
     confirmed_by bigint,
-    confirmed_at timestamp(3) without time zone,
+    confirmed_at timestamp without time zone,
     rejection_reason text,
-    created_at timestamp(3) without time zone,
-    updated_at timestamp(3) without time zone
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
 );
 
 
@@ -1339,8 +1180,8 @@ CREATE TABLE public.subscription_plans (
     max_drivers bigint,
     features jsonb,
     is_active boolean DEFAULT true,
-    created_at timestamp(3) without time zone,
-    updated_at timestamp(3) without time zone
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
 );
 
 
@@ -1429,59 +1270,204 @@ ALTER TABLE public.support_tickets ALTER COLUMN id ADD GENERATED BY DEFAULT AS I
 
 CREATE TABLE public.telemetry_data (
     id bigint NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    device_type character varying(50),
     imei character varying(20) NOT NULL,
-    device_id bigint,
-    vehicle_id bigint,
-    "timestamp" timestamp(3) without time zone NOT NULL,
-    priority smallint DEFAULT 0,
-    priority_name character varying(20),
-    longitude double precision,
-    latitude double precision,
-    altitude_m smallint DEFAULT 0,
-    angle_deg smallint DEFAULT 0,
-    satellites smallint DEFAULT 0,
-    speed_kmh smallint DEFAULT 0,
-    event_io_id bigint DEFAULT 0,
-    event_io_name character varying(100),
-    ignition boolean DEFAULT false,
-    movement boolean DEFAULT false,
-    data_mode smallint DEFAULT 0,
-    gsm_signal smallint DEFAULT 0,
-    sleep_mode smallint DEFAULT 0,
-    io_69 smallint,
-    digital_input_1 boolean DEFAULT false,
-    digital_output_1 boolean DEFAULT false,
-    io_252 smallint,
-    io_181 smallint,
-    io_182 smallint,
-    external_voltage_mv bigint DEFAULT 0,
-    battery_voltage_mv bigint DEFAULT 0,
-    battery_current_ma bigint DEFAULT 0,
-    analog_input_1 integer DEFAULT 0,
-    axis_x bigint DEFAULT 0,
-    axis_y bigint DEFAULT 0,
-    axis_z bigint DEFAULT 0,
-    active_gsm_operator bigint DEFAULT 0,
-    trip_odometer_m bigint DEFAULT 0,
-    total_odometer_m bigint DEFAULT 0,
-    odometer_m bigint DEFAULT 0,
-    ext_voltage_mv bigint DEFAULT 0,
-    digital_input_2 boolean,
-    ibutton character varying(50),
     codec character varying(20),
-    raw_data jsonb,
-    created_at timestamp(3) without time zone,
-    io_6 bigint DEFAULT 0,
-    io69 smallint DEFAULT 0,
-    digital_input1 boolean DEFAULT false,
-    digital_output1 boolean DEFAULT false,
-    digital_input2 boolean DEFAULT false,
-    digital_input3 boolean DEFAULT false,
-    io252 smallint DEFAULT 0,
-    io181 smallint DEFAULT 0,
-    io182 smallint DEFAULT 0,
-    gsm_area_code bigint DEFAULT 0,
-    analog_input1 bigint DEFAULT 0
+    "timestamp" timestamp without time zone NOT NULL,
+    server_received_at timestamp without time zone,
+    latitude double precision,
+    longitude double precision,
+    altitude_m smallint,
+    heading_deg smallint,
+    speed_kmh smallint,
+    satellites smallint,
+    gps_priority smallint,
+    iso6709_coordinates text,
+    gsm_signal smallint,
+    gsm_cell_id integer,
+    gsm_area_code integer,
+    active_gsm_operator integer,
+    network_type smallint,
+    connectivity_quality smallint,
+    umts_lte_cell_id bigint,
+    external_voltage_v real,
+    battery_voltage_v real,
+    battery_current_a real,
+    battery_level_pct smallint,
+    ignition smallint,
+    movement smallint,
+    instant_movement smallint,
+    axis_x_mg integer,
+    axis_y_mg integer,
+    axis_z_mg integer,
+    eco_score real,
+    axl_calibration_status smallint,
+    gnss_status smallint,
+    gnss_pdop real,
+    gnss_hdop real,
+    gnss_speed_kmh smallint,
+    data_mode smallint,
+    sleep_mode smallint,
+    total_odometer_m bigint,
+    trip_odometer_m integer,
+    fuel_used_gps_l real,
+    fuel_rate_gps_l_per_100km real,
+    digital_input_1 smallint,
+    digital_input_2 smallint,
+    digital_input_3 smallint,
+    digital_output_1 smallint,
+    digital_output_2 smallint,
+    digital_output_3 smallint,
+    ground_sense smallint,
+    pulse_counter_din1 bigint,
+    pulse_counter_din2 bigint,
+    analog_input_1_v real,
+    analog_input_2_v real,
+    ain_speed real,
+    frequency_din1_hz real,
+    frequency_din2_hz real,
+    dallas_temperature_1_c real,
+    dallas_temperature_2_c real,
+    dallas_temperature_3_c real,
+    dallas_temperature_4_c real,
+    dallas_temp_id_1 character varying(30),
+    dallas_temp_id_2 character varying(30),
+    dallas_temp_id_3 character varying(30),
+    dallas_temp_id_4 character varying(30),
+    pcb_temperature_c real,
+    lls1_fuel_level real,
+    lls1_temperature_c real,
+    lls2_fuel_level real,
+    lls2_temperature_c real,
+    lls3_fuel_level real,
+    lls3_temperature_c real,
+    lls4_fuel_level real,
+    lls4_temperature_c real,
+    lls5_fuel_level real,
+    lls5_temperature_c real,
+    ul202_fuel_level_mm integer,
+    ul202_sensor_status smallint,
+    obd_connection_status smallint,
+    obd_vin character varying(20),
+    obd_engine_rpm integer,
+    obd_vehicle_speed_kmh smallint,
+    obd_engine_load_pct smallint,
+    obd_coolant_temp_c smallint,
+    obd_intake_air_temp_c smallint,
+    obd_ambient_air_temp_c smallint,
+    obd_engine_oil_temp_c smallint,
+    obd_fuel_level_pct smallint,
+    obd_fuel_rate_l_per_h real,
+    obd_fuel_pressure_kpa smallint,
+    obd_fuel_type character varying(20),
+    obd_throttle_pct smallint,
+    obd_throttle_position_group_pct smallint,
+    obd_maf_g_per_sec real,
+    obd_intake_map_kpa smallint,
+    obd_intake_map2_kpa smallint,
+    obd_timing_advance_deg smallint,
+    obd_short_fuel_trim_pct smallint,
+    obd_commanded_egr_pct smallint,
+    obd_egr_error_pct smallint,
+    obd_barometric_pressure_kpa smallint,
+    obd_control_module_voltage_v real,
+    obd_absolute_load_pct smallint,
+    obd_commanded_equiv_ratio real,
+    obd_fuel_injection_timing_deg real,
+    obd_runtime_since_start_s integer,
+    obd_dist_traveled_mil_on_km integer,
+    obd_time_run_mil_on_min integer,
+    obd_time_since_codes_cleared_min integer,
+    obd_dist_since_codes_clear_km integer,
+    obd_dtc_count smallint,
+    obd_fault_codes text,
+    obd_relative_fuel_rail_pressure_kpa real,
+    obd_direct_fuel_rail_pressure_kpa real,
+    obd_abs_fuel_rail_pressure_kpa real,
+    obd_hybrid_battery_life_pct smallint,
+    obd_hybrid_system_voltage_v real,
+    obd_hybrid_system_current_a real,
+    obd_oem_total_mileage_km integer,
+    obd_oem_fuel_level_l real,
+    obd_oem_distance_until_service_km integer,
+    obd_oem_battery_charge_pct smallint,
+    obd_oem_remaining_distance_km integer,
+    obd_oem_battery_soh_pct smallint,
+    obd_oem_battery_temp_c smallint,
+    driver_name character varying(100),
+    driver_gender character varying(10),
+    driver_card_id character varying(50),
+    driver_card_license_type character varying(20),
+    driver_card_expiry date,
+    driver_card_place_of_issue character varying(100),
+    driver_status_event smallint,
+    rfid character varying(50),
+    ibutton_id character varying(50),
+    user_id integer,
+    barcode_id character varying(100),
+    bt_status smallint,
+    ble_rfid_1 character varying(50),
+    ble_rfid_2 character varying(50),
+    ble_rfid_3 character varying(50),
+    ble_rfid_4 character varying(50),
+    ble_button_1_state_1 smallint,
+    ble_button_1_state_2 smallint,
+    ble_button_1_state_3 smallint,
+    ble_button_1_state_4 smallint,
+    ble_button_2_state_1 smallint,
+    ble_button_2_state_2 smallint,
+    ble_button_2_state_3 smallint,
+    ble_button_2_state_4 smallint,
+    eye_temperature_1_c real,
+    eye_temperature_2_c real,
+    eye_temperature_3_c real,
+    eye_temperature_4_c real,
+    eye_humidity_1_pct real,
+    eye_humidity_2_pct real,
+    eye_humidity_3_pct real,
+    eye_humidity_4_pct real,
+    eye_magnet_1 smallint,
+    eye_magnet_2 smallint,
+    eye_magnet_3 smallint,
+    eye_magnet_4 smallint,
+    eye_movement_1 smallint,
+    eye_movement_2 smallint,
+    eye_movement_3 smallint,
+    eye_movement_4 smallint,
+    eye_low_battery_1 smallint,
+    eye_low_battery_2 smallint,
+    eye_low_battery_3 smallint,
+    eye_low_battery_4 smallint,
+    eye_battery_voltage_1 real,
+    eye_battery_voltage_2 real,
+    eye_battery_voltage_3 real,
+    eye_battery_voltage_4 real,
+    eye_pitch_1_deg real,
+    eye_pitch_2_deg real,
+    eye_pitch_3_deg real,
+    eye_pitch_4_deg real,
+    eye_roll_1_deg real,
+    eye_roll_2_deg real,
+    eye_roll_3_deg real,
+    eye_roll_4_deg real,
+    eye_movement_count_1 integer,
+    eye_movement_count_2 integer,
+    eye_movement_count_3 integer,
+    eye_movement_count_4 integer,
+    eye_magnet_count_1 integer,
+    eye_magnet_count_2 integer,
+    eye_magnet_count_3 integer,
+    eye_magnet_count_4 integer,
+    iccid1 bigint,
+    sd_status smallint,
+    wake_reason_rtc smallint,
+    msp500_vendor_name character varying(100),
+    msp500_vehicle_number character varying(50),
+    msp500_speed_sensor real,
+    event_io_id integer,
+    io_raw_14 bigint,
+    extra_fields jsonb
 );
 
 
@@ -1489,14 +1475,19 @@ CREATE TABLE public.telemetry_data (
 -- Name: telemetry_data_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.telemetry_data ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
-    SEQUENCE NAME public.telemetry_data_id_seq
+CREATE SEQUENCE public.telemetry_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
-    CACHE 1
-);
+    CACHE 1;
+
+
+--
+-- Name: telemetry_data_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.telemetry_data_id_seq OWNED BY public.telemetry_data.id;
 
 
 --
@@ -1593,15 +1584,15 @@ CREATE TABLE public.user_subscriptions (
     end_date date,
     status public.user_subscriptions_status_enum DEFAULT 'pending_payment'::public.user_subscriptions_status_enum NOT NULL,
     payment_method character varying(100),
-    last_billed_at timestamp(3) without time zone,
-    next_billing_at timestamp(3) without time zone,
+    last_billed_at timestamp without time zone,
+    next_billing_at timestamp without time zone,
     amount_paid numeric(10,2),
     notes text,
-    created_at timestamp(3) without time zone,
-    updated_at timestamp(3) without time zone,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
     license_key character varying(200),
-    license_expires_at timestamp(3) without time zone,
-    renewed_at timestamp(3) without time zone,
+    license_expires_at timestamp without time zone,
+    renewed_at timestamp without time zone,
     renewal_count bigint DEFAULT 0,
     payment_id bigint,
     assigned_by bigint,
@@ -1640,16 +1631,16 @@ CREATE TABLE public.users (
     is_admin boolean DEFAULT false,
     is_active boolean DEFAULT true,
     email_verified boolean DEFAULT false,
-    last_login_at timestamp(3) without time zone,
+    last_login_at timestamp without time zone,
     password_reset_token character varying(255),
-    password_reset_expires timestamp(3) without time zone,
+    password_reset_expires timestamp without time zone,
     timezone character varying(50) DEFAULT 'UTC'::character varying,
     language character varying(10) DEFAULT 'en'::character varying,
     notification_prefs jsonb,
     created_by bigint,
-    created_at timestamp(3) without time zone,
-    updated_at timestamp(3) without time zone,
-    deleted_at timestamp(3) without time zone
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
+    deleted_at timestamp without time zone
 );
 
 
@@ -1675,7 +1666,7 @@ CREATE TABLE public.vehicle_group_assignments (
     id bigint NOT NULL,
     vehicle_group_id bigint NOT NULL,
     vehicle_id bigint NOT NULL,
-    assigned_at timestamp(3) without time zone
+    assigned_at timestamp without time zone
 );
 
 
@@ -1704,9 +1695,9 @@ CREATE TABLE public.vehicle_groups (
     name character varying(200) NOT NULL,
     description text,
     is_system boolean DEFAULT false,
-    created_at timestamp(3) without time zone,
-    updated_at timestamp(3) without time zone,
-    deleted_at timestamp(3) without time zone
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
+    deleted_at timestamp without time zone
 );
 
 
@@ -1781,7 +1772,8 @@ CREATE TABLE public.vehicles (
     notes text,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
-    deleted_at timestamp without time zone
+    deleted_at timestamp without time zone,
+    imei character varying(20)
 );
 
 
@@ -1838,11 +1830,10 @@ ALTER TABLE public.vendors ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY 
 
 
 --
--- Name: actual_teltonika_telemetry actual_teltonika_telemetry_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: telemetry_data id; Type: DEFAULT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.actual_teltonika_telemetry
-    ADD CONSTRAINT actual_teltonika_telemetry_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.telemetry_data ALTER COLUMN id SET DEFAULT nextval('public.telemetry_data_id_seq'::regclass);
 
 
 --
@@ -2070,6 +2061,14 @@ ALTER TABLE ONLY public.trips
 
 
 --
+-- Name: telemetry_data uq_telemetry_data_imei_timestamp; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.telemetry_data
+    ADD CONSTRAINT uq_telemetry_data_imei_timestamp UNIQUE (imei, "timestamp");
+
+
+--
 -- Name: user_sessions user_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2131,27 +2130,6 @@ ALTER TABLE ONLY public.vehicles
 
 ALTER TABLE ONLY public.vendors
     ADD CONSTRAINT vendors_pkey PRIMARY KEY (id);
-
-
---
--- Name: actual_teltonika_telemetry_idx_tel_imei; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX actual_teltonika_telemetry_idx_tel_imei ON public.actual_teltonika_telemetry USING btree (imei);
-
-
---
--- Name: actual_teltonika_telemetry_idx_tel_imei_ts; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX actual_teltonika_telemetry_idx_tel_imei_ts ON public.actual_teltonika_telemetry USING btree (imei, "timestamp");
-
-
---
--- Name: actual_teltonika_telemetry_idx_tel_ts; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX actual_teltonika_telemetry_idx_tel_ts ON public.actual_teltonika_telemetry USING btree ("timestamp");
 
 
 --
@@ -2428,6 +2406,41 @@ CREATE UNIQUE INDEX geofences_uuid ON public.geofences USING btree (uuid);
 
 
 --
+-- Name: idx_telemetry_data_imei; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_telemetry_data_imei ON public.telemetry_data USING btree (imei);
+
+
+--
+-- Name: idx_telemetry_data_imei_timestamp; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_telemetry_data_imei_timestamp ON public.telemetry_data USING btree (imei, "timestamp" DESC);
+
+
+--
+-- Name: idx_telemetry_data_received; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_telemetry_data_received ON public.telemetry_data USING btree (server_received_at DESC);
+
+
+--
+-- Name: idx_telemetry_data_timestamp; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_telemetry_data_timestamp ON public.telemetry_data USING btree ("timestamp" DESC);
+
+
+--
+-- Name: idx_vehicles_imei; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_vehicles_imei ON public.vehicles USING btree (imei);
+
+
+--
 -- Name: maintenance_records_created_by; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2579,48 +2592,6 @@ CREATE INDEX support_tickets_idx_user ON public.support_tickets USING btree (use
 --
 
 CREATE UNIQUE INDEX support_tickets_uuid ON public.support_tickets USING btree (uuid);
-
-
---
--- Name: telemetry_data_device_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX telemetry_data_device_id ON public.telemetry_data USING btree (device_id);
-
-
---
--- Name: telemetry_data_idx_imei_ts; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX telemetry_data_idx_imei_ts ON public.telemetry_data USING btree (imei, "timestamp");
-
-
---
--- Name: telemetry_data_idx_telemetry_data_imei; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX telemetry_data_idx_telemetry_data_imei ON public.telemetry_data USING btree (imei);
-
-
---
--- Name: telemetry_data_idx_telemetry_data_timestamp; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX telemetry_data_idx_telemetry_data_timestamp ON public.telemetry_data USING btree ("timestamp");
-
-
---
--- Name: telemetry_data_idx_timestamp; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX telemetry_data_idx_timestamp ON public.telemetry_data USING btree ("timestamp");
-
-
---
--- Name: telemetry_data_idx_vehicle_ts; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX telemetry_data_idx_vehicle_ts ON public.telemetry_data USING btree (vehicle_id, "timestamp");
 
 
 --
@@ -2908,6 +2879,13 @@ CREATE TRIGGER saved_reports_set_updated_at BEFORE UPDATE ON public.saved_report
 --
 
 CREATE TRIGGER support_tickets_set_updated_at BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: telemetry_data trg_sync_last_position; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_sync_last_position AFTER INSERT ON public.telemetry_data FOR EACH ROW EXECUTE FUNCTION public.sync_vehicle_last_position();
 
 
 --
@@ -3291,22 +3269,6 @@ ALTER TABLE ONLY public.support_tickets
 
 
 --
--- Name: telemetry_data telemetry_data_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.telemetry_data
-    ADD CONSTRAINT telemetry_data_ibfk_1 FOREIGN KEY (device_id) REFERENCES public.devices(id) ON DELETE SET NULL;
-
-
---
--- Name: telemetry_data telemetry_data_ibfk_2; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.telemetry_data
-    ADD CONSTRAINT telemetry_data_ibfk_2 FOREIGN KEY (vehicle_id) REFERENCES public.vehicles(id) ON DELETE SET NULL;
-
-
---
 -- Name: trips trips_ibfk_1; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3406,5 +3368,5 @@ ALTER TABLE ONLY public.vendors
 -- PostgreSQL database dump complete
 --
 
-\unrestrict rfGDig0uV1BjqFls1UVbDxa7BtAAEDlu34HHIGEMh6eu9qDkGQFn5VUFZuHRwup
+\unrestrict RAcWyMTIPlgQxUPaIbKzZRgvthzshfkLzI6tEDc4ksUFS6EpMk6QzHLxxSGAaLW
 

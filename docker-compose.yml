@@ -14,7 +14,7 @@ services:
       - "55433:5432"
     volumes:
       - fleet_pg_data:/var/lib/postgresql/data
-      - ./db/full_dump.sql.gz:/docker-entrypoint-initdb.d/001_full_dump.sql.gz
+      - ./db/full_dump.sql:/docker-entrypoint-initdb.d/001_full_dump.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U fleetiq_app -d fleet_management"]
       interval: 10s

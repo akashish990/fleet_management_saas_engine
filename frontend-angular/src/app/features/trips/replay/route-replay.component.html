@@ -1,0 +1,119 @@
+<div class="replay-page">
+  <!-- Left Panel -->
+  <div class="replay-sidebar">
+    <nz-card class="selector-card">
+      <div class="selector-label">Select Vehicle</div>
+      <nz-select
+        nzPlaceHolder="Choose vehicle..."
+        [ngModel]="selectedVehicleId()"
+        (ngModelChange)="onVehicleChange($event)"
+        class="full-width"
+        nzShowSearch>
+        @for (v of vehicles(); track v.id) {
+          <nz-option [nzValue]="v.id"
+            [nzLabel]="v.name + ' (' + v.plate_number + ')'">
+          </nz-option>
+        }
+      </nz-select>
+
+      <div class="selector-label mt-4">Trip Date</div>
+      <nz-date-picker
+        [ngModel]="selectedDate()"
+        (ngModelChange)="onDateChange($event)"
+        class="full-width"
+        nzFormat="yyyy-MM-dd">
+      </nz-date-picker>
+
+      @if (selectedVehicleId()) {
+        <div class="selector-label mt-4">Select Trip</div>
+        <nz-select
+          nzPlaceHolder="Choose trip..."
+          [ngModel]="selectedTripId()"
+          (ngModelChange)="onTripChange($event)"
+          [nzLoading]="loadingTrips()"
+          class="full-width"
+          nzShowSearch>
+          @for (t of trips(); track t.id) {
+            <nz-option [nzValue]="t.id" [nzLabel]="tripLabel(t)"></nz-option>
+          }
+        </nz-select>
+      }
+    </nz-card>
+
+    <!-- Playback Controls -->
+    @if (routePoints().length > 0) {
+      <nz-card class="controls-card">
+        <div class="controls-title">Playback Controls</div>
+
+        <div class="playback-buttons">
+          <button nz-button nzType="default" (click)="resetReplay()"
+            nz-tooltip nzTooltipTitle="Reset">
+            <span nz-icon nzType="step-backward"></span>
+          </button>
+          <button nz-button [nzType]="playing() ? 'default' : 'primary'"
+            (click)="togglePlayback()" class="play-btn">
+            <span nz-icon [nzType]="playing() ? 'pause' : 'caret-right'"></span>
+            {{ playing() ? 'Pause' : 'Play' }}
+          </button>
+        </div>
+
+        <div class="slider-section">
+          <div class="slider-label">
+            Point {{ sliderIndex() + 1 }} / {{ routePoints().length }}
+          </div>
+          <nz-slider
+            [nzMin]="0"
+            [nzMax]="sliderMax"
+            [ngModel]="sliderIndex()"
+            (ngModelChange)="onSliderChange($event)"
+            [nzStep]="1">
+          </nz-slider>
+        </div>
+
+        @if (currentPoint()) {
+          <div class="point-info">
+            <div class="info-row">
+              <span class="info-label">Speed</span>
+              <nz-tag nzColor="processing">{{ pointSpeed(currentPoint()!) | number:'1.0-0' }} km/h</nz-tag>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Time</span>
+              <span class="info-value">{{ currentPoint()!.timestamp | date:'HH:mm:ss' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Lat / Lng</span>
+              <span class="info-value">
+                {{ currentPoint()!.latitude | number:'1.4-4' }},
+                {{ currentPoint()!.longitude | number:'1.4-4' }}
+              </span>
+            </div>
+            @if (currentPoint()!.event_type) {
+              <div class="info-row">
+                <span class="info-label">Event</span>
+                <nz-tag nzColor="warning">{{ currentPoint()!.event_type }}</nz-tag>
+              </div>
+            }
+          </div>
+        }
+      </nz-card>
+    }
+
+    @if (loadingRoute()) {
+      <div class="loading-overlay">
+        <nz-spin nzSimple nzSize="large"></nz-spin>
+        <span>Loading route...</span>
+      </div>
+    }
+  </div>
+
+  <!-- Map -->
+  <div class="replay-map-container">
+    <div id="replay-map" class="replay-map"></div>
+
+    @if (!selectedTripId() && !loadingRoute()) {
+      <div class="map-placeholder">
+        <nz-empty nzNotFoundContent="Select a vehicle and trip to replay the route"></nz-empty>
+      </div>
+    }
+  </div>
+</div>

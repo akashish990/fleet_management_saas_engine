@@ -1,0 +1,85 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> New Ticket
+    </button>
+  </ng-template>
+
+  <nz-card>
+    <nz-table [nzData]="tickets()" [nzLoading]="loading()">
+      <thead>
+        <tr><th>Subject</th><th>Priority</th><th>Status</th><th>Created</th><th nzWidth="100px">Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (t of tickets(); track t.id) {
+          <tr>
+            <td class="ticket-subject">{{ t.subject }}</td>
+            <td><nz-tag [nzColor]="priorityColor(t.priority)">{{ t.priority }}</nz-tag></td>
+            <td><nz-tag [nzColor]="statusColor(t.status)">{{ t.status | titlecase }}</nz-tag></td>
+            <td>{{ t.created_at | date:'dd MMM yyyy' }}</td>
+            <td><button nz-button nzType="link" (click)="openDetail(t)">View</button></td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+</div>
+
+<!-- Create Ticket Modal -->
+<nz-modal [nzVisible]="createModalVisible()" nzTitle="New Support Ticket"
+  (nzOnCancel)="createModalVisible.set(false)" (nzOnOk)="create()" [nzOkLoading]="saving()">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Subject</nz-form-label>
+        <nz-form-control nzErrorTip="Required"><input nz-input formControlName="subject" placeholder="Brief summary"></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Description</nz-form-label>
+        <nz-form-control nzErrorTip="Required">
+          <textarea nz-input formControlName="description" placeholder="Describe your issue in detail" [nzAutosize]="{ minRows: 4, maxRows: 8 }"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Priority</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="priority" class="full-width">
+            @for (p of priorities; track p) { <nz-option [nzValue]="p" [nzLabel]="p | titlecase"></nz-option> }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Ticket Detail Modal -->
+<nz-modal [nzVisible]="detailModalVisible()" [nzTitle]="selectedTicket()?.subject || 'Ticket'"
+  (nzOnCancel)="detailModalVisible.set(false)" [nzFooter]="null" [nzWidth]="640">
+  <ng-container *nzModalContent>
+    @if (selectedTicket()) {
+      <div class="ticket-meta">
+        <nz-tag [nzColor]="statusColor(selectedTicket()!.status)">{{ selectedTicket()!.status }}</nz-tag>
+        <nz-tag [nzColor]="priorityColor(selectedTicket()!.priority)">{{ selectedTicket()!.priority }}</nz-tag>
+      </div>
+      <p class="ticket-desc">{{ selectedTicket()!.description }}</p>
+      <nz-divider nzText="Replies"></nz-divider>
+      @if (selectedTicket()!.replies?.length) {
+        <nz-list [nzDataSource]="selectedTicket()!.replies!" nzItemLayout="horizontal">
+          <nz-list-item *ngFor="let r of selectedTicket()!.replies">
+            <div class="reply" [class.staff-reply]="r.is_staff">
+              <div class="reply-message">{{ r.message }}</div>
+              <div class="reply-time">{{ r.created_at | date:'dd MMM, HH:mm' }}</div>
+            </div>
+          </nz-list-item>
+        </nz-list>
+      }
+      <div class="reply-box">
+        <textarea nz-input [value]="replyText()" (input)="replyText.set($any($event.target).value)"
+          placeholder="Write a reply..." [nzAutosize]="{ minRows: 3 }"></textarea>
+        <button nz-button nzType="primary" (click)="sendReply()" [disabled]="!replyText().trim()">
+          <span nz-icon nzType="send"></span> Send Reply
+        </button>
+      </div>
+    }
+  </ng-container>
+</nz-modal>

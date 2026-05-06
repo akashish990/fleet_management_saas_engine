@@ -1,0 +1,85 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Create Role
+    </button>
+  </ng-template>
+
+  <nz-card>
+    <div class="toolbar">
+      <span class="record-count">{{ roles().length }} roles</span>
+      <button nz-button nzType="default" (click)="load()">
+        <span nz-icon nzType="reload"></span>
+      </button>
+    </div>
+
+    <nz-table
+      [nzData]="roles()"
+      [nzLoading]="loading()"
+      [nzFrontPagination]="false"
+      [nzPageSize]="50">
+      <thead>
+        <tr>
+          <th>Role Name</th>
+          <th>Display Name</th>
+          <th>Users</th>
+          <th nzRight nzWidth="120px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of roles(); track r.id) {
+          <tr>
+            <td>
+              <code class="role-key">{{ r.name }}</code>
+            </td>
+            <td class="role-display-name">{{ r.display_name }}</td>
+            <td>
+              @if (r.user_count != null) {
+                <nz-badge [nzCount]="r.user_count" [nzOverflowCount]="999"
+                  nzColor="#4F46E5"></nz-badge>
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            </td>
+            <td nzRight>
+              <nz-space>
+                <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Edit"
+                  (click)="openEdit(r)">
+                  <span nz-icon nzType="edit"></span>
+                </button>
+              </nz-space>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+</div>
+
+<!-- Create/Edit Modal -->
+<nz-modal
+  [nzVisible]="modalVisible()"
+  [nzTitle]="modalTitle"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+  [nzOkLoading]="saving()"
+  [nzWidth]="480">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Role Key</nz-form-label>
+        <nz-form-control nzErrorTip="Use lowercase letters and underscores only (e.g. fleet_manager)">
+          <input nz-input formControlName="name"
+            placeholder="e.g. fleet_manager"
+            nzExtra="Lowercase letters and underscores only">
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Display Name</nz-form-label>
+        <nz-form-control nzErrorTip="Display name is required">
+          <input nz-input formControlName="display_name" placeholder="e.g. Fleet Manager">
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

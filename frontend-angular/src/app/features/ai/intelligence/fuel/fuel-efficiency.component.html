@@ -1,0 +1,92 @@
+<div class="ai-workspace">
+  <ng-template #pageHeaderActions>
+    <div class="ai-window">
+      @for (p of presets; track p.key) {
+      <button [class.active]="activePreset() === p.key" (click)="setPreset(p.key)">{{ p.label }}</button>
+      }
+    </div>
+    <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="onRangeChange($event)"
+      nzFormat="dd MMM yyyy"></nz-range-picker>
+    <nz-select [ngModel]="selectedVehicle()" (ngModelChange)="selectedVehicle.set($event); load()"
+      nzPlaceHolder="Vehicle" nzAllowClear nzShowSearch>
+      @for (v of vehicles(); track v.id) { <nz-option [nzValue]="v.id" [nzLabel]="v.name"></nz-option> }
+    </nz-select>
+    <button nz-button nzType="primary" (click)="load()" [nzLoading]="loading()"><span nz-icon nzType="reload"></span>
+      Analyze</button>
+    <!-- <span class="ai-note">Fuel is estimated when sensor data is unavailable.</span> -->
+  </ng-template>
+
+  <nav class="ai-tabs">
+    <button [class.active]="activeView() === 'overview'" (click)="activeView.set('overview')">Dashboard</button>
+    <button [class.active]="activeView() === 'vehicles'" (click)="activeView.set('vehicles')">Vehicle list</button>
+  </nav>
+
+  @if (activeView() === 'overview') {
+  @if (loading()) {
+  <div class="state-box"><nz-spin nzSize="large" nzTip="Analyzing fuel efficiency..."></nz-spin></div>
+  } @else if (data().length === 0) {
+  <nz-empty nzDescription="No fuel data for selected period"></nz-empty>
+  } @else {
+  <section class="ai-split">
+    <div class="ai-panel">
+      <div class="panel-title">Cost exposure</div>
+      <div class="metric-row"><span>Estimated fuel wasted</span><strong class="warn-text">{{ summary().wasted }}
+          L</strong></div>
+      <div class="metric-row"><span>Potential savings</span><strong>Rs {{ summary().savings }}</strong></div>
+      <div class="metric-row"><span>Worst efficiency</span><strong>{{ summary().worstVehicle }}</strong></div>
+      <div class="metric-row"><span>Total idle time</span><strong>{{ summary().totalIdle }} min</strong></div>
+    </div>
+    <div class="ai-panel">
+      <div class="panel-title">Charts</div>
+      <div class="chart-tabs">
+        <div><small>Idle time</small>
+          <div echarts [options]="idleChartOptions()" class="ai-chart"></div>
+        </div>
+        <div><small>Efficiency score</small>
+          <div echarts [options]="scoreChartOptions()" class="ai-chart"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  }
+  } @else {
+  <section class="ai-table-panel">
+    @if (loading()) {
+    <div class="state-box"><nz-spin nzSize="large" nzTip="Analyzing fuel efficiency..."></nz-spin></div>
+    } @else if (data().length === 0) {
+    <nz-empty nzDescription="No fuel data for selected period"></nz-empty>
+    } @else {
+    <nz-table #tbl [nzData]="sorted()" [nzPageSize]="12" [nzScroll]="{ x: '1200px' }" nzSize="small">
+      <thead>
+        <tr>
+          <th nzWidth="170px">Vehicle</th>
+          <th nzWidth="110px" nzAlign="right">Distance</th>
+          <th nzWidth="110px" nzAlign="right">Idle</th>
+          <th nzWidth="130px" nzAlign="right">Fuel Used</th>
+          <th nzWidth="130px" nzAlign="right">Wasted</th>
+          <th nzWidth="170px">Score</th>
+          <th nzWidth="220px">Reason</th>
+          <th>Recommendation</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of tbl.data; track row.vehicleId) {
+        <tr>
+          <td><strong>{{ row.vehicleName || '-' }}</strong></td>
+          <td nzAlign="right">{{ row.distance | number:'1.0-1' }} km</td>
+          <td nzAlign="right">{{ row.idleTimeMinutes | number:'1.0-0' }} min</td>
+          <td nzAlign="right">{{ row.estimatedFuelUsed | number:'1.0-1' }} L</td>
+          <td nzAlign="right"><b [style.color]="row.estimatedFuelWasted > 0 ? '#ef4444' : '#22c55e'">{{
+              row.estimatedFuelWasted | number:'1.0-1' }} L</b></td>
+          <td><nz-progress [nzPercent]="row.efficiencyScore" [nzStrokeColor]="scoreColor(row.efficiencyScore)"
+              [nzShowInfo]="false" nzSize="small"></nz-progress></td>
+          <td>{{ row.topWastageReason || '-' }}</td>
+          <td>{{ row.recommendation || '-' }}</td>
+        </tr>
+        }
+      </tbody>
+    </nz-table>
+    }
+  </section>
+  }
+</div>

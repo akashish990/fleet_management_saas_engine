@@ -1,0 +1,120 @@
+<div class="sc-page">
+  <ng-template #pageHeaderActions>
+    <div class="sh-right">
+      <form [formGroup]="filterForm" class="sc-form">
+        <nz-date-picker formControlName="date_from" nzFormat="dd MMM yyyy" nzPlaceHolder="From" style="width:140px"></nz-date-picker>
+        <span style="color:rgba(255,255,255,0.6)">→</span>
+        <nz-date-picker formControlName="date_to" nzFormat="dd MMM yyyy" nzPlaceHolder="To" style="width:140px"></nz-date-picker>
+        <nz-select formControlName="driver_id" nzPlaceHolder="All Drivers" nzAllowClear nzShowSearch style="width:180px">
+          @for (d of drivers(); track d.id) {
+            <nz-option [nzValue]="d.id" [nzLabel]="d.first_name + ' ' + d.last_name"></nz-option>
+          }
+        </nz-select>
+        <button nz-button nzType="primary" (click)="generate()" [nzLoading]="loading()" class="gen-btn">
+          <span nz-icon nzType="trophy"></span> Generate
+        </button>
+      </form>
+    </div>
+  </ng-template>
+
+  @if (loading()) {
+    <div class="sc-loading"><nz-spin nzSize="large" nzTip="Calculating driver scores..."></nz-spin></div>
+  } @else if (scorecards().length === 0) {
+    <nz-empty nzDescription="No scorecard data. Adjust date range and click Generate." style="padding:80px 0"></nz-empty>
+  } @else {
+    <div class="sc-cards">
+      <div class="stat-card">
+        <nz-progress nzType="circle" [nzPercent]="avgScore()" [nzWidth]="72"
+          [nzStrokeColor]="scoreColor(avgScore())" style="flex-shrink:0">
+          <ng-template #format let-percent><span style="font-size:16px;font-weight:700">{{ percent }}</span></ng-template>
+        </nz-progress>
+        <div class="sc-body">
+          <div class="sc-value" [style.color]="scoreColor(avgScore())">{{ avgScore() }}</div>
+          <div class="sc-label">Overall Score</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <nz-progress nzType="circle" [nzPercent]="safetyScore()" [nzWidth]="72"
+          [nzStrokeColor]="scoreColor(safetyScore())" style="flex-shrink:0">
+        </nz-progress>
+        <div class="sc-body">
+          <div class="sc-value" [style.color]="scoreColor(safetyScore())">{{ safetyScore() }}</div>
+          <div class="sc-label">Safety Score</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#eef2ff;color:#6366f1"><span nz-icon nzType="team"></span></div>
+        <div class="sc-body">
+          <div class="sc-value">{{ scorecards().length }}</div>
+          <div class="sc-label">Drivers Evaluated</div>
+        </div>
+      </div>
+      @if (topDriver()) {
+        <div class="stat-card top-driver-card">
+          <span nz-icon nzType="trophy" style="font-size:32px;color:#fbbf24;flex-shrink:0"></span>
+          <div class="sc-body">
+            <div class="sc-value" style="font-size:16px">{{ topDriver()!.driver_name }}</div>
+            <div class="sc-label">Top Driver — Score {{ topDriver()!.score }}</div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="sc-charts">
+      <div class="chart-card">
+        <div class="chart-title">Top 10 Drivers — Performance Score</div>
+        <div echarts [options]="scoreChartOptions()" class="report-chart score"></div>
+      </div>
+    </div>
+
+    <div class="sc-table-wrap">
+      <div class="table-header">
+        <span class="table-title">Driver Leaderboard</span>
+        <span class="table-sub">{{ scorecards().length }} drivers ranked by score</span>
+      </div>
+      <nz-table #tbl [nzData]="sorted()" [nzPageSize]="20" [nzScroll]="{ x: '1200px' }" nzSize="small" class="sc-table">
+        <thead>
+          <tr>
+            <th nzWidth="50px">#</th>
+            <th nzWidth="180px">Driver</th>
+            <th nzWidth="70px" nzAlign="center">Trips</th>
+            <th nzWidth="120px" nzAlign="right">Distance</th>
+            <th nzWidth="110px" nzAlign="right">Avg Speed</th>
+            <th nzWidth="110px" nzAlign="center">Harsh Brake</th>
+            <th nzWidth="110px" nzAlign="center">Harsh Accel</th>
+            <th nzWidth="110px" nzAlign="center">Overspeeding</th>
+            <th nzWidth="170px">Score</th>
+            <th nzWidth="70px" nzAlign="center">Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of tbl.data; track row.driver_id; let i = $index) {
+            <tr>
+              <td><span class="rank-badge" [style.background]="rankBg(i)">{{ i + 1 }}</span></td>
+              <td>
+                <div class="driver-cell">
+                  <span class="driver-avatar">{{ (row.driver_name || '?')[0].toUpperCase() }}</span>
+                  {{ row.driver_name }}
+                </div>
+              </td>
+              <td nzAlign="center">{{ row.total_trips }}</td>
+              <td nzAlign="right">{{ row.total_distance | number:'1.0-1' }} km</td>
+              <td nzAlign="right">{{ row.avg_speed | number:'1.0-0' }} km/h</td>
+              <td nzAlign="center"><span class="evt-badge" [class.warn]="row.harsh_braking > 0">{{ row.harsh_braking }}</span></td>
+              <td nzAlign="center"><span class="evt-badge" [class.warn]="row.harsh_acceleration > 0">{{ row.harsh_acceleration }}</span></td>
+              <td nzAlign="center"><span class="evt-badge" [class.danger]="row.overspeeding > 0">{{ row.overspeeding }}</span></td>
+              <td>
+                <div class="score-cell">
+                  <nz-progress [nzPercent]="row.score" [nzStrokeColor]="scoreColor(row.score)"
+                    [nzStatus]="scoreStatus(row.score)" [nzShowInfo]="false" nzSize="small" style="flex:1"></nz-progress>
+                  <span class="score-num" [style.color]="scoreColor(row.score)">{{ row.score | number:'1.0-0' }}</span>
+                </div>
+              </td>
+              <td nzAlign="center"><nz-tag [nzColor]="gradeColor(row.grade)">{{ row.grade }}</nz-tag></td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </div>
+  }
+</div>

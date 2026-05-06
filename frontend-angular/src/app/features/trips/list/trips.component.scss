@@ -1,0 +1,58 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.filter-card {
+  margin-bottom: $spacing-4;
+
+  ::ng-deep .ant-card-body {
+    padding: $spacing-4 $spacing-6;
+  }
+}
+
+.filter-form {
+  @include flex(row, flex-end, flex-start, wrap);
+  gap: $spacing-2;
+
+  ::ng-deep .ant-form-item {
+    margin-bottom: 0;
+  }
+}
+
+.ml-2 {
+  margin-left: $spacing-2;
+}
+
+.table-toolbar {
+  @include flex-between;
+  margin-bottom: $spacing-4;
+
+  .summary-text {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+}
+
+.vehicle-info {
+  @include flex-col;
+
+  .vehicle-name {
+    font-weight: $font-weight-medium;
+    color: $color-text-primary;
+    font-size: $font-size-md;
+  }
+
+  .vehicle-plate {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+.metric-value {
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.text-muted {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}

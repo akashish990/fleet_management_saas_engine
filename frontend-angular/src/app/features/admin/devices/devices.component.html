@@ -1,0 +1,143 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Add Device
+    </button>
+  </ng-template>
+
+  <nz-card>
+    <div class="table-toolbar">
+      <span class="record-count">{{ total() }} devices</span>
+      <button nz-button nzType="default" (click)="load()">
+        <span nz-icon nzType="reload"></span>
+      </button>
+    </div>
+
+    <nz-table
+      [nzData]="devices()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageChange($event)"
+      nzShowSizeChanger
+      [nzScroll]="{ x: '900px' }">
+      <thead>
+        <tr>
+          <th>IMEI</th>
+          <th>Serial Number</th>
+          <th>Model</th>
+          <th>Firmware</th>
+          <th>Assigned Vehicle</th>
+          <th>Status</th>
+          <th nzRight nzWidth="100px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of devices(); track d.id) {
+          <tr>
+            <td>
+              <code class="imei-code">{{ d.imei }}</code>
+            </td>
+            <td class="text-muted">{{ d.serial_number || '—' }}</td>
+            <td>{{ d.model || '—' }}</td>
+            <td class="text-muted">{{ d.firmware || '—' }}</td>
+            <td>
+              @if (d.vehicle) {
+                <div class="vehicle-assign">
+                  <span nz-icon nzType="car" nzTheme="fill" class="car-icon"></span>
+                  {{ d.vehicle.name }} ({{ d.vehicle.plate_number }})
+                </div>
+              } @else {
+                <span class="unassigned">Unassigned</span>
+              }
+            </td>
+            <td>
+              <nz-tag [nzColor]="d.is_active ? 'success' : 'error'">
+                {{ d.is_active ? 'Active' : 'Inactive' }}
+              </nz-tag>
+            </td>
+            <td nzRight>
+              <button nz-button nzType="text" nz-tooltip nzTooltipTitle="Edit"
+                (click)="openEdit(d)">
+                <span nz-icon nzType="edit"></span>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+</div>
+
+<!-- Create/Edit Modal -->
+<nz-modal
+  [nzVisible]="modalVisible()"
+  [nzTitle]="modalTitle"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+  [nzOkLoading]="saving()"
+  [nzWidth]="560">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>IMEI</nz-form-label>
+            <nz-form-control nzErrorTip="15-digit IMEI required">
+              <input nz-input formControlName="imei" placeholder="15-digit IMEI number">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Serial Number</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="serial_number" placeholder="Serial number">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Model</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="model" placeholder="e.g. FMB140">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Firmware Version</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="firmware" placeholder="e.g. 03.27.07">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="16">
+          <nz-form-item>
+            <nz-form-label>Assign to Vehicle</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="vehicle_id" nzPlaceHolder="No vehicle assigned"
+                nzAllowClear class="full-width" nzShowSearch>
+                @for (v of vehicles(); track v.id) {
+                  <nz-option [nzValue]="v.id"
+                    [nzLabel]="v.name + ' (' + v.plate_number + ')'"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Active</nz-form-label>
+            <nz-form-control>
+              <nz-switch formControlName="is_active"
+                nzCheckedChildren="Yes" nzUnCheckedChildren="No"></nz-switch>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

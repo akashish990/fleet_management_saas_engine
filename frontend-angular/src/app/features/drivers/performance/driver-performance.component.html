@@ -1,0 +1,61 @@
+<div class="fleet-page">
+  <ng-template #pageHeaderActions>
+    <div class="filters">
+      <nz-select [ngModel]="selectedDriverId()" (ngModelChange)="selectedDriverId.set($event)"
+        nzPlaceHolder="All Drivers" nzAllowClear style="min-width: 240px">
+        @for (d of drivers(); track d.id) {
+          <nz-option [nzValue]="d.id" [nzLabel]="d.first_name + ' ' + d.last_name"></nz-option>
+        }
+      </nz-select>
+      <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="dateRange.set($event)" nzFormat="yyyy-MM-dd"></nz-range-picker>
+      <button nz-button nzType="primary" [nzLoading]="loading()" (click)="load()">
+        <span nz-icon nzType="search"></span> Analyze
+      </button>
+    </div>
+  </ng-template>
+
+  @if (performance()) {
+    <section class="fleet-metrics">
+      <div><span>Top Performer</span><strong>{{ performance()?.driver?.first_name || 'Driver' }}</strong></div>
+      <div><span>Overall Score</span><strong [style.color]="scoreColor(scoreOf(performance()))">{{ scoreOf(performance()) | number:'1.0-1' }}</strong></div>
+      <div><span>Fleet Drivers</span><strong>{{ scores().length || drivers().length }}</strong></div>
+      <div><span>Grade</span><strong>{{ gradeTag(scoreOf(performance())) }}</strong></div>
+    </section>
+  }
+
+  <section class="fleet-panel">
+    <nz-table [nzData]="scores()" [nzLoading]="loading()" [nzPageSize]="20" nzSize="middle" [nzScroll]="{ x: '1050px' }">
+      <thead>
+        <tr>
+          <th nzWidth="70px">Rank</th>
+          <th>Driver</th>
+          <th>Score</th>
+          <th>Safety</th>
+          <th>Efficiency</th>
+          <th>Trips</th>
+          <th>Distance</th>
+          <th>Overspeed</th>
+          <th>Harsh Brake</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of scores(); track row.driver_id; let i = $index) {
+          <tr>
+            <td><span class="rank-badge">{{ i + 1 }}</span></td>
+            <td><strong>{{ row.driver?.first_name }} {{ row.driver?.last_name }}</strong></td>
+            <td>
+              <nz-progress [nzPercent]="scoreOf(row)" [nzStrokeColor]="scoreColor(scoreOf(row))" [nzShowInfo]="false" nzSize="small"></nz-progress>
+              <small>{{ scoreOf(row) | number:'1.0-1' }}</small>
+            </td>
+            <td>{{ row.safety_score || 0 | number:'1.0-0' }}</td>
+            <td>{{ row.efficiency_score || 0 | number:'1.0-0' }}</td>
+            <td>{{ row.total_trips || 0 }}</td>
+            <td>{{ distanceOf(row) | number:'1.0-0' }} km</td>
+            <td>{{ overspeedOf(row) }}</td>
+            <td>{{ harshBrakeOf(row) }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </section>
+</div>

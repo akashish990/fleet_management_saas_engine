@@ -1,0 +1,176 @@
+<div class="rp-page">
+  <ng-template #pageHeaderActions>
+    <div class="rh-right">
+      @if (isAdmin()) {
+        <nz-select class="user-filter" nzPlaceHolder="Filter by user" nzAllowClear nzShowSearch
+          [ngModel]="filterUserId()" (ngModelChange)="onUserFilterChange($event)">
+          <nz-option nzValue="" nzLabel="All users"></nz-option>
+          @for (u of users(); track u.id) {
+            <nz-option [nzValue]="u.id + ''" [nzLabel]="u.first_name + ' ' + u.last_name + ' (' + u.email + ')'"></nz-option>
+          }
+        </nz-select>
+      }
+      <span class="rp-count">{{ reportDefs.length }} report types</span>
+    </div>
+  </ng-template>
+
+  <div class="rp-cat-tabs">
+    @for (cat of categories; track cat.key) {
+      <button class="cat-tab" [class.active]="activeCategory() === cat.key"
+        [style.--accent]="cat.color" (click)="activeCategory.set(cat.key)">
+        <span nz-icon [nzType]="cat.icon"></span>
+        {{ cat.label }}
+        <span class="cat-pill">{{ categoryCount(cat.key) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="rp-grid">
+    @for (report of filteredReports(); track report.value) {
+      <div class="report-card" (click)="openModal(report)">
+        <div class="rc-icon" [style.background]="categoryColor(report.category) + '18'" [style.color]="categoryColor(report.category)">
+          <span nz-icon [nzType]="report.icon" nzTheme="outline"></span>
+        </div>
+        <div class="rc-body">
+          <div class="rc-title">{{ report.label }}</div>
+          <div class="rc-desc">{{ report.description }}</div>
+          <div class="rc-tags">
+            @if (report.params.includes('dateRange')) { <span class="rc-tag">Date range</span> }
+            @if (report.params.includes('vehicle')) { <span class="rc-tag">Vehicle</span> }
+            @if (report.params.includes('driver')) { <span class="rc-tag">Driver</span> }
+            @if (report.params.includes('alertType')) { <span class="rc-tag">Alert type</span> }
+          </div>
+          <div class="rc-history">{{ historyText(report) }}</div>
+        </div>
+        <div class="rc-action"><span nz-icon nzType="arrow-right" class="rc-arrow"></span></div>
+      </div>
+    }
+  </div>
+</div>
+
+<nz-modal
+  [nzVisible]="modalVisible()"
+  [nzTitle]="selectedReport()?.label || 'Generate Report'"
+  [nzWidth]="rows().length > 0 ? '92vw' : 620"
+  (nzOnCancel)="closeModal()"
+  [nzFooter]="null">
+  <ng-container *nzModalContent>
+    <div class="modal-body">
+      @if (selectedReport()) {
+        <div class="report-brief">
+          <div>
+            <strong>{{ selectedReport()!.value }}</strong>
+            <span>{{ selectedReport()!.description }}</span>
+          </div>
+          <div class="brief-cols">
+            @for (col of selectedReport()!.columns.slice(0, 6); track col.dataIndex) {
+              <nz-tag>{{ col.title }}</nz-tag>
+            }
+          </div>
+        </div>
+      }
+
+      <form [formGroup]="generateForm" class="gen-form-row">
+        @if (selectedReport()?.params?.includes('dateRange')) {
+          <div class="gen-form-group wide">
+            <label class="gen-label">Date Range</label>
+            <div class="date-pair">
+              <nz-date-picker formControlName="date_from" nzFormat="dd MMM yyyy" nzPlaceHolder="From"></nz-date-picker>
+              <span>to</span>
+              <nz-date-picker formControlName="date_to" nzFormat="dd MMM yyyy" nzPlaceHolder="To"></nz-date-picker>
+            </div>
+          </div>
+        }
+        @if (selectedReport()?.params?.includes('vehicle')) {
+          <div class="gen-form-group">
+            <label class="gen-label">Vehicle</label>
+            <nz-select formControlName="vehicle_id" nzPlaceHolder="All vehicles" nzAllowClear nzShowSearch>
+              @for (v of vehicles(); track v.id) {
+                <nz-option [nzValue]="v.id" [nzLabel]="(v.registration_number || v.plate_number || v.name) + ' / ' + v.name"></nz-option>
+              }
+            </nz-select>
+          </div>
+        }
+        @if (selectedReport()?.params?.includes('driver')) {
+          <div class="gen-form-group">
+            <label class="gen-label">Driver</label>
+            <nz-select formControlName="driver_id" nzPlaceHolder="All drivers" nzAllowClear nzShowSearch>
+              @for (d of drivers(); track d.id) {
+                <nz-option [nzValue]="d.id" [nzLabel]="d.first_name + ' ' + d.last_name"></nz-option>
+              }
+            </nz-select>
+          </div>
+        }
+        @if (selectedReport()?.params?.includes('alertType')) {
+          <div class="gen-form-group">
+            <label class="gen-label">Alert Type</label>
+            <nz-select formControlName="alert_type" nzPlaceHolder="All alert types" nzAllowClear nzShowSearch>
+              @for (type of alertTypes; track type) {
+                <nz-option [nzValue]="type" [nzLabel]="type"></nz-option>
+              }
+            </nz-select>
+          </div>
+        }
+        <div class="gen-actions">
+          <button nz-button nzType="primary" type="button" [nzLoading]="loading()" (click)="generate()">
+            <span nz-icon nzType="play-circle"></span> Generate
+          </button>
+          @if (rows().length > 0) {
+            <button nz-button type="button" [nzLoading]="exporting()" (click)="exportPdf()">
+              <span nz-icon nzType="file-pdf"></span> PDF
+            </button>
+            <button nz-button type="button" [nzLoading]="exporting()" (click)="exportDocx()">
+              <span nz-icon nzType="file-word"></span> DOCX
+            </button>
+            <button nz-button type="button" [nzLoading]="exporting()" (click)="exportCsv()">
+              <span nz-icon nzType="download"></span> CSV
+            </button>
+          }
+        </div>
+      </form>
+
+      @if (loading()) {
+        <div class="modal-loading"><nz-spin nzSize="large" nzTip="Generating report..."></nz-spin></div>
+      } @else if (rows().length > 0) {
+        <div class="result-meta"><span class="result-count">{{ rows().length }} rows</span></div>
+        <div class="report-export-band">
+          <div>
+            <strong>{{ selectedReport()?.label }}</strong>
+            <span>Ready to export with FleetIQ logo, timestamp, filters, and {{ displayColumns().length }} columns.</span>
+          </div>
+          <div>
+            <button nz-button nzType="primary" type="button" [nzLoading]="exporting()" (click)="exportPdf()">
+              <span nz-icon nzType="file-pdf"></span> Download PDF
+            </button>
+            <button nz-button type="button" [nzLoading]="exporting()" (click)="exportDocx()">
+              <span nz-icon nzType="file-word"></span> Download DOCX
+            </button>
+          </div>
+        </div>
+        <div class="result-table-wrap">
+          <nz-table [nzData]="rows()" [nzPageSize]="50" nzShowSizeChanger
+            [nzScroll]="{ x: displayColumns().length * 150 + 'px', y: '430px' }" nzSize="small">
+            <thead>
+              <tr>
+                @for (col of displayColumns(); track col.dataIndex) {
+                  <th [nzWidth]="'150px'">{{ col.title }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track $index) {
+                <tr>
+                  @for (col of displayColumns(); track col.dataIndex) {
+                    <td>{{ fmtCell(cellValue(row, col.dataIndex)) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </div>
+      } @else {
+        <nz-empty nzDescription="Choose filters and generate the report"></nz-empty>
+      }
+    </div>
+  </ng-container>
+</nz-modal>

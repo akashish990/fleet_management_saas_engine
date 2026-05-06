@@ -1,0 +1,72 @@
+<div class="ai-workspace">
+  <ng-template #pageHeaderActions>
+    <div class="ai-window">
+      @for (p of presets; track p.key) {
+        <button [class.active]="activePreset() === p.key" (click)="setPreset(p.key)">{{ p.label }}</button>
+      }
+    </div>
+    <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="onRangeChange($event)" nzFormat="dd MMM yyyy"></nz-range-picker>
+    <nz-select [ngModel]="selectedVehicle()" (ngModelChange)="selectedVehicle.set($event); load()" nzPlaceHolder="Vehicle" nzAllowClear nzShowSearch>
+      @for (v of vehicles(); track v.id) { <nz-option [nzValue]="v.id" [nzLabel]="v.name"></nz-option> }
+    </nz-select>
+    <button nz-button nzType="primary" (click)="load()" [nzLoading]="loading()"><span nz-icon nzType="reload"></span> Analyze</button>
+  </ng-template>
+
+  <nav class="ai-tabs">
+    <button [class.active]="activeView() === 'overview'" (click)="activeView.set('overview')">Dashboard</button>
+    <button [class.active]="activeView() === 'vehicles'" (click)="activeView.set('vehicles')">Vehicle list</button>
+  </nav>
+
+  @if (activeView() === 'overview') {
+    @if (loading()) {
+      <div class="state-box"><nz-spin nzSize="large" nzTip="Analyzing fleet utilization..."></nz-spin></div>
+    } @else if (data().length === 0) {
+      <nz-empty nzDescription="No utilization data for selected period"></nz-empty>
+    } @else {
+      <section class="ai-split">
+        <div class="ai-panel">
+          <div class="panel-title">Utilization health</div>
+          <div class="hero-score" [style.color]="utilColor(summary().avgUtil)">{{ summary().avgUtil }}%</div>
+          <nz-progress [nzPercent]="summary().avgUtil" [nzStrokeColor]="utilColor(summary().avgUtil)" [nzShowInfo]="false"></nz-progress>
+          <div class="metric-row"><span>Underutilized</span><strong>{{ summary().underutilized }}</strong></div>
+          <div class="metric-row"><span>Overused</span><strong>{{ summary().overused }}</strong></div>
+          <div class="metric-row"><span>Total trips</span><strong>{{ summary().totalTrips }}</strong></div>
+        </div>
+        <div class="ai-panel">
+          <div class="panel-title">Charts</div>
+          <div class="chart-tabs">
+            <div><small>Distribution</small><div echarts [options]="utilizationMixOptions()" class="ai-chart utilization-mix-chart"></div></div>
+            <div><small>Top utilization</small><div echarts [options]="topUtilizationOptions()" class="ai-chart"></div></div>
+          </div>
+        </div>
+      </section>
+    }
+  } @else {
+    <section class="ai-table-panel">
+      @if (loading()) {
+        <div class="state-box"><nz-spin nzSize="large" nzTip="Analyzing fleet utilization..."></nz-spin></div>
+      } @else if (data().length === 0) {
+        <nz-empty nzDescription="No utilization data for selected period"></nz-empty>
+      } @else {
+        <nz-table #tbl [nzData]="sorted()" [nzPageSize]="12" [nzScroll]="{ x: '1100px' }" nzSize="small">
+          <thead><tr>
+            <th nzWidth="170px">Vehicle</th><th nzWidth="140px">Group</th><th nzWidth="80px" nzAlign="center">Trips</th>
+            <th nzWidth="110px" nzAlign="right">Distance</th><th nzWidth="120px" nzAlign="right">Active</th>
+            <th nzWidth="110px" nzAlign="right">Idle</th><th nzWidth="180px">Utilization</th><th nzWidth="150px">Category</th>
+          </tr></thead>
+          <tbody>
+            @for (row of tbl.data; track row.vehicleId) {
+              <tr>
+                <td><strong>{{ row.vehicleName || '-' }}</strong></td><td>{{ row.groupName || '-' }}</td>
+                <td nzAlign="center">{{ row.trips }}</td><td nzAlign="right">{{ row.distance | number:'1.0-1' }} km</td>
+                <td nzAlign="right">{{ fmtMins(row.activeTimeMinutes) }}</td><td nzAlign="right">{{ fmtMins(row.idleTimeMinutes) }}</td>
+                <td><nz-progress [nzPercent]="row.utilizationPercentage" [nzStrokeColor]="utilColor(row.utilizationPercentage)" [nzShowInfo]="false" nzSize="small"></nz-progress></td>
+                <td><nz-tag [nzColor]="categoryColor(row.category)">{{ row.category }}</nz-tag></td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      }
+    </section>
+  }
+</div>

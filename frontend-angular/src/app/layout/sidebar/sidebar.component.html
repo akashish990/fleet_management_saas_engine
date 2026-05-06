@@ -1,0 +1,76 @@
+<div class="sidebar" [class.sidebar--collapsed]="collapsed">
+  <div class="sidebar__logo">
+    @if (!collapsed) {
+      <div class="logo-full">
+        <span class="logo-icon"><i class="fa-solid fa-car-side"></i></span>
+        <span class="logo-text">FleetIQ</span>
+      </div>
+    } @else {
+      <div class="logo-mini"><i class="fa-solid fa-car-side"></i></div>
+    }
+  </div>
+
+  <div class="sidebar__nav">
+    <ul nz-menu nzMode="inline" [nzTheme]="menuTheme()" [nzInlineCollapsed]="collapsed">
+      @for (item of visibleItems(); track item.label) {
+        @if (!item.children) {
+          <li nz-menu-item
+            [routerLink]="item.route"
+            routerLinkActive="ant-menu-item-selected"
+            [nzTooltipTitle]="collapsed ? item.label : ''"
+            nz-tooltip nzTooltipPlacement="right">
+            <i class="nav-icon" [ngClass]="faIcon(item.icon)"></i>
+            @if (!collapsed) {
+              <span>{{ item.label }}</span>
+            }
+          </li>
+        } @else {
+          <li nz-submenu
+            [nzTitle]="submenuTitle"
+            [nzOpen]="!collapsed && hoveredSubmenu() === item.label"
+            (mouseenter)="openSubmenu(item.label)"
+            (mouseleave)="closeSubmenu(item.label)">
+            <ng-template #submenuTitle>
+              <span class="nav-title">
+                <i class="nav-icon" [ngClass]="faIcon(item.icon)"></i>
+                @if (!collapsed) {
+                  <span>{{ item.label }}</span>
+                }
+              </span>
+            </ng-template>
+            <ul>
+              @for (child of item.children; track child.label) {
+                <li nz-menu-item
+                  [routerLink]="child.route"
+                  routerLinkActive="ant-menu-item-selected">
+                  <i class="nav-icon" [ngClass]="faIcon(child.icon)"></i>
+                  <span>{{ child.label }}</span>
+                </li>
+              }
+            </ul>
+          </li>
+        }
+      }
+
+      @if (visibleAdminItems().length) {
+        <li nz-menu-divider></li>
+        <li nz-menu-group [nzTitle]="collapsed ? '' : 'Admin'">
+          <ul>
+            @for (item of visibleAdminItems(); track item.label) {
+              <li nz-menu-item
+                [routerLink]="item.route"
+                routerLinkActive="ant-menu-item-selected"
+                [nzTooltipTitle]="collapsed ? item.label : ''"
+                nz-tooltip nzTooltipPlacement="right">
+                <i class="nav-icon" [ngClass]="faIcon(item.icon)"></i>
+                @if (!collapsed) {
+                  <span>{{ item.label }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

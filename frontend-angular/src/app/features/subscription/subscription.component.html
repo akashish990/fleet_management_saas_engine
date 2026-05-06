@@ -1,0 +1,189 @@
+<div class="subscription-page">
+  <ng-template #pageHeaderActions>
+    <div class="billing-toggle">
+      <button [class.active]="billingCycle() === 'monthly'" (click)="billingCycle.set('monthly')">Monthly</button>
+      <button [class.active]="billingCycle() === 'yearly'" (click)="billingCycle.set('yearly')">Yearly <span>Save</span></button>
+    </div>
+  </ng-template>
+
+  <section class="sub-steps">
+    <nz-steps nzSize="small" [nzCurrent]="currentStep()">
+      <nz-step nzTitle="Choose plan"></nz-step>
+      <nz-step nzTitle="Transfer"></nz-step>
+      <nz-step nzTitle="Submit reference"></nz-step>
+      <nz-step nzTitle="Activated"></nz-step>
+    </nz-steps>
+  </section>
+
+  @if (loading()) {
+    <div class="state-box"><nz-spin nzSize="large" nzTip="Loading subscription..."></nz-spin></div>
+  } @else {
+    @if (pendingPayment()) {
+      <nz-alert nzType="warning" nzShowIcon class="sub-alert"
+        [nzMessage]="'Payment under review / ' + (pendingPayment()?.plan?.name || 'Selected plan')"
+        [nzDescription]="'Transaction ID: ' + (pendingPayment()?.transaction_id || '-') + ' / Amount: ' + (pendingPayment()?.amount || 0) + ' ' + (pendingPayment()?.currency || 'USD')">
+      </nz-alert>
+    }
+
+    @if (current()) {
+      <section class="current-plan">
+        <div>
+          <span>Active plan</span>
+          <h2>{{ current()!.plan?.name || 'Subscription' }}</h2>
+          <nz-tag [nzColor]="statusColor(current()!.status)">
+            {{ current()!.status | uppercase }}{{ current()!.is_test_mode ? ' / TEST MODE' : '' }}
+          </nz-tag>
+        </div>
+        <div class="license-grid">
+          <div>
+            <small>License key</small>
+            <strong>{{ current()!.license_key || '-' }}</strong>
+            @if (current()!.license_key) {
+              <button nz-button nzType="text" nzSize="small" (click)="copy(current()!.license_key!)"><span nz-icon nzType="copy"></span></button>
+            }
+          </div>
+          <div><small>License expires</small><strong>{{ (current()!.license_expires_at || current()!.end_date) | date:'dd MMM yyyy' }}</strong></div>
+          <div><small>Billing cycle</small><strong>{{ current()!.billing_cycle || '-' }}</strong></div>
+          <div><small>Next billing</small><strong>{{ current()!.next_billing_at ? (current()!.next_billing_at | date:'dd MMM yyyy') : '-' }}</strong></div>
+        </div>
+      </section>
+    }
+
+    <section class="plans-grid">
+      @for (plan of plans(); track plan.id) {
+        <article class="plan-card" [class.current]="current()?.plan_id === plan.id && current()?.status === 'active'">
+          <div class="plan-top">
+            <div>
+              <h3>{{ plan.name }}</h3>
+              <p>{{ plan.description || 'Fleet management subscription plan' }}</p>
+            </div>
+            <div class="price">
+              <strong>{{ price(plan) | number:'1.0-0' }}</strong>
+              <span>{{ plan.currency || 'USD' }} / {{ billingCycle() === 'yearly' ? 'yr' : 'mo' }}</span>
+            </div>
+          </div>
+
+          <div class="limits">
+            <span><span nz-icon nzType="car"></span>{{ plan.max_vehicles && plan.max_vehicles > 0 ? plan.max_vehicles : '∞' }} vehicles</span>
+            <span><span nz-icon nzType="team"></span>{{ plan.max_users && plan.max_users > 0 ? plan.max_users : '∞' }} users</span>
+            <span><span nz-icon nzType="idcard"></span>{{ plan.max_drivers && plan.max_drivers > 0 ? plan.max_drivers : '∞' }} drivers</span>
+          </div>
+
+          <div class="feature-list">
+            @for (feature of features(plan).slice(0, 7); track feature) {
+              <span><span nz-icon nzType="check"></span>{{ feature.replace('_', ' ') }}</span>
+            }
+          </div>
+
+          @if (current()?.plan_id === plan.id && current()?.status === 'active') {
+            <button nz-button nzBlock disabled><span nz-icon nzType="check-circle"></span> Current Plan</button>
+          } @else if (pendingPayment(plan)) {
+            <button nz-button nzBlock disabled><span nz-icon nzType="clock-circle"></span> Payment Pending</button>
+          } @else {
+            <button nz-button nzType="primary" nzBlock (click)="openPayment(plan)">
+              <span nz-icon nzType="thunderbolt"></span> Get {{ plan.name }}
+            </button>
+          }
+        </article>
+      }
+    </section>
+
+    @if (payments().length > 0) {
+      <section class="history-panel">
+        <div class="section-title">Payment history</div>
+        <nz-table [nzData]="payments()" nzSize="small" [nzPageSize]="5">
+          <thead>
+            <tr><th>Plan</th><th>Amount</th><th>Billing</th><th>Transaction</th><th>Payment date</th><th>Status</th><th>Submitted</th><th>Reason</th></tr>
+          </thead>
+          <tbody>
+            @for (p of payments(); track p.id) {
+              <tr>
+                <td><strong>{{ p.plan?.name || '-' }}</strong></td>
+                <td>{{ p.amount | number:'1.2-2' }} {{ p.currency || 'USD' }}</td>
+                <td><nz-tag>{{ p.billing_cycle || '-' }}</nz-tag></td>
+                <td><code>{{ p.transaction_id || p.reference || '-' }}</code></td>
+                <td>{{ p.payment_date ? (p.payment_date | date:'dd MMM yyyy') : '-' }}</td>
+                <td><nz-tag [nzColor]="paymentStatusColor(p.status)">{{ p.status | uppercase }}</nz-tag></td>
+                <td>{{ p.created_at | date:'dd MMM yyyy, HH:mm' }}</td>
+                <td>{{ p.rejection_reason || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </section>
+    }
+  }
+</div>
+
+<nz-modal [nzVisible]="modalOpen()" [nzTitle]="'Request subscription / ' + (selectedPlan()?.name || '')"
+  [nzWidth]="720" [nzFooter]="null" (nzOnCancel)="modalOpen.set(false)">
+  <ng-container *nzModalContent>
+    @if (selectedPlan()) {
+      <div class="payment-modal">
+        <section class="bank-card">
+          <div class="bank-head"><span nz-icon nzType="bank"></span><strong>Transfer payment to</strong></div>
+          <div class="bank-grid">
+            <div><small>Company</small><strong>{{ bank.company }}</strong></div>
+            <div><small>Bank</small><strong>{{ bank.bank }}</strong></div>
+            <div><small>Account name</small><strong>{{ bank.account }}</strong></div>
+            <div><small>Account number</small><strong>{{ bank.number }}</strong><button nz-button nzType="text" nzSize="small" (click)="copy(bank.number)"><span nz-icon nzType="copy"></span></button></div>
+            <div><small>IBAN</small><strong>{{ bank.iban }}</strong><button nz-button nzType="text" nzSize="small" (click)="copy(bank.iban)"><span nz-icon nzType="copy"></span></button></div>
+            <div><small>SWIFT/BIC</small><strong>{{ bank.swift }}</strong></div>
+            <div><small>Branch</small><strong>{{ bank.branch }}</strong></div>
+            <div><small>Amount</small><strong>{{ price(selectedPlan()!) }} {{ selectedPlan()!.currency || 'USD' }}</strong></div>
+            <div class="full"><small>Payment reference</small><strong>{{ paymentReference() }}</strong></div>
+          </div>
+        </section>
+
+        <form nz-form [formGroup]="paymentForm" nzLayout="vertical">
+          <div class="modal-form-grid">
+            <nz-form-item>
+              <nz-form-label>Billing cycle</nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="billing_cycle" (ngModelChange)="billingCycle.set($event)">
+                  <nz-option nzValue="monthly" [nzLabel]="'Monthly / ' + (selectedPlan()!.price_monthly || selectedPlan()!.price || 0)"></nz-option>
+                  <nz-option nzValue="yearly" [nzLabel]="'Yearly / ' + (selectedPlan()!.price_yearly || selectedPlan()!.price || 0)"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>Payment method</nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="payment_method">
+                  <nz-option nzValue="bank_transfer" nzLabel="Bank Transfer"></nz-option>
+                  <nz-option nzValue="wire_transfer" nzLabel="Wire Transfer"></nz-option>
+                  <nz-option nzValue="cash" nzLabel="Cash Deposit"></nz-option>
+                  <nz-option nzValue="cheque" nzLabel="Cheque"></nz-option>
+                  <nz-option nzValue="other" nzLabel="Other"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>Transaction ID / Bank reference</nz-form-label>
+              <nz-form-control nzErrorTip="Transaction ID is required">
+                <input nz-input formControlName="transaction_id" placeholder="TXN2026041901234" />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>Payment date</nz-form-label>
+              <nz-form-control><nz-date-picker formControlName="payment_date" style="width:100%"></nz-date-picker></nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>Receipt URL</nz-form-label>
+              <nz-form-control><input nz-input formControlName="receipt_url" placeholder="Optional receipt link" /></nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>Notes</nz-form-label>
+              <nz-form-control><textarea nz-input formControlName="notes" rows="2"></textarea></nz-form-control>
+            </nz-form-item>
+          </div>
+          <nz-alert nzType="info" nzShowIcon nzMessage="Your subscription will be activated after admin verifies the payment."></nz-alert>
+          <div class="modal-actions">
+            <button nz-button type="button" (click)="modalOpen.set(false)">Cancel</button>
+            <button nz-button nzType="primary" type="button" [nzLoading]="requesting()" (click)="submitPayment()">Submit Payment Request</button>
+          </div>
+        </form>
+      </div>
+    }
+  </ng-container>
+</nz-modal>

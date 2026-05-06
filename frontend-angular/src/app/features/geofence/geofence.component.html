@@ -1,0 +1,135 @@
+<div class="geofence-page">
+  <!-- Left Panel -->
+  <div class="geofence-sidebar">
+    <div class="sidebar-header">
+      <div>
+        <div class="sidebar-title">Geofences</div>
+        <div class="sidebar-subtitle">{{ geofences().length }} zones defined</div>
+      </div>
+      <button nz-button nzType="primary" nzSize="small" (click)="openCreate()">
+        <span nz-icon nzType="plus"></span> New
+      </button>
+    </div>
+
+    @if (drawing()) {
+      <div class="drawing-banner">
+        <div class="drawing-info">
+          <span nz-icon nzType="environment" nzTheme="twotone"></span>
+          Drawing mode – {{ drawnCoords().length }} points
+        </div>
+        <div class="drawing-actions">
+          <button nz-button nzType="primary" nzSize="small" (click)="finishDrawing()"
+            [disabled]="drawnCoords().length < 3">
+            <span nz-icon nzType="check"></span> Finish
+          </button>
+          <button nz-button nzSize="small" (click)="cancelDrawing()">Cancel</button>
+        </div>
+      </div>
+    }
+
+    <div class="geofence-list">
+      @if (loading()) {
+        <div class="list-loading">Loading...</div>
+      } @else if (geofences().length === 0) {
+        <nz-empty nzNotFoundContent="No geofences defined yet"></nz-empty>
+      } @else {
+        @for (f of geofences(); track f.id) {
+          <div class="geofence-item"
+            [class.active]="selectedGeofence()?.id === f.id"
+            (click)="selectGeofence(f)">
+            <div class="geofence-item-info">
+              <div class="geofence-name">{{ f.name }}</div>
+              <div class="geofence-meta">
+                <nz-tag nzColor="processing" class="type-tag">{{ f.type }}</nz-tag>
+                <span class="coord-count">{{ f.coordinates.length || 0 }} pts</span>
+              </div>
+            </div>
+            <div class="geofence-item-actions" (click)="$event.stopPropagation()">
+              <button nz-button nzType="text" nzSize="small" nz-tooltip nzTooltipTitle="Edit"
+                (click)="openEdit(f)">
+                <span nz-icon nzType="edit"></span>
+              </button>
+              <button nz-button nzType="text" nzSize="small" nzDanger
+                nz-popconfirm nzPopconfirmTitle="Delete this geofence?"
+                (nzOnConfirm)="delete(f.id)">
+                <span nz-icon nzType="delete"></span>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div class="geofence-map-container">
+    <div id="geofence-map" class="geofence-map"></div>
+
+    @if (drawing()) {
+      <div class="map-draw-hint">
+        Click on the map to place polygon points &bull; Need at least 3 points
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<nz-modal
+  [nzVisible]="modalVisible()"
+  [nzTitle]="modalTitle"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+  [nzOkLoading]="saving()"
+  [nzWidth]="520">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Geofence Name</nz-form-label>
+        <nz-form-control nzErrorTip="Name is required">
+          <input nz-input formControlName="name" placeholder="e.g. Warehouse Zone">
+        </nz-form-control>
+      </nz-form-item>
+
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Type</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="type" class="full-width">
+                @for (t of geofenceTypes; track t) {
+                  <nz-option [nzValue]="t" [nzLabel]="t | titlecase"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Radius (m)</nz-form-label>
+            <nz-form-control nzExtra="For circle type">
+              <nz-input-number formControlName="radius" class="full-width" [nzMin]="50"
+                nzPlaceHolder="e.g. 500"></nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+
+      <nz-divider nzText="Boundary Coordinates"></nz-divider>
+
+      <div class="coords-section">
+        @if (drawnCoords().length > 0) {
+          <div class="coords-info">
+            <span nz-icon nzType="check-circle" nzTheme="twotone" [nzTwotoneColor]="'#10B981'"></span>
+            {{ drawnCoords().length }} points defined
+          </div>
+        } @else {
+          <div class="coords-empty">No boundary drawn yet</div>
+        }
+        <button nz-button nzType="dashed" (click)="startDrawing()" style="width: 100%; margin-top: 8px;">
+          <span nz-icon nzType="environment"></span>
+          {{ drawnCoords().length > 0 ? 'Redraw on Map' : 'Draw on Map' }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

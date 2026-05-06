@@ -1,0 +1,139 @@
+<div class="user-assignment">
+
+  <div class="assignment-toolbar">
+    <nz-input-group [nzPrefix]="searchPfx" style="width:300px">
+      <input nz-input placeholder="Search users by name or email…"
+        [ngModel]="userSearch()" (ngModelChange)="userSearch.set($event)" />
+    </nz-input-group>
+    <ng-template #searchPfx>
+      <i [ngClass]="faIcon('search')" style="color:var(--text-tertiary)"></i>
+    </ng-template>
+
+    <span class="user-count">{{ filteredUsers().length }} user{{ filteredUsers().length !== 1 ? 's' : '' }}</span>
+  </div>
+
+  <nz-table
+    [nzData]="filteredUsers()"
+    [nzLoading]="loading()"
+    [nzFrontPagination]="true"
+    [nzPageSize]="15"
+    nzSize="small">
+    <thead>
+      <tr>
+        <th>User</th>
+        <th nzWidth="110px">Status</th>
+        <th>Assigned Roles</th>
+        <th nzRight nzWidth="140px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of filteredUsers(); track user.user_id) {
+        <tr [class.inactive-row]="!user.is_active">
+          <td>
+            <div class="user-cell">
+              <nz-avatar
+                [nzText]="getInitials(user.user_name)"
+                [nzSize]="34"
+                [ngStyle]="{ 'background-color': getAvatarColor(user.user_name), 'color': '#fff', 'font-size': '13px', 'font-weight': '600' }">
+              </nz-avatar>
+              <div class="user-info">
+                <span class="user-name">{{ user.user_name }}</span>
+                <span class="user-email">{{ user.user_email }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <nz-badge
+              [nzStatus]="user.is_active ? 'success' : 'default'"
+              [nzText]="user.is_active ? 'Active' : 'Inactive'">
+            </nz-badge>
+          </td>
+          <td>
+            <div class="role-tags">
+              @for (roleId of user.role_ids; track roleId) {
+                @if (getRoleById(roleId); as role) {
+                  <nz-tag [nzColor]="getRoleColor(roleId)"
+                    nz-tooltip [nzTooltipTitle]="role.description">
+                    {{ role.name }}
+                  </nz-tag>
+                }
+              }
+              @if (!user.role_ids.length) {
+                <span class="no-roles-text">
+                  <i [ngClass]="faIcon('minus-circle')"></i> No roles
+                </span>
+              }
+            </div>
+          </td>
+          <td nzRight>
+            <button nz-button nzType="primary" nzSize="small" nzGhost
+              (click)="openRoleModal(user)">
+              <i [ngClass]="faIcon('key')"></i> Manage Roles
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</div>
+
+<!-- Role assignment modal -->
+<nz-modal
+  [nzVisible]="modalVisible()"
+  nzTitle="Manage Role Assignments"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="saveAssignment()"
+  [nzOkLoading]="saving()"
+  nzOkText="Save Assignments"
+  [nzWidth]="520">
+  <ng-container *nzModalContent>
+    @if (editingUser(); as user) {
+      <div class="modal-user-header">
+        <nz-avatar
+          [nzText]="getInitials(user.user_name)"
+          [nzSize]="44"
+          [ngStyle]="{ 'background-color': getAvatarColor(user.user_name), 'color': '#fff', 'font-size': '16px', 'font-weight': '600' }">
+        </nz-avatar>
+        <div>
+          <div class="modal-user-name">{{ user.user_name }}</div>
+          <div class="modal-user-email">{{ user.user_email }}</div>
+        </div>
+      </div>
+
+      <nz-divider nzStyle="margin: 14px 0 10px"></nz-divider>
+
+      <p class="assignment-hint">
+        A user with multiple roles inherits the <strong>union</strong> of all permissions.
+      </p>
+
+      <div class="role-options-list">
+        @for (role of roles(); track role.id) {
+          <label class="role-option" [class.selected]="isSelected(role.id)">
+            <label nz-checkbox
+              [nzChecked]="isSelected(role.id)"
+              (nzCheckedChange)="toggleRoleSelection(role.id, $event)">
+            </label>
+            <div class="role-opt-content">
+              <div class="role-opt-header">
+                <span class="role-opt-name">{{ role.name }}</span>
+                @if (role.is_system) {
+                  <nz-tag nzColor="gold" class="xs-tag">SYSTEM</nz-tag>
+                }
+                @if (!role.is_active) {
+                  <nz-tag nzColor="default" class="xs-tag">Inactive</nz-tag>
+                }
+              </div>
+              @if (role.description) {
+                <div class="role-opt-desc">{{ role.description }}</div>
+              }
+              <div class="role-opt-meta">
+                <span><i [ngClass]="faIcon('team')"></i> {{ userCountForRole(role.id) }} user{{ userCountForRole(role.id) !== 1 ? 's' : '' }}</span>
+                <span><i [ngClass]="faIcon('key')"></i> {{ permCount(role) }} permissions</span>
+              </div>
+            </div>
+          </label>
+        }
+      </div>
+    }
+  </ng-container>
+</nz-modal>

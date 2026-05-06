@@ -1,0 +1,238 @@
+<div class="module-manager">
+
+  <div class="manager-toolbar">
+    <span class="toolbar-hint">
+      <i [ngClass]="faIcon('drag')"></i>
+      Drag to reorder modules and submodules
+    </span>
+    <button nz-button nzType="primary" (click)="openCreateModule()">
+      <i [ngClass]="faIcon('plus')"></i> New Module
+    </button>
+  </div>
+
+  @if (modules().length === 0) {
+    <nz-empty nzNotFoundContent="No modules defined yet" [nzNotFoundFooter]="emptyFooter">
+      <ng-template #emptyFooter>
+        <button nz-button nzType="primary" (click)="openCreateModule()">
+          Create Your First Module
+        </button>
+      </ng-template>
+    </nz-empty>
+  }
+
+  <div class="modules-container"
+    cdkDropList
+    [cdkDropListData]="modules()"
+    (cdkDropListDropped)="dropModule($event)">
+
+    @for (mod of modules(); track mod.id) {
+      <div class="module-card" cdkDrag [cdkDragData]="mod">
+        <div class="drag-placeholder" *cdkDragPlaceholder></div>
+
+        <!-- Module header -->
+        <div class="module-header" (click)="toggleExpand(mod.id)">
+
+          <div class="module-header-left">
+            <div class="drag-handle" cdkDragHandle (click)="$event.stopPropagation()"
+              nz-tooltip nzTooltipTitle="Drag to reorder">
+              <i [ngClass]="faIcon('holder')"></i>
+            </div>
+
+            <div class="module-icon-wrap">
+              <i [ngClass]="faIcon(mod.icon)" class="module-icon"></i>
+            </div>
+
+            <div class="module-meta">
+              <div class="module-title-row">
+                <span class="module-name">{{ mod.name }}</span>
+                <span class="sub-count-chip">{{ mod.submodules.length }}</span>
+              </div>
+              @if (mod.description) {
+                <span class="module-desc">{{ mod.description }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="module-header-right" (click)="$event.stopPropagation()">
+            <button nz-button nzType="text" nzSize="small" class="action-btn add-btn"
+              nz-tooltip nzTooltipTitle="Add Submodule"
+              (click)="openCreateSubmodule(mod.id, $event)">
+              <i [ngClass]="faIcon('plus-circle')"></i>
+            </button>
+            <button nz-button nzType="text" nzSize="small" class="action-btn"
+              nz-tooltip nzTooltipTitle="Edit Module"
+              (click)="openEditModule(mod, $event)">
+              <i [ngClass]="faIcon('edit')"></i>
+            </button>
+            <button nz-button nzType="text" nzSize="small" class="action-btn del-btn"
+              nz-tooltip nzTooltipTitle="Delete Module"
+              (click)="confirmDeleteModule(mod, $event)">
+              <i [ngClass]="faIcon('delete')"></i>
+            </button>
+            <i class="expand-chevron" [ngClass]="faIcon(mod.expanded ? 'up' : 'down')"></i>
+          </div>
+        </div>
+
+        <!-- Submodules -->
+        @if (mod.expanded) {
+          <div class="submodules-section">
+            <div class="submodule-list"
+              cdkDropList
+              [id]="'sublist-' + mod.id"
+              [cdkDropListData]="mod.submodules"
+              (cdkDropListDropped)="dropSubmodule($event, mod.id)">
+
+              @if (mod.submodules.length === 0) {
+                <div class="empty-submodules">
+                  <i [ngClass]="faIcon('inbox')"></i>
+                  No submodules yet -
+                  <a (click)="openCreateSubmodule(mod.id, $event)">add one</a>
+                </div>
+              }
+
+              @for (sub of mod.submodules; track sub.id) {
+                <div class="submodule-row" cdkDrag [cdkDragData]="sub">
+                  <div class="sub-drag-placeholder" *cdkDragPlaceholder></div>
+
+                  <div class="sub-drag-handle" cdkDragHandle (click)="$event.stopPropagation()"
+                    nz-tooltip nzTooltipTitle="Drag to reorder">
+                    <i [ngClass]="faIcon('holder')"></i>
+                  </div>
+
+                  <div class="sub-icon-wrap">
+                    <i [ngClass]="faIcon(sub.icon)" class="sub-icon"></i>
+                  </div>
+
+                  <div class="sub-meta">
+                    <span class="sub-name">{{ sub.name }}</span>
+                    @if (sub.description) {
+                      <span class="sub-desc">{{ sub.description }}</span>
+                    }
+                  </div>
+
+                  <div class="sub-actions" (click)="$event.stopPropagation()">
+                    <button nz-button nzType="text" nzSize="small" class="action-btn"
+                      nz-tooltip nzTooltipTitle="Edit"
+                      (click)="openEditSubmodule(sub, $event)">
+                      <i [ngClass]="faIcon('edit')"></i>
+                    </button>
+                    <button nz-button nzType="text" nzSize="small" class="action-btn del-btn"
+                      nz-tooltip nzTooltipTitle="Delete"
+                      (click)="confirmDeleteSubmodule(sub, $event)">
+                      <i [ngClass]="faIcon('delete')"></i>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <button nz-button nzType="dashed" nzBlock class="add-sub-btn"
+              (click)="openCreateSubmodule(mod.id, $event)">
+              <i [ngClass]="faIcon('plus')"></i> Add Submodule
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Module Modal -->
+<nz-modal
+  [nzVisible]="moduleModalVisible()"
+  [nzTitle]="moduleModalTitle"
+  (nzOnCancel)="moduleModalVisible.set(false)"
+  (nzOnOk)="saveModule()"
+  [nzOkLoading]="saving()"
+  nzOkText="Save"
+  [nzWidth]="500">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="moduleForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Module ID</nz-form-label>
+        <nz-form-control nzErrorTip="Use a stable id like mod-tyre-management">
+          <input nz-input formControlName="id" placeholder="mod-tyre-management" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Module Name</nz-form-label>
+        <nz-form-control nzErrorTip="Name is required (min 2 chars)">
+          <input nz-input formControlName="name" placeholder="e.g. Fleet Management" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Description</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="description"
+            [nzAutosize]="{ minRows: 2, maxRows: 3 }"
+            placeholder="Brief description of this module"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Icon</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="icon" nzPlaceHolder="Select icon" nzShowSearch style="width:100%">
+            @for (opt of iconOpts; track opt.value) {
+              <nz-option [nzValue]="opt.value" [nzLabel]="opt.label">
+                <i [ngClass]="faIcon(opt.value)" style="margin-right:8px"></i>{{ opt.label }}
+              </nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Submodule Modal -->
+<nz-modal
+  [nzVisible]="subModalVisible()"
+  [nzTitle]="subModalTitle"
+  (nzOnCancel)="subModalVisible.set(false)"
+  (nzOnOk)="saveSubmodule()"
+  [nzOkLoading]="saving()"
+  nzOkText="Save"
+  [nzWidth]="500">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="subForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Submodule ID</nz-form-label>
+        <nz-form-control nzErrorTip="Use a stable id like sub-tyre-wear-report">
+          <input nz-input formControlName="id" placeholder="sub-tyre-wear-report" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Module ID</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="module_id" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Submodule Name</nz-form-label>
+        <nz-form-control nzErrorTip="Name is required (min 2 chars)">
+          <input nz-input formControlName="name" placeholder="e.g. Live Tracking" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Description</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="description"
+            [nzAutosize]="{ minRows: 2, maxRows: 3 }"
+            placeholder="What can users do here?"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Icon</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="icon" nzPlaceHolder="Select icon" nzShowSearch style="width:100%">
+            @for (opt of iconOpts; track opt.value) {
+              <nz-option [nzValue]="opt.value" [nzLabel]="opt.label">
+                <i [ngClass]="faIcon(opt.value)" style="margin-right:8px"></i>{{ opt.label }}
+              </nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

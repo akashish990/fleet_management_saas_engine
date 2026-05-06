@@ -1,0 +1,8 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+.filter-card { margin-bottom: $spacing-5; }
+.filters { @include flex(row, center); gap: $spacing-3; flex-wrap: wrap; }
+.score-card { height: 100%; }
+.score-center { @include flex(column, center, center); gap: $spacing-4; padding: $spacing-4 0; }
+.grade-tag { font-size: $font-size-lg; padding: $spacing-2 $spacing-4; }
+.metric-card { text-align: center; }

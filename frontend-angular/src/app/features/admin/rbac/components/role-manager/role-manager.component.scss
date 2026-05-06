@@ -1,0 +1,546 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+$c-read: #0EA5E9;
+$c-write: #10B981;
+$c-update: #F59E0B;
+$c-delete: #EF4444;
+
+.role-manager {
+  display: flex;
+  height: calc(100vh - 248px);
+  min-height: 600px;
+  overflow: hidden;
+  border-radius: $radius-base;
+  background: $color-surface;
+  color: $color-text-primary;
+}
+
+.role-sidebar {
+  width: 340px;
+  min-width: 340px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid $color-border;
+  background: var(--bg-card);
+}
+
+.sidebar-header {
+  @include flex-between;
+  gap: $spacing-3;
+  padding: $spacing-5;
+  border-bottom: 1px solid $color-border;
+}
+
+.sidebar-title {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.sidebar-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.role-search-wrap {
+  padding: $spacing-4 $spacing-4 $spacing-3;
+  border-bottom: 1px solid $color-border;
+
+  i {
+    color: $color-text-muted;
+  }
+
+}
+
+.role-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-3;
+  @include scrollbar(5px);
+}
+
+.role-item {
+  width: 100%;
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: 42px 1fr 16px;
+  align-items: center;
+  gap: $spacing-4;
+  margin: 0 0 $spacing-2;
+  padding: $spacing-4;
+  border: 1px solid transparent;
+  border-radius: $radius-base;
+  background: rgba(148, 163, 184, 0.035);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background $transition-fast, border-color $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    background: var(--bg-card-elevated);
+    border-color: $color-border;
+  }
+
+  &.selected {
+    background: var(--bg-card-elevated);
+    border-color: rgba(129, 140, 248, 0.72);
+  }
+
+  &.inactive {
+    opacity: 0.58;
+  }
+}
+
+.role-avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-sm;
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  background: rgba(79, 70, 229, 0.12);
+  color: $color-primary-light;
+}
+
+.role-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.role-item-header,
+.role-title-row,
+.role-item-meta,
+.editor-summary,
+.editor-actions,
+.expand-btns,
+.save-bar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.role-item-header {
+  gap: $spacing-1;
+}
+
+.role-item-name {
+  color: $color-text-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  @include truncate;
+}
+
+.role-item-desc {
+  color: $color-text-secondary;
+  font-size: $font-size-xs;
+  @include truncate;
+}
+
+.role-item-meta {
+  gap: $spacing-3;
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.role-arrow {
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+}
+
+.xs-tag {
+  font-size: 10px !important;
+  line-height: 16px !important;
+  padding: 0 5px !important;
+}
+
+.no-roles,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-3;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.no-roles {
+  padding: $spacing-8;
+  font-size: $font-size-sm;
+}
+
+.permission-editor {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: $color-surface;
+}
+
+.empty-state {
+  height: 100%;
+}
+
+.editor-header {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto auto;
+  gap: $spacing-4;
+  align-items: start;
+  padding: $spacing-6;
+  border-bottom: 1px solid $color-border;
+  background: var(--bg-card-elevated);
+}
+
+.role-title-row {
+  gap: $spacing-2;
+  flex-wrap: wrap;
+}
+
+.role-title {
+  margin: 0;
+  color: $color-text-primary;
+  font-size: $font-size-3xl;
+  font-weight: $font-weight-bold;
+}
+
+.role-desc-text {
+  margin: $spacing-2 0 0;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+}
+
+.editor-summary {
+  justify-content: flex-end;
+  gap: $spacing-2;
+  flex-wrap: wrap;
+}
+
+.summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 $spacing-3;
+  border: 1px solid $color-border;
+  border-radius: $radius-full;
+  color: $color-text-secondary;
+  background: $color-surface;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+
+  &--primary {
+    color: $color-primary-light;
+    background: $color-primary-bg;
+    border-color: rgba(129, 140, 248, 0.32);
+  }
+}
+
+.editor-actions {
+  justify-content: flex-end;
+  gap: $spacing-1;
+
+  button {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.action-success { color: $color-success !important; }
+.action-warning { color: $color-warning !important; }
+.action-danger { color: $color-danger !important; }
+
+.expand-btns {
+  gap: $spacing-2;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-1;
+    height: 30px;
+  }
+}
+
+.matrix-toolbar {
+  @include flex-between;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-6;
+  border-bottom: 1px solid $color-border;
+  background: var(--bg-card);
+}
+
+.matrix-help {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+
+  i {
+    color: $c-read;
+  }
+}
+
+.matrix-scroll {
+  flex: 1;
+  overflow: auto;
+  background: var(--bg-card);
+  @include scrollbar(6px);
+}
+
+.perm-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: $font-size-sm;
+
+  thead tr {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--bg-card);
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid $color-border-light;
+  }
+
+  th {
+    height: 54px;
+    padding: 0 $spacing-4;
+    color: $color-text-secondary;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    text-align: center;
+    text-transform: uppercase;
+
+    &.col-name {
+      width: 42%;
+      min-width: 280px;
+      text-align: left;
+      color: $color-text-primary;
+      text-transform: none;
+      font-size: $font-size-sm;
+    }
+
+    &.col-all { color: $color-primary-light; background: rgba(79, 70, 229, 0.1); }
+    &.col-read { color: $c-read; }
+    &.col-write { color: $c-write; }
+    &.col-update { color: $c-update; }
+    &.col-delete { color: $c-delete; }
+    &.col-perm { width: 108px; }
+  }
+
+  td {
+    height: 54px;
+    padding: 0 $spacing-4;
+    vertical-align: middle;
+  }
+}
+
+.module-row {
+  background: var(--bg-card-elevated);
+  cursor: pointer;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: rgba(79, 70, 229, 0.11);
+  }
+}
+
+.sub-row {
+  background: var(--bg-card);
+  transition: background $transition-fast;
+
+  &:hover {
+    background: rgba(148, 163, 184, 0.05);
+  }
+}
+
+.mod-cell,
+.sub-cell {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-width: 0;
+}
+
+.caret {
+  width: 14px;
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+}
+
+.menu-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-sm;
+  color: $color-primary-light;
+  background: $color-primary-bg;
+
+  &--sub {
+    width: 30px;
+    height: 30px;
+    color: $color-text-secondary;
+    background: transparent;
+  }
+}
+
+.mod-name,
+.sub-name {
+  min-width: 0;
+  @include truncate;
+}
+
+.mod-name {
+  color: $color-text-primary;
+  font-weight: $font-weight-bold;
+}
+
+.sub-name {
+  color: $color-text-secondary;
+}
+
+.mod-count {
+  min-width: 22px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 $spacing-1;
+  border-radius: $radius-sm;
+  background: $color-primary;
+  color: $color-white;
+  font-size: 10px;
+  font-weight: $font-weight-bold;
+}
+
+.sub-indent {
+  width: 28px;
+  height: 30px;
+  display: flex;
+  justify-content: flex-end;
+
+  &::before {
+    content: '';
+    width: 1px;
+    height: 100%;
+    margin-right: $spacing-2;
+    background: $color-border;
+  }
+}
+
+.perm-cell {
+  text-align: center;
+
+  &.col-all {
+    background: rgba(79, 70, 229, 0.055);
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  :deep(.ant-checkbox-inner) {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--bg-input);
+    border-color: var(--border-medium);
+  }
+
+}
+
+.col-read .cb-read :deep(.ant-checkbox-checked .ant-checkbox-inner) { background: $c-read; border-color: $c-read; }
+.col-write .cb-write :deep(.ant-checkbox-checked .ant-checkbox-inner) { background: $c-write; border-color: $c-write; }
+.col-update .cb-update :deep(.ant-checkbox-checked .ant-checkbox-inner) { background: $c-update; border-color: $c-update; }
+.col-delete .cb-delete :deep(.ant-checkbox-checked .ant-checkbox-inner) { background: $c-delete; border-color: $c-delete; }
+
+.save-bar {
+  @include flex-between;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-6;
+  border-top: 1px solid rgba(245, 158, 11, 0.42);
+  background: var(--bg-card-elevated);
+}
+
+.save-bar-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: $color-text-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+
+  i {
+    color: $color-warning;
+  }
+}
+
+.save-bar-actions {
+  gap: $spacing-2;
+}
+
+i {
+  line-height: 1;
+}
+
+@media (max-width: $breakpoint-lg) {
+  .role-manager {
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .role-sidebar {
+    width: 100%;
+    min-width: 0;
+    max-height: 330px;
+    border-right: 0;
+    border-bottom: 1px solid $color-border;
+  }
+
+  .permission-editor {
+    min-height: 560px;
+  }
+
+  .editor-header {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-summary,
+  .editor-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .matrix-toolbar,
+  .save-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .perm-matrix th,
+  .perm-matrix td {
+    padding: 0 $spacing-2;
+  }
+}

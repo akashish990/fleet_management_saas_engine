@@ -1,0 +1,151 @@
+<div class="profile-page">
+  <section class="identity-panel">
+    <div class="identity-card">
+      <div class="avatar-wrap">
+        @if (currentUser()?.avatar_url) {
+          <nz-avatar [nzSize]="116" [nzSrc]="currentUser()!.avatar_url" class="user-avatar"></nz-avatar>
+        } @else {
+          <nz-avatar [nzSize]="116" [nzText]="userInitials" class="user-avatar initials-avatar"></nz-avatar>
+        }
+        <span class="status-dot"></span>
+      </div>
+
+      <div class="identity-copy">
+        <h2>{{ currentUser()?.first_name }} {{ currentUser()?.last_name }}</h2>
+        <p>{{ currentUser()?.email }}</p>
+      </div>
+
+      <div class="profile-tags">
+        @if (currentUser()?.is_admin) {
+          <nz-tag nzColor="purple">Admin</nz-tag>
+        }
+        @if (currentUser()?.role) {
+          <nz-tag nzColor="blue">{{ currentUser()!.role!.display_name }}</nz-tag>
+        }
+      </div>
+
+      <nz-upload
+        [nzBeforeUpload]="beforeAvatarUpload"
+        [nzShowUploadList]="false"
+        nzAccept="image/*"
+        class="avatar-upload">
+        <button nz-button nzType="primary" class="upload-btn" [nzLoading]="uploadingAvatar()">
+          <span nz-icon nzType="camera"></span>
+          {{ uploadingAvatar() ? 'Uploading...' : 'Update photo' }}
+        </button>
+      </nz-upload>
+
+      <div class="profile-meta">
+        <div>
+          <span>Account</span>
+          <strong>{{ currentUser()?.is_active === false ? 'Inactive' : 'Active' }}</strong>
+        </div>
+        <div>
+          <span>Phone</span>
+          <strong>{{ currentUser()?.phone || 'Not added' }}</strong>
+        </div>
+        <div>
+          <span>Role</span>
+          <strong>{{ currentUser()?.role?.display_name || (currentUser()?.is_admin ? 'Admin' : 'Member') }}</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-stack">
+    <article class="settings-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Profile</span>
+          <h3>Personal information</h3>
+        </div>
+        <span class="head-icon" nz-icon nzType="user"></span>
+      </div>
+
+      <form nz-form [formGroup]="profileForm" nzLayout="vertical" class="profile-form">
+        <div class="field-grid">
+          <nz-form-item>
+            <nz-form-label nzRequired>First Name</nz-form-label>
+            <nz-form-control nzErrorTip="First name is required">
+              <input nz-input formControlName="first_name" placeholder="First name">
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>Last Name</nz-form-label>
+            <nz-form-control nzErrorTip="Last name is required">
+              <input nz-input formControlName="last_name" placeholder="Last name">
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label>Phone</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="phone" placeholder="+1 234 567 8900">
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label>Email</nz-form-label>
+            <nz-form-control nzExtra="Email is managed by your administrator">
+              <input nz-input formControlName="email">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <div class="form-actions">
+          <button nz-button nzType="primary" (click)="saveProfile()" [nzLoading]="savingProfile()">
+            <span nz-icon nzType="save"></span>
+            Save changes
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <article class="settings-card security-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Security</span>
+          <h3>Change password</h3>
+        </div>
+        <span class="head-icon danger" nz-icon nzType="lock"></span>
+      </div>
+
+      <form nz-form [formGroup]="passwordForm" nzLayout="vertical" class="profile-form">
+        <nz-form-item>
+          <nz-form-label nzRequired>Current Password</nz-form-label>
+          <nz-form-control nzErrorTip="Current password is required">
+            <input nz-input type="password" formControlName="current_password" placeholder="Enter current password">
+          </nz-form-control>
+        </nz-form-item>
+
+        <div class="field-grid">
+          <nz-form-item>
+            <nz-form-label nzRequired>New Password</nz-form-label>
+            <nz-form-control nzErrorTip="Minimum 8 characters">
+              <input nz-input type="password" formControlName="new_password" placeholder="New password">
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>Confirm Password</nz-form-label>
+            <nz-form-control [nzErrorTip]="passwordMismatch ? 'Passwords do not match' : 'Required'">
+              <input nz-input type="password" formControlName="confirm_password" placeholder="Confirm new password">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        @if (passwordMismatch) {
+          <nz-alert nzType="error" nzMessage="Passwords do not match" nzShowIcon class="mismatch-alert"></nz-alert>
+        }
+
+        <div class="form-actions">
+          <button nz-button nzType="primary" nzDanger (click)="changePassword()" [nzLoading]="savingPassword()">
+            <span nz-icon nzType="safety-certificate"></span>
+            Update password
+          </button>
+        </div>
+      </form>
+    </article>
+  </section>
+</div>

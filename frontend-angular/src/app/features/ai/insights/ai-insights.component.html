@@ -1,0 +1,74 @@
+<div class="ai-workspace">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" [nzLoading]="generating()" (click)="generate()">
+      <span nz-icon nzType="thunderbolt"></span>
+      Generate insights
+    </button>
+  </ng-template>
+
+  <nav class="ai-tabs">
+    <button [class.active]="activeView() === 'board'" (click)="activeView.set('board')">Dashboard</button>
+    <button [class.active]="activeView() === 'list'" (click)="activeView.set('list')">Insight list</button>
+  </nav>
+
+  @if (activeView() === 'board') {
+    <section class="ai-split">
+      <div class="ai-panel">
+        <div class="panel-title">Active signal mix</div>
+        <div class="risk-grid">
+          <div><span>Critical</span><strong class="danger-text">{{ summary().critical }}</strong></div>
+          <div><span>High</span><strong>{{ summary().high }}</strong></div>
+          <div><span>Medium</span><strong>{{ summary().medium }}</strong></div>
+          <div><span>Low / Info</span><strong>{{ summary().low }}</strong></div>
+        </div>
+      </div>
+      <div class="ai-panel">
+        <div class="panel-title">Newest recommendations</div>
+        @if (loading()) {
+          <div class="state-box"><nz-spin nzSize="large" nzTip="Loading insights..."></nz-spin></div>
+        } @else if (insights().length === 0) {
+          <nz-empty nzDescription="No active insights. Generate a fresh analysis."></nz-empty>
+        } @else {
+          <div class="event-list">
+            @for (ins of insights().slice(0, 7); track ins.id) {
+              <div class="event-row">
+                <span nz-icon [nzType]="typeIcon(ins.type)"></span>
+                <div><strong>{{ ins.title }}</strong><small>{{ ins.created_at | date:'dd MMM, HH:mm' }}</small></div>
+                <nz-tag [nzColor]="severityColor(ins.severity)">{{ ins.severity || 'info' }}</nz-tag>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    @if (loading()) {
+      <div class="state-box"><nz-spin nzSize="large" nzTip="Loading insights..."></nz-spin></div>
+    } @else if (insights().length === 0) {
+      <div class="ai-table-panel"><nz-empty nzDescription="No active insights. Generate a fresh analysis."></nz-empty></div>
+    } @else {
+      <section class="recommendation-grid">
+        @for (ins of insights(); track ins.id) {
+          <article class="recommendation-card">
+            <div class="rec-head">
+              <nz-tag [nzColor]="severityColor(ins.severity)">{{ ins.severity || 'info' }}</nz-tag>
+              <nz-tag><span nz-icon [nzType]="typeIcon(ins.type)"></span> {{ ins.type }}</nz-tag>
+              @if (ins.vehicle) { <nz-tag>{{ ins.vehicle.name }}</nz-tag> }
+              @if (ins.driver) { <nz-tag>{{ ins.driver.first_name }} {{ ins.driver.last_name }}</nz-tag> }
+            </div>
+            <h2>{{ ins.title }}</h2>
+            <p>{{ ins.description }}</p>
+            <div class="rec-footer">
+              <span>{{ ins.created_at | date:'dd MMM, HH:mm' }}</span>
+              <button nz-button nzDanger nzSize="small" nz-popconfirm nzPopconfirmTitle="Dismiss this insight?"
+                (nzOnConfirm)="dismiss(ins.id)">
+                <span nz-icon nzType="close"></span>
+                Dismiss
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+    }
+  }
+</div>

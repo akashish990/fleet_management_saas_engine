@@ -1,0 +1,106 @@
+<div class="an-page">
+  <ng-template #pageHeaderActions>
+    <div class="an-header-actions">
+      <div class="preset-row">
+        @for (p of presets; track p.key) {
+          <button class="preset-btn" [class.active]="activePreset() === p.key" (click)="setPreset(p.key)">{{ p.label }}</button>
+        }
+      </div>
+      <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="onRangeChange($event)"
+        nzFormat="dd MMM yyyy" style="width:230px"></nz-range-picker>
+      @if (users().length > 0) {
+        <nz-select [ngModel]="selectedUserId()" (ngModelChange)="selectedUserId.set($event); load()"
+          nzPlaceHolder="All Users" nzAllowClear nzShowSearch style="width:180px">
+          @for (u of users(); track u.id) {
+            <nz-option [nzValue]="u.id" [nzLabel]="u.first_name + ' ' + u.last_name"></nz-option>
+          }
+        </nz-select>
+      }
+    </div>
+  </ng-template>
+
+  <div class="an-cards">
+    <div class="stat-card">
+      <div class="sc-icon" style="background:#eef2ff;color:#6366f1"><span nz-icon nzType="car"></span></div>
+      <div class="sc-body">
+        <div class="sc-value">{{ summary().totalTrips | number }}</div>
+        <div class="sc-label">Total Trips</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon" style="background:#dcfce7;color:#16a34a"><span nz-icon nzType="environment"></span></div>
+      <div class="sc-body">
+        <div class="sc-value">{{ summary().totalDist }}</div>
+        <div class="sc-label">Total Distance (km)</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon" style="background:#fef3c7;color:#d97706"><span nz-icon nzType="dashboard"></span></div>
+      <div class="sc-body">
+        <div class="sc-value">{{ summary().avgDay }}</div>
+        <div class="sc-label">Avg Daily Distance (km)</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon" style="background:#fef2f2;color:#ef4444"><span nz-icon nzType="warning"></span></div>
+      <div class="sc-body">
+        <div class="sc-value">{{ analytics().length }}</div>
+        <div class="sc-label">Days Tracked</div>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="an-loading"><nz-spin nzSize="large" nzTip="Loading analytics..."></nz-spin></div>
+  } @else if (analytics().length === 0) {
+    <nz-empty nzDescription="No analytics data for selected period"></nz-empty>
+  } @else {
+    <div class="an-charts">
+      <div class="chart-card full">
+        <div class="chart-header">
+          <span class="chart-title">Distance & Trips Over Time</span>
+          <span class="chart-sub">Daily breakdown for selected period</span>
+        </div>
+        <div echarts [options]="trendChartOptions()" class="report-chart tall"></div>
+      </div>
+    </div>
+    <div class="an-charts">
+      <div class="chart-card full">
+        <div class="chart-header">
+          <span class="chart-title">Daily Distance & Trips — Bar View</span>
+          <span class="chart-sub">Compare side by side per day</span>
+        </div>
+        <div echarts [options]="comparisonChartOptions()" class="report-chart"></div>
+      </div>
+    </div>
+
+    <div class="an-table-wrap">
+      <div class="chart-header" style="padding:16px 20px">
+        <span class="chart-title">Daily Breakdown</span>
+        <span class="chart-sub">{{ analytics().length }} days</span>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th class="num">Trips</th>
+            <th class="num">Distance (km)</th>
+            <th class="num">Idle Time (h)</th>
+            <th class="num">Fuel (L)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of analytics(); track row.date) {
+            <tr>
+              <td>{{ row.date }}</td>
+              <td class="num">{{ row.trips }}</td>
+              <td class="num">{{ row.distance | number:'1.0-1' }}</td>
+              <td class="num">{{ row.idle_time != null ? (row.idle_time | number:'1.0-1') : '—' }}</td>
+              <td class="num">{{ row.fuel_consumed != null ? (row.fuel_consumed | number:'1.0-1') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

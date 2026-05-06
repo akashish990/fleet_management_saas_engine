@@ -1,0 +1,108 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Add Record
+    </button>
+  </ng-template>
+  <nz-card>
+    <nz-table [nzData]="records()" [nzLoading]="loading()" [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()" [nzFrontPagination]="false" (nzPageIndexChange)="pageIndex.set($event); load()">
+      <thead>
+        <tr>
+          <th>Vehicle</th>
+          <th>Date</th>
+          <th>Liters</th>
+          <th>Cost/L</th>
+          <th>Total Cost</th>
+          <th>Odometer</th>
+          <th>Station</th>
+          <th nzWidth="120px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of records(); track r.id) {
+          <tr>
+            <td>{{ r.vehicle?.name || r.vehicle_id }}</td>
+            <td>{{ r.date | date:'dd MMM yyyy' }}</td>
+            <td>{{ r.liters | number:'1.1-2' }} L</td>
+            <td>{{ r.cost_per_liter | number:'1.2-2' }}</td>
+            <td><strong>{{ r.total_cost | number:'1.2-2' }}</strong></td>
+            <td>{{ r.odometer ? (r.odometer | number) + ' km' : '—' }}</td>
+            <td>{{ r.station || '—' }}</td>
+            <td>
+              <nz-space>
+                <button *nzSpaceItem nz-button nzType="text" (click)="openEdit(r)"><span nz-icon nzType="edit"></span></button>
+                <button *nzSpaceItem nz-button nzType="text" nzDanger
+                  nz-popconfirm nzPopconfirmTitle="Delete this record?" (nzOnConfirm)="delete(r.id)">
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </nz-space>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+</div>
+
+<nz-modal [nzVisible]="modalVisible()" [nzTitle]="modalTitle"
+  (nzOnCancel)="modalVisible.set(false)" (nzOnOk)="save()" [nzOkLoading]="saving()">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="24">
+          <nz-form-item>
+            <nz-form-label nzRequired>Vehicle</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <nz-select formControlName="vehicle_id" nzPlaceHolder="Select vehicle" class="full-width">
+                @for (v of vehicles(); track v.id) {
+                  <nz-option [nzValue]="v.id" [nzLabel]="v.name + ' (' + v.plate_number + ')'"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Date</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <nz-date-picker formControlName="date" class="full-width" nzFormat="yyyy-MM-dd"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Liters</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <input nz-input formControlName="liters" type="number" placeholder="0.00">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Cost Per Liter</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <input nz-input formControlName="cost_per_liter" type="number" placeholder="0.00">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Odometer (km)</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="odometer" type="number" placeholder="0">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="24">
+          <nz-form-item>
+            <nz-form-label>Station</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="station" placeholder="Fuel station name">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

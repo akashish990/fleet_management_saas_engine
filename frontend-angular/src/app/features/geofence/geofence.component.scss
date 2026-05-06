@@ -1,0 +1,174 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.geofence-page {
+  @include flex(row, stretch);
+  height: calc(100vh - #{$header-height});
+  overflow: hidden;
+}
+
+// ── Sidebar ────────────────────────────────────────────────────────────
+.geofence-sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  @include flex-col;
+  background: $color-surface;
+  border-right: 1px solid $color-border;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  @include flex-between;
+  padding: $spacing-4;
+  border-bottom: 1px solid $color-border;
+
+  .sidebar-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  .sidebar-subtitle {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+.drawing-banner {
+  @include flex-between;
+  padding: $spacing-3 $spacing-4;
+  background: rgba($color-primary, 0.08);
+  border-bottom: 1px solid $color-border;
+
+  .drawing-info {
+    @include flex(row, center);
+    gap: $spacing-2;
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+
+  .drawing-actions {
+    @include flex(row, center);
+    gap: $spacing-2;
+  }
+}
+
+.geofence-list {
+  flex: 1;
+  overflow-y: auto;
+  @include scrollbar;
+  padding: $spacing-2;
+
+  .list-loading {
+    @include flex-center;
+    padding: $spacing-8;
+    color: $color-text-muted;
+  }
+}
+
+.geofence-item {
+  @include flex(row, center);
+  gap: $spacing-3;
+  padding: $spacing-3;
+  border-radius: $radius-base;
+  cursor: pointer;
+  margin-bottom: $spacing-1;
+  transition: background $transition-fast;
+
+  &:hover { background: $color-bg; }
+
+  &.active {
+    background: rgba($color-primary, 0.08);
+    border: 1px solid rgba($color-primary, 0.2);
+  }
+
+  .geofence-item-info {
+    flex: 1;
+    min-width: 0;
+
+    .geofence-name {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+      color: $color-text-primary;
+      @include truncate;
+    }
+
+    .geofence-meta {
+      @include flex(row, center);
+      gap: $spacing-2;
+      margin-top: $spacing-1;
+
+      .type-tag { margin: 0; font-size: $font-size-xs; }
+      .coord-count { font-size: $font-size-xs; color: $color-text-muted; }
+    }
+  }
+
+  .geofence-item-actions {
+    @include flex(row, center);
+    gap: $spacing-1;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity $transition-fast;
+  }
+
+  &:hover .geofence-item-actions { opacity: 1; }
+}
+
+// ── Map ──────────────────────────────────────────────────────────────
+.geofence-map-container {
+  flex: 1;
+  position: relative;
+
+  .geofence-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-draw-hint {
+    position: absolute;
+    bottom: $spacing-4;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba($color-sidebar-bg, 0.85);
+    color: $color-text-inverse;
+    padding: $spacing-2 $spacing-4;
+    border-radius: $radius-full;
+    font-size: $font-size-sm;
+    z-index: 1000;
+    white-space: nowrap;
+  }
+}
+
+// ── Modal ──────────────────────────────────────────────────────────────
+.coords-section {
+  .coords-info {
+    @include flex(row, center);
+    gap: $spacing-2;
+    padding: $spacing-3;
+    background: $color-success-bg;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    color: $color-success;
+    font-weight: $font-weight-medium;
+  }
+
+  .coords-empty {
+    @include flex-center;
+    padding: $spacing-4;
+    background: $color-bg;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    border: 1px dashed $color-border;
+  }
+}
+
+.full-width {
+  width: 100%;
+}

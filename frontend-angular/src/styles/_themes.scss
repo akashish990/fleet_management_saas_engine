@@ -1,0 +1,368 @@
+/* ============================================================
+   GLOBAL & THEME VARIABLES
+   ============================================================ */
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #0A1020;
+  --bg-card: #141D2E;
+  --bg-card-elevated: #1B2A41;
+  --bg-input: rgba(255, 255, 255, 0.055);
+  --bg-hover: rgba(125, 211, 252, 0.07);
+  --header-bg: rgba(10, 16, 32, 0.94);
+  --sidebar-bg: #041827;
+  --sidebar-border: rgba(125, 211, 252, 0.12);
+  --sidebar-text: rgba(226, 232, 240, 0.72);
+  --sidebar-hover: rgba(14, 165, 233, 0.14);
+  --sidebar-hover-text: #F8FAFC;
+  --sidebar-active: rgba(79, 70, 229, 0.25);
+  --sidebar-active-text: #A5B4FC;
+  --border-color: rgba(148, 163, 184, 0.16);
+  --border-subtle: rgba(148, 163, 184, 0.08);
+  --border-medium: rgba(148, 163, 184, 0.15);
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-tertiary: #94A3B8;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.28);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.44);
+  --card-backdrop: none;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --card-shadow-hover: 0 14px 28px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="light"] {
+  --bg-page: #F0F2F5;
+  --bg-card: #FFFFFF;
+  --bg-card-elevated: #F8FAFC;
+  --bg-input: rgba(0, 0, 0, 0.03);
+  --bg-hover: rgba(0, 0, 0, 0.025);
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --sidebar-bg: #FFFFFF;
+  --sidebar-border: #EEF2F7;
+  --sidebar-text: #1F2937;
+  --sidebar-hover: #F1F5F9;
+  --sidebar-hover-text: #111827;
+  --sidebar-active: #E0F2FE;
+  --sidebar-active-text: #1890FF;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-medium: rgba(0, 0, 0, 0.1);
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-tertiary: #64748B;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+  --scrollbar-thumb: rgba(100, 116, 139, 0.28);
+  --scrollbar-thumb-hover: rgba(100, 116, 139, 0.42);
+  --card-backdrop: none;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --card-shadow-hover: 0 14px 30px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="glass"] {
+  --bg-page: transparent;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --bg-card-elevated: rgba(255, 255, 255, 0.08);
+  --bg-input: rgba(255, 255, 255, 0.05);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+
+  /* Sidebar Glass Config */
+  --header-bg: rgba(0, 0, 0, 0.3);
+  --sidebar-bg: rgba(255, 255, 255, 0.03);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-text: rgba(255, 255, 255, 0.6);
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-hover-text: #FFFFFF;
+  --sidebar-active: rgba(129, 140, 248, 0.3);
+  --sidebar-active-text: #FFFFFF;
+
+  --border-color: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.75);
+  --text-tertiary: rgba(255, 255, 255, 0.56);
+  --text-muted: rgba(255, 255, 255, 0.56);
+  --text-inverse: #FFFFFF;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
+
+  /* Glass Physics */
+  --card-backdrop: blur(25px) saturate(160%);
+  --sidebar-backdrop: blur(40px) saturate(180%);
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --card-shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ============================================================
+   LAYOUT & SHARED COMPONENT OVERRIDES
+   ============================================================ */
+
+/* Glass Background Strategy */
+[data-theme="glass"] body {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(30, 41, 59, 0.94) 0, rgba(30, 41, 59, 0) 48%),
+    radial-gradient(circle at 100% 100%, rgba(15, 23, 42, 0.96) 0, rgba(15, 23, 42, 0) 50%),
+    #000000 !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+  background-size: 100vw 100vh !important;
+  min-height: 100vh;
+}
+
+/* Sidebar Glass Logic */
+[data-theme="glass"] .ant-layout-sider {
+  background: var(--sidebar-bg) !important;
+  backdrop-filter: var(--sidebar-backdrop) !important;
+  border-right: 1px solid var(--sidebar-border) !important;
+}
+
+[data-theme="glass"] .ant-layout-sider-children {
+  background: transparent !important;
+}
+
+/* Common Layout Overrides */
+.ant-layout {
+  background: var(--bg-page) !important;
+}
+
+.ant-layout-header {
+  background: var(--header-bg) !important;
+  backdrop-filter: var(--card-backdrop);
+}
+
+/* Cards & Containers */
+.ant-card {
+  background: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  backdrop-filter: var(--card-backdrop);
+  box-shadow: var(--card-shadow) !important;
+  border-radius: 12px;
+}
+
+/* ============================================================
+   ANT DESIGN COMPONENT FIXES (CLEANED)
+   ============================================================ */
+
+/* Tables */
+.ant-table {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+.ant-table-thead>tr>th {
+  background: var(--bg-card-elevated) !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--border-medium) !important;
+}
+
+.ant-table-tbody>tr>td {
+  border-bottom: 1px solid var(--border-subtle) !important;
+  background: transparent !important;
+}
+
+/* Inputs & Forms */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector {
+  background: var(--bg-input) !important;
+  border-color: var(--border-medium) !important;
+  color: var(--text-primary) !important;
+}
+
+.ant-input-affix-wrapper .ant-input,
+.ant-input-group .ant-input {
+  background: transparent !important;
+}
+
+.ant-input::placeholder,
+.ant-input-affix-wrapper input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.ant-picker,
+.ant-picker-input > input {
+  background: var(--bg-input) !important;
+  border-color: var(--border-medium) !important;
+  color: var(--text-primary) !important;
+}
+
+.ant-picker-input > input::placeholder,
+.ant-picker-separator,
+.ant-picker-suffix {
+  color: var(--text-muted) !important;
+}
+
+.ant-checkbox-wrapper,
+.ant-empty-description {
+  color: var(--text-secondary) !important;
+}
+
+/* Modals & Popovers */
+.ant-modal-content,
+.ant-drawer-content,
+.ant-select-dropdown {
+  background: var(--bg-card-elevated) !important;
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid var(--border-medium) !important;
+}
+
+.ant-modal-header {
+  background: var(--bg-card-elevated) !important;
+  border-bottom: 1px solid var(--border-medium) !important;
+}
+
+.ant-modal-title,
+.ant-modal-close,
+.ant-modal-close-x {
+  color: var(--text-primary) !important;
+}
+
+.ant-modal-body {
+  background: var(--bg-card-elevated) !important;
+  color: var(--text-primary) !important;
+}
+
+.ant-dropdown,
+.ant-dropdown-menu {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-medium) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--card-shadow-hover) !important;
+}
+
+.ant-dropdown-menu {
+  padding: 8px !important;
+}
+
+.ant-dropdown-menu-item {
+  color: var(--text-secondary) !important;
+  border-radius: 8px !important;
+  min-height: 38px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px;
+}
+
+.ant-dropdown-menu-item:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.ant-dropdown-menu-item-danger {
+  color: #EF4444 !important;
+}
+
+.ant-dropdown-menu-item-danger:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #EF4444 !important;
+}
+
+.ant-dropdown-menu-item-divider,
+.ant-dropdown-menu-submenu-title-divider {
+  background-color: var(--border-subtle) !important;
+}
+
+/* Tabs & Navigation */
+.ant-tabs-tab {
+  color: var(--text-secondary) !important;
+}
+
+.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--sidebar-active-text) !important;
+}
+
+.ant-menu-submenu-popup .ant-menu {
+  background: var(--sidebar-bg) !important;
+  border: 1px solid var(--sidebar-border) !important;
+  box-shadow: var(--card-shadow-hover) !important;
+}
+
+.ant-menu-submenu-popup .ant-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  color: var(--sidebar-text) !important;
+  min-width: 196px;
+}
+
+.ant-menu-submenu-popup .nav-icon {
+  width: 22px !important;
+  min-width: 22px !important;
+  margin-right: 12px !important;
+  text-align: center;
+}
+
+.ant-menu-submenu-popup .ant-menu-title-content {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-width: 0;
+}
+
+.ant-menu-submenu-popup .ant-menu-item:hover {
+  background: var(--sidebar-hover) !important;
+  color: var(--sidebar-hover-text) !important;
+}
+
+/* Sidebar collapsed rail: override NG-ZORRO's inline-collapsed padding. */
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed {
+  width: 64px !important;
+}
+
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed > .ant-menu-item,
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title,
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .ant-menu-item-group-list > .ant-menu-item {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  margin: 4px 8px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+}
+
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .ant-menu-title-content,
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .nav-title {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .nav-icon {
+  width: 22px !important;
+  min-width: 22px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .ant-menu-submenu-arrow {
+  display: none !important;
+}
+
+[data-theme="light"] app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed > .ant-menu-item,
+[data-theme="light"] app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title,
+[data-theme="light"] app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .ant-menu-item-group-list > .ant-menu-item {
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  height: 56px !important;
+  line-height: 56px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+[data-theme="light"] app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .ant-menu-item-selected {
+  background: var(--sidebar-active) !important;
+}
+
+[data-theme="light"] app-sidebar .sidebar.sidebar--collapsed .ant-menu.ant-menu-inline-collapsed .ant-menu-item-selected .nav-icon {
+  color: var(--sidebar-active-text) !important;
+}

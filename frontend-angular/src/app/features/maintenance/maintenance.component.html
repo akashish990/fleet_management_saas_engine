@@ -1,0 +1,306 @@
+<div class="page-content">
+  <nz-card [nzBodyStyle]="{ padding: 0 }">
+    <nz-tabset nzType="line" class="maint-tabs">
+
+      <!-- RECORDS TAB -->
+      <nz-tab nzTitle="Records">
+        <ng-template nz-tab>
+          <div class="tab-toolbar">
+            <span class="tab-count">{{ recordsTotal() }} records</span>
+            <div class="tab-actions">
+              <button nz-button nzType="primary" (click)="openCreateRecord()">
+                <span nz-icon nzType="plus"></span> Add Record
+              </button>
+              <button nz-button (click)="loadRecords()">
+                <span nz-icon nzType="reload"></span>
+              </button>
+            </div>
+          </div>
+
+          <nz-table
+            [nzData]="records()"
+            [nzLoading]="recordsLoading()"
+            [nzTotal]="recordsTotal()"
+            [nzPageIndex]="recordsPage()"
+            [nzPageSize]="20"
+            [nzFrontPagination]="false"
+            (nzPageIndexChange)="recordsPage.set($event); loadRecords()"
+            [nzScroll]="{ x: '1000px' }">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Vehicle</th>
+                <th>Status</th>
+                <th>Cost</th>
+                <th>Performed At</th>
+                <th>Notes</th>
+                <th nzRight nzWidth="120px">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of records(); track r.id) {
+                <tr>
+                  <td class="record-title">{{ r.title }}</td>
+                  <td>
+                    @if (r.vehicle) {
+                      <div>
+                        <div>{{ r.vehicle.name }}</div>
+                        <div class="text-muted">{{ r.vehicle.plate_number }}</div>
+                      </div>
+                    } @else { <span class="text-muted">—</span> }
+                  </td>
+                  <td>
+                    <nz-tag [nzColor]="statusColor(r.status)">
+                      {{ r.status | titlecase }}
+                    </nz-tag>
+                  </td>
+                  <td>
+                    @if (r.cost != null) {
+                      <span class="cost-value">{{ r.cost | currency }}</span>
+                    } @else { <span class="text-muted">—</span> }
+                  </td>
+                  <td class="text-muted">
+                    {{ r.performed_at ? (r.performed_at | date:'dd MMM yyyy') : '—' }}
+                  </td>
+                  <td class="notes-cell">{{ r.notes || '—' }}</td>
+                  <td nzRight>
+                    <nz-space>
+                      <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Edit"
+                        (click)="openEditRecord(r)">
+                        <span nz-icon nzType="edit"></span>
+                      </button>
+                      <button *nzSpaceItem nz-button nzType="text" nzDanger
+                        nz-popconfirm nzPopconfirmTitle="Delete this record?"
+                        (nzOnConfirm)="deleteRecord(r.id)">
+                        <span nz-icon nzType="delete"></span>
+                      </button>
+                    </nz-space>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </ng-template>
+      </nz-tab>
+
+      <!-- SCHEDULES TAB -->
+      <nz-tab nzTitle="Schedules">
+        <ng-template nz-tab>
+          <div class="tab-toolbar">
+            <span class="tab-count">{{ schedulesTotal() }} schedules</span>
+            <div class="tab-actions">
+              <button nz-button nzType="primary" (click)="openCreateSchedule()">
+                <span nz-icon nzType="plus"></span> Add Schedule
+              </button>
+              <button nz-button (click)="loadSchedules()">
+                <span nz-icon nzType="reload"></span>
+              </button>
+            </div>
+          </div>
+
+          <nz-table
+            [nzData]="schedules()"
+            [nzLoading]="schedulesLoading()"
+            [nzTotal]="schedulesTotal()"
+            [nzPageIndex]="schedulesPage()"
+            [nzPageSize]="20"
+            [nzFrontPagination]="false"
+            (nzPageIndexChange)="schedulesPage.set($event); loadSchedules()">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Vehicle</th>
+                <th>Interval (Days)</th>
+                <th>Interval (km)</th>
+                <th>Next Due</th>
+                <th>Status</th>
+                <th nzRight nzWidth="120px">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of schedules(); track s.id) {
+                <tr>
+                  <td class="record-title">{{ s.title }}</td>
+                  <td>
+                    @if (s.vehicle) {
+                      {{ s.vehicle.name }}
+                    } @else { <span class="text-muted">—</span> }
+                  </td>
+                  <td>{{ s.interval_days ?? '—' }}</td>
+                  <td>{{ s.interval_km != null ? (s.interval_km | number) + ' km' : '—' }}</td>
+                  <td>
+                    @if (s.next_due) {
+                      <span [class.overdue]="isOverdue(s.next_due)">
+                        {{ s.next_due | date:'dd MMM yyyy' }}
+                      </span>
+                    } @else { <span class="text-muted">—</span> }
+                  </td>
+                  <td>
+                    <nz-tag [nzColor]="s.is_active ? 'success' : 'default'">
+                      {{ s.is_active ? 'Active' : 'Inactive' }}
+                    </nz-tag>
+                  </td>
+                  <td nzRight>
+                    <nz-space>
+                      <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Edit"
+                        (click)="openEditSchedule(s)">
+                        <span nz-icon nzType="edit"></span>
+                      </button>
+                      <button *nzSpaceItem nz-button nzType="text" nzDanger
+                        nz-popconfirm nzPopconfirmTitle="Delete this schedule?"
+                        (nzOnConfirm)="deleteSchedule(s.id)">
+                        <span nz-icon nzType="delete"></span>
+                      </button>
+                    </nz-space>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </ng-template>
+      </nz-tab>
+    </nz-tabset>
+  </nz-card>
+</div>
+
+<!-- Record Modal -->
+<nz-modal
+  [nzVisible]="recordModalVisible()"
+  [nzTitle]="recordModalTitle"
+  (nzOnCancel)="recordModalVisible.set(false)"
+  (nzOnOk)="saveRecord()"
+  [nzOkLoading]="saving()"
+  [nzWidth]="640">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="recordForm" nzLayout="vertical">
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Vehicle</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <nz-select formControlName="vehicle_id" nzPlaceHolder="Select vehicle" class="full-width" nzShowSearch>
+                @for (v of vehicles(); track v.id) {
+                  <nz-option [nzValue]="v.id" [nzLabel]="v.name + ' (' + v.plate_number + ')'"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Title</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <input nz-input formControlName="title" placeholder="e.g. Oil Change">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Status</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="status" class="full-width">
+                @for (s of statuses; track s) {
+                  <nz-option [nzValue]="s" [nzLabel]="s | titlecase"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Cost</nz-form-label>
+            <nz-form-control>
+              <nz-input-number formControlName="cost" class="full-width" [nzMin]="0" nzPlaceHolder="0.00"></nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Performed At</nz-form-label>
+            <nz-form-control>
+              <nz-date-picker formControlName="performed_at" nzFormat="yyyy-MM-dd" class="full-width"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Odometer (km)</nz-form-label>
+            <nz-form-control>
+              <nz-input-number formControlName="odometer" class="full-width" [nzMin]="0"></nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="24">
+          <nz-form-item>
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control>
+              <textarea nz-input formControlName="description" [nzAutosize]="{ minRows: 2, maxRows: 4 }"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="24">
+          <nz-form-item>
+            <nz-form-label>Notes</nz-form-label>
+            <nz-form-control>
+              <textarea nz-input formControlName="notes" [nzAutosize]="{ minRows: 2, maxRows: 4 }"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Schedule Modal -->
+<nz-modal
+  [nzVisible]="scheduleModalVisible()"
+  [nzTitle]="scheduleModalTitle"
+  (nzOnCancel)="scheduleModalVisible.set(false)"
+  (nzOnOk)="saveSchedule()"
+  [nzOkLoading]="saving()"
+  [nzWidth]="560">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="scheduleForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Vehicle</nz-form-label>
+        <nz-form-control nzErrorTip="Required">
+          <nz-select formControlName="vehicle_id" nzPlaceHolder="Select vehicle" class="full-width" nzShowSearch>
+            @for (v of vehicles(); track v.id) {
+              <nz-option [nzValue]="v.id" [nzLabel]="v.name + ' (' + v.plate_number + ')'"></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Title</nz-form-label>
+        <nz-form-control nzErrorTip="Required">
+          <input nz-input formControlName="title" placeholder="e.g. Oil Change Every 5000km">
+        </nz-form-control>
+      </nz-form-item>
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Interval (Days)</nz-form-label>
+            <nz-form-control>
+              <nz-input-number formControlName="interval_days" class="full-width" [nzMin]="1" nzPlaceHolder="e.g. 90"></nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Interval (km)</nz-form-label>
+            <nz-form-control>
+              <nz-input-number formControlName="interval_km" class="full-width" [nzMin]="1" nzPlaceHolder="e.g. 5000"></nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+      <nz-form-item>
+        <nz-form-label>Next Due Date</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker formControlName="next_due" nzFormat="yyyy-MM-dd" class="full-width"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

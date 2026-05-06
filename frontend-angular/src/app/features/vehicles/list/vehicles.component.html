@@ -1,0 +1,196 @@
+<div class="fleet-page">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Add Vehicle
+    </button>
+  </ng-template>
+
+  <section class="fleet-panel">
+    <div class="table-toolbar">
+      <nz-input-group [nzPrefix]="searchIcon" class="table-search">
+        <input
+          nz-input
+          placeholder="Search vehicles..."
+          [value]="searchText()"
+          (input)="onSearch($any($event.target).value)">
+      </nz-input-group>
+      <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
+      <nz-select [ngModel]="statusFilter()" (ngModelChange)="onStatus($event)" nzPlaceHolder="Status" nzAllowClear style="width: 170px">
+        <nz-option nzValue="active" nzLabel="Active"></nz-option>
+        <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+        <nz-option nzValue="maintenance" nzLabel="Maintenance"></nz-option>
+        <nz-option nzValue="decommissioned" nzLabel="Decommissioned"></nz-option>
+      </nz-select>
+      <nz-select [ngModel]="typeFilter()" (ngModelChange)="onType($event)" nzPlaceHolder="Type" nzAllowClear style="width: 170px">
+        @for (t of vehicleTypes; track t) { <nz-option [nzValue]="t" [nzLabel]="t | titlecase"></nz-option> }
+      </nz-select>
+
+      <button nz-button nzType="default" (click)="load()">
+        <span nz-icon nzType="reload"></span>
+      </button>
+    </div>
+
+    <nz-table
+      [nzData]="vehicles()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageChange($event)"
+      nzShowSizeChanger
+      [nzScroll]="{ x: '900px' }">
+      <thead>
+        <tr>
+          <th nzLeft>Name</th>
+          <th>Plate</th>
+          <th>Type</th>
+          <th>Make / Model</th>
+          <th>Status</th>
+          <th>Driver</th>
+          <th nzRight nzWidth="160px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of vehicles(); track v.id) {
+          <tr>
+            <td nzLeft>
+              <span class="vehicle-name">{{ v.name }}</span>
+            </td>
+            <td><nz-tag>{{ v.registration_number || v.plate_number }}</nz-tag></td>
+            <td>{{ v.vehicle_type || v.type | titlecase }}</td>
+            <td class="make-model">{{ v.make || '—' }} {{ v.model || '' }}</td>
+            <td>
+              @if (v.status) {
+                <app-status-badge [status]="v.status"></app-status-badge>
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            </td>
+            <td>
+              @if (v.driver) {
+                {{ v.driver.first_name }} {{ v.driver.last_name }}
+              } @else {
+                <span class="text-muted">Unassigned</span>
+              }
+            </td>
+            <td nzRight>
+              <nz-space>
+                <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="View Details"
+                  (click)="viewDetails(v.id)">
+                  <span nz-icon nzType="eye"></span>
+                </button>
+                <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Edit"
+                  (click)="openEdit(v)">
+                  <span nz-icon nzType="edit"></span>
+                </button>
+                <button *nzSpaceItem nz-button nzType="text" nzDanger
+                  nz-popconfirm nzPopconfirmTitle="Delete this vehicle?"
+                  (nzOnConfirm)="delete(v.id)">
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </nz-space>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </section>
+</div>
+
+<!-- Create / Edit Modal -->
+<nz-modal
+  [nzVisible]="modalVisible()"
+  [nzTitle]="modalTitle"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+  [nzOkLoading]="saving()"
+  nzOkText="Save"
+  [nzWidth]="640">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Name</nz-form-label>
+            <nz-form-control nzErrorTip="Name is required">
+              <input nz-input formControlName="name" placeholder="Vehicle name">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Registration Number</nz-form-label>
+            <nz-form-control nzErrorTip="Plate number is required">
+              <input nz-input formControlName="registration_number" placeholder="ABC-1234">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Type</nz-form-label>
+            <nz-form-control nzErrorTip="Type is required">
+              <nz-select formControlName="vehicle_type" nzPlaceHolder="Select type" class="full-width">
+                @for (t of vehicleTypes; track t) {
+                  <nz-option [nzValue]="t" [nzLabel]="t | titlecase"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Fuel Type</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="fuel_type" nzPlaceHolder="Select fuel" class="full-width">
+                @for (f of fuelTypes; track f) {
+                  <nz-option [nzValue]="f" [nzLabel]="f | titlecase"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Make</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="make" placeholder="e.g. Toyota">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Model</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="model" placeholder="e.g. Corolla">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Year</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="year" type="number" placeholder="2024">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Color</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="color" placeholder="e.g. White">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>VIN</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="vin" placeholder="Vehicle ID number">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

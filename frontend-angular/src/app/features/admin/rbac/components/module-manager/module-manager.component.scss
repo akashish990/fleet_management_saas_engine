@@ -1,0 +1,329 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.module-manager {
+  padding: $spacing-5;
+  background: var(--bg-card);
+}
+
+// ─── Toolbar ──────────────────────────────────────────────────────────────────
+
+.manager-toolbar {
+  @include flex-between;
+  margin-bottom: $spacing-4;
+  min-height: 68px;
+  padding: $spacing-4 $spacing-5;
+  border: 1px solid $color-border;
+  border-radius: $radius-base;
+  background: var(--bg-card-elevated);
+  box-shadow: $shadow-card;
+}
+
+.toolbar-hint {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+
+  i {
+    color: $color-primary-light;
+    line-height: 1;
+  }
+}
+
+// ─── Module cards ──────────────────────────────────────────────────────────────
+
+.modules-container {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.module-card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-base;
+  overflow: hidden;
+  box-shadow: $shadow-card;
+  transition: transform $transition-base, border-color $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: rgba(129, 140, 248, 0.55);
+    box-shadow: $shadow-card-hover;
+  }
+
+  &.cdk-drag-animating { transition: transform 250ms cubic-bezier(0,0,0.2,1); }
+}
+
+.drag-placeholder {
+  background: $color-primary-bg;
+  border: 2px dashed $color-primary;
+  border-radius: $radius-base;
+  min-height: 60px;
+}
+
+// ─── Module header ─────────────────────────────────────────────────────────────
+
+.module-header {
+  @include flex-between;
+  min-height: 78px;
+  padding: $spacing-4 $spacing-5;
+  cursor: pointer;
+  user-select: none;
+  transition: background $transition-fast;
+
+  &:hover { background: rgba(79, 70, 229, 0.07); }
+}
+
+.module-header-left {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  min-width: 0;
+  flex: 1;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: $color-text-muted;
+  font-size: 18px;
+  padding: $spacing-1;
+  opacity: 0.5;
+  border-radius: $radius-sm;
+  transition: opacity $transition-fast, color $transition-fast;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+
+  &:hover { opacity: 1; color: $color-primary-light; }
+  &:active { cursor: grabbing; }
+}
+
+.module-icon-wrap {
+  width: 46px;
+  height: 46px;
+  border-radius: $radius-sm;
+  background: rgba(79, 70, 229, 0.13);
+  border: 1px solid rgba(129, 140, 248, 0.24);
+  @include flex-center;
+  flex-shrink: 0;
+}
+
+.module-icon {
+  font-size: $font-size-lg;
+  color: $color-primary-light;
+}
+
+.module-meta {
+  @include flex-col;
+  min-width: 0;
+  flex: 1;
+}
+
+.module-title-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+.module-name {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.sub-count-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 $spacing-1;
+  background: $color-primary;
+  color: #fff;
+  border-radius: $radius-full;
+  font-size: 11px;
+  font-weight: $font-weight-bold;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.module-desc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include truncate;
+  margin-top: 2px;
+}
+
+.module-header-right {
+  display: flex;
+  align-items: center;
+  gap: $spacing-1;
+  flex-shrink: 0;
+  margin-left: $spacing-4;
+}
+
+.action-btn {
+  color: $color-text-secondary !important;
+  transition: color $transition-fast !important;
+  width: 32px;
+  height: 32px;
+
+  &:hover { color: $color-primary-light !important; }
+
+  &.add-btn:hover { color: $color-success !important; }
+  &.del-btn:hover { color: $color-danger !important; }
+}
+
+.expand-chevron {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  margin-left: $spacing-2;
+  transition: transform $transition-base;
+}
+
+// ─── Submodules ────────────────────────────────────────────────────────────────
+
+.submodules-section {
+  border-top: 1px solid $color-border;
+  padding: $spacing-3 $spacing-5 $spacing-4;
+  background: var(--bg-page);
+}
+
+.submodule-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  min-height: 8px;
+  margin-bottom: $spacing-3;
+}
+
+.submodule-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  min-height: 50px;
+  padding: $spacing-2 $spacing-3;
+  background: var(--bg-card);
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  transition: background $transition-fast, border-color $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 1px $color-primary-bg;
+  }
+
+  &.cdk-drag-animating { transition: transform 250ms cubic-bezier(0,0,0.2,1); }
+}
+
+.sub-drag-placeholder {
+  background: $color-primary-bg;
+  border: 1px dashed $color-primary;
+  border-radius: $radius-sm;
+  height: 40px;
+}
+
+.sub-drag-handle {
+  cursor: grab;
+  color: $color-text-muted;
+  font-size: $font-size-md;
+  opacity: 0.4;
+  padding: $spacing-1;
+  display: flex;
+  align-items: center;
+  transition: opacity $transition-fast;
+
+  &:hover { opacity: 1; color: $color-primary; }
+  &:active { cursor: grabbing; }
+}
+
+.sub-icon-wrap {
+  width: 32px;
+  height: 32px;
+  background: var(--bg-card-elevated);
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  @include flex-center;
+  flex-shrink: 0;
+}
+
+.sub-icon {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+}
+
+.sub-meta {
+  @include flex-col;
+  flex: 1;
+  min-width: 0;
+}
+
+.sub-name {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.sub-desc {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  @include truncate;
+  margin-top: 1px;
+}
+
+.sub-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 2px;
+}
+
+.empty-submodules {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  a { color: $color-primary; cursor: pointer; &:hover { text-decoration: underline; } }
+}
+
+.add-sub-btn {
+  border-style: dashed;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+  height: 34px;
+  &:hover { color: $color-primary; border-color: $color-primary; }
+}
+
+// CDK active drag
+.cdk-drop-list-dragging .submodule-row:not(.cdk-drag-placeholder) { opacity: 0.5; }
+.cdk-drop-list-dragging .module-card:not(.cdk-drag-placeholder) { opacity: 0.85; }
+
+.module-icon-wrap,
+.sub-icon-wrap {
+  color: $color-primary-light;
+}
+
+.module-icon,
+.sub-icon,
+.drag-handle,
+.sub-drag-handle,
+.action-btn i,
+.expand-chevron {
+  line-height: 1;
+}
+
+.add-sub-btn {
+  background: transparent;
+}
+
+@media (max-width: $breakpoint-md) {
+  .module-manager { padding: $spacing-4; }
+  .manager-toolbar { align-items: flex-start; flex-direction: column; }
+  .module-header { align-items: flex-start; gap: $spacing-3; }
+  .module-header-right { margin-left: 0; }
+}

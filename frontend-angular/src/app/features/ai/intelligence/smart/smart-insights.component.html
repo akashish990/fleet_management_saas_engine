@@ -1,0 +1,79 @@
+<div class="ai-workspace">
+  <ng-template #pageHeaderActions>
+    <div class="ai-window">
+      @for (p of presets; track p.key) {
+        <button [class.active]="activePreset() === p.key" (click)="setPreset(p.key)">{{ p.label }}</button>
+      }
+    </div>
+    <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="onRangeChange($event)" nzFormat="dd MMM yyyy"></nz-range-picker>
+    <nz-select [ngModel]="selectedVehicle()" (ngModelChange)="selectedVehicle.set($event); load()" nzPlaceHolder="Vehicle" nzAllowClear nzShowSearch>
+      @for (v of vehicles(); track v.id) { <nz-option [nzValue]="v.id" [nzLabel]="v.name"></nz-option> }
+    </nz-select>
+    <nz-select [ngModel]="selectedPriority()" (ngModelChange)="selectedPriority.set($event); load()" nzPlaceHolder="Priority" nzAllowClear>
+      @for (p of priorities; track p) { <nz-option [nzValue]="p" [nzLabel]="p"></nz-option> }
+    </nz-select>
+    <nz-select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event); load()" nzPlaceHolder="Category" nzAllowClear>
+      @for (c of categories; track c) { <nz-option [nzValue]="c" [nzLabel]="c"></nz-option> }
+    </nz-select>
+    <button nz-button nzType="primary" (click)="load()" [nzLoading]="loading()"><span nz-icon nzType="reload"></span> Refresh</button>
+  </ng-template>
+
+  <nav class="ai-tabs">
+    <button [class.active]="activeView() === 'overview'" (click)="activeView.set('overview')">Dashboard</button>
+    <button [class.active]="activeView() === 'recommendations'" (click)="activeView.set('recommendations')">Recommendations</button>
+  </nav>
+
+  @if (activeView() === 'overview') {
+    <section class="ai-split">
+      <div class="ai-panel">
+        <div class="panel-title">Signal summary</div>
+        <div class="risk-grid">
+          <div><span>Critical</span><strong class="danger-text">{{ summary().critical }}</strong></div>
+          <div><span>Cost savings</span><strong>{{ summary().costSavings }}</strong></div>
+          <div><span>Safety risks</span><strong>{{ summary().safetyRisks }}</strong></div>
+          <div><span>Operations</span><strong>{{ summary().operational }}</strong></div>
+        </div>
+      </div>
+      <div class="ai-panel">
+        <div class="panel-title">Highest priority</div>
+        @if (loading()) {
+          <div class="state-box"><nz-spin nzTip="Generating smart insights..."></nz-spin></div>
+        } @else if (filtered().length === 0) {
+          <nz-empty nzDescription="No smart insights for selected filters"></nz-empty>
+        } @else {
+          <div class="event-list">
+            @for (item of filtered().slice(0, 5); track item.id) {
+              <div class="event-row">
+                <span nz-icon [nzType]="categoryIcon(item.category)"></span>
+                <div><strong>{{ item.title }}</strong><small>{{ item.category }} / {{ item.relatedVehicleName || 'Fleet' }}</small></div>
+                <nz-tag [nzColor]="priorityColor(item.priority)">{{ item.priority }}</nz-tag>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    @if (loading()) {
+      <div class="state-box"><nz-spin nzSize="large" nzTip="Generating smart insights..."></nz-spin></div>
+    } @else if (filtered().length === 0) {
+      <nz-empty nzDescription="No smart insights for selected filters"></nz-empty>
+    } @else {
+      <section class="recommendation-grid">
+        @for (item of filtered(); track item.id) {
+          <article class="recommendation-card">
+            <div class="rec-head">
+              <nz-tag [nzColor]="priorityColor(item.priority)">{{ item.priority }}</nz-tag>
+              <nz-tag nzColor="geekblue"><span nz-icon [nzType]="categoryIcon(item.category)"></span> {{ item.category }}</nz-tag>
+              @if (item.relatedVehicleName) { <nz-tag>{{ item.relatedVehicleName }}</nz-tag> }
+            </div>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.insight }}</p>
+            @if (item.impact) { <div class="impact"><strong>Impact</strong><span>{{ item.impact }}</span></div> }
+            <div class="recommendation"><span nz-icon nzType="bulb"></span>{{ item.recommendation }}</div>
+          </article>
+        }
+      </section>
+    }
+  }
+</div>

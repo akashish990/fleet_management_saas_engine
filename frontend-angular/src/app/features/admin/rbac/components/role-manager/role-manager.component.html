@@ -1,0 +1,310 @@
+<div class="role-manager">
+  <aside class="role-sidebar">
+    <div class="sidebar-header">
+      <div>
+        <span class="sidebar-title">Roles</span>
+        <span class="sidebar-subtitle">{{ filteredRoles().length }} configured</span>
+      </div>
+      <button nz-button nzType="primary" nzSize="small" (click)="openCreateRole()">
+        <i [ngClass]="faIcon('plus')"></i>
+        New
+      </button>
+    </div>
+
+    <div class="role-search-wrap">
+      <nz-input-group [nzPrefix]="searchPrefix" nzSize="small">
+        <input
+          nz-input
+          placeholder="Search roles..."
+          [ngModel]="roleSearch()"
+          (ngModelChange)="roleSearch.set($event)" />
+      </nz-input-group>
+      <ng-template #searchPrefix>
+        <i [ngClass]="faIcon('search')"></i>
+      </ng-template>
+    </div>
+
+    <div class="role-list">
+      @for (role of filteredRoles(); track role.id) {
+        <button
+          type="button"
+          class="role-item"
+          [class.selected]="selectedRole()?.id === role.id"
+          [class.inactive]="!role.is_active"
+          (click)="selectRole(role)">
+          <span class="role-avatar"><i [ngClass]="faIcon(role.is_system ? 'lock' : 'safety')"></i></span>
+          <span class="role-item-main">
+            <span class="role-item-header">
+              <span class="role-item-name">{{ role.name }}</span>
+              @if (role.is_system) {
+                <nz-tag nzColor="gold" class="xs-tag">SYS</nz-tag>
+              }
+              @if (!role.is_active) {
+                <nz-tag nzColor="default" class="xs-tag">OFF</nz-tag>
+              }
+            </span>
+            @if (role.description) {
+              <span class="role-item-desc">{{ role.description }}</span>
+            }
+            <span class="role-item-meta">
+              <span><i [ngClass]="faIcon('team')"></i>{{ role.user_count }}</span>
+              <span><i [ngClass]="faIcon('key')"></i>{{ permCount(role) }}</span>
+            </span>
+          </span>
+          <i [ngClass]="faIcon('right')" class="role-arrow"></i>
+        </button>
+      }
+
+      @if (filteredRoles().length === 0) {
+        <div class="no-roles">
+          <i [ngClass]="faIcon('search')"></i>
+          <span>No roles match</span>
+        </div>
+      }
+    </div>
+  </aside>
+
+  <section class="permission-editor">
+    @if (!selectedRole()) {
+      <div class="empty-state">
+        <i [ngClass]="faIcon('safety')"></i>
+        <p>Select a role to manage permissions</p>
+      </div>
+    } @else {
+      <div class="editor-header">
+        <div class="editor-heading">
+          <div class="role-title-row">
+            <h2 class="role-title">{{ selectedRole()!.name }}</h2>
+            <nz-tag [nzColor]="selectedRole()!.is_active ? 'success' : 'default'">
+              {{ selectedRole()!.is_active ? 'Active' : 'Inactive' }}
+            </nz-tag>
+            @if (isDirty()) {
+              <nz-tag nzColor="warning">Unsaved</nz-tag>
+            }
+          </div>
+          @if (selectedRole()!.description) {
+            <p class="role-desc-text">{{ selectedRole()!.description }}</p>
+          }
+        </div>
+
+        <div class="editor-summary">
+          <span class="summary-chip summary-chip--primary">
+            <i [ngClass]="faIcon('key')"></i>
+            {{ workingPermCount() }} permissions
+          </span>
+          <span class="summary-chip">
+            <i [ngClass]="faIcon('eye')"></i>
+            Menu visibility
+          </span>
+        </div>
+
+        <div class="editor-actions">
+          @if (!selectedRole()!.is_system) {
+            <button nz-button nzType="text" nzSize="small"
+              (click)="openEditRoleInfo(selectedRole()!)"
+              nz-tooltip nzTooltipTitle="Edit role">
+              <i [ngClass]="faIcon('edit')"></i>
+            </button>
+            <button nz-button nzType="text" nzSize="small"
+              [class.action-success]="!selectedRole()!.is_active"
+              [class.action-warning]="selectedRole()!.is_active"
+              (click)="toggleActive(selectedRole()!)"
+              [nz-tooltip]="selectedRole()!.is_active ? 'Deactivate' : 'Activate'">
+              <i [ngClass]="faIcon(selectedRole()!.is_active ? 'pause-circle' : 'play-circle')"></i>
+            </button>
+            <button nz-button nzType="text" nzSize="small" class="action-danger"
+              (click)="confirmDeleteRole(selectedRole()!)"
+              nz-tooltip nzTooltipTitle="Delete role">
+              <i [ngClass]="faIcon('delete')"></i>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="matrix-toolbar">
+        <span class="matrix-help">
+          <i [ngClass]="faIcon('eye')"></i>
+          Read checked means the menu is visible and the route is allowed.
+        </span>
+        <div class="expand-btns">
+          <button nz-button nzType="default" nzSize="small" (click)="expandAll()">
+            <i [ngClass]="faIcon('plus-square')"></i>
+            Expand all
+          </button>
+          <button nz-button nzType="default" nzSize="small" (click)="collapseAll()">
+            <i [ngClass]="faIcon('minus-square')"></i>
+            Collapse all
+          </button>
+        </div>
+      </div>
+
+      <div class="matrix-scroll">
+        <table class="perm-matrix">
+          <thead>
+            <tr>
+              <th class="col-name">Menu / Submenu</th>
+              <th class="col-all">All</th>
+              <th class="col-perm col-read">Read</th>
+              <th class="col-perm col-write">Write</th>
+              <th class="col-perm col-update">Update</th>
+              <th class="col-perm col-delete">Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (mod of modules(); track mod.id) {
+              <tr class="module-row" (click)="toggleMatrixMod(mod.id)">
+                <td class="col-name">
+                  <div class="mod-cell">
+                    <i [ngClass]="faIcon(expandedMods().has(mod.id) ? 'caret-down' : 'caret-right')" class="caret"></i>
+                    <span class="menu-icon"><i [ngClass]="faIcon(mod.icon)"></i></span>
+                    <span class="mod-name">{{ mod.name }}</span>
+                    <span class="mod-count">{{ mod.submodules.length }}</span>
+                  </div>
+                </td>
+                <td class="col-all perm-cell" (click)="$event.stopPropagation()">
+                  <label nz-checkbox
+                    [nzChecked]="getModAllChecked(mod)"
+                    [nzIndeterminate]="getModAllIndeterminate(mod)"
+                    (nzCheckedChange)="toggleModAll(mod, $event)">
+                  </label>
+                </td>
+                <td class="col-perm col-read perm-cell" (click)="$event.stopPropagation()">
+                  <label nz-checkbox
+                    [nzChecked]="getModPermChecked(mod, 'read')"
+                    [nzIndeterminate]="getModPermIndeterminate(mod, 'read')"
+                    (nzCheckedChange)="toggleModPerm(mod, 'read', $event)"
+                    class="cb-read">
+                  </label>
+                </td>
+                <td class="col-perm col-write perm-cell" (click)="$event.stopPropagation()">
+                  <label nz-checkbox
+                    [nzChecked]="getModPermChecked(mod, 'write')"
+                    [nzIndeterminate]="getModPermIndeterminate(mod, 'write')"
+                    (nzCheckedChange)="toggleModPerm(mod, 'write', $event)"
+                    class="cb-write">
+                  </label>
+                </td>
+                <td class="col-perm col-update perm-cell" (click)="$event.stopPropagation()">
+                  <label nz-checkbox
+                    [nzChecked]="getModPermChecked(mod, 'update')"
+                    [nzIndeterminate]="getModPermIndeterminate(mod, 'update')"
+                    (nzCheckedChange)="toggleModPerm(mod, 'update', $event)"
+                    class="cb-update">
+                  </label>
+                </td>
+                <td class="col-perm col-delete perm-cell" (click)="$event.stopPropagation()">
+                  <label nz-checkbox
+                    [nzChecked]="getModPermChecked(mod, 'delete')"
+                    [nzIndeterminate]="getModPermIndeterminate(mod, 'delete')"
+                    (nzCheckedChange)="toggleModPerm(mod, 'delete', $event)"
+                    class="cb-delete">
+                  </label>
+                </td>
+              </tr>
+
+              @if (expandedMods().has(mod.id)) {
+                @for (sub of mod.submodules; track sub.id) {
+                  <tr class="sub-row">
+                    <td class="col-name">
+                      <div class="sub-cell">
+                        <span class="sub-indent"></span>
+                        <span class="menu-icon menu-icon--sub"><i [ngClass]="faIcon(sub.icon)"></i></span>
+                        <span class="sub-name">{{ sub.name }}</span>
+                      </div>
+                    </td>
+                    <td class="col-all perm-cell">
+                      <label nz-checkbox
+                        [nzChecked]="getSubAllChecked(mod.id, sub.id)"
+                        [nzIndeterminate]="getSubAllIndeterminate(mod.id, sub.id)"
+                        (nzCheckedChange)="toggleSubAll(mod.id, sub.id, $event)">
+                      </label>
+                    </td>
+                    <td class="col-perm col-read perm-cell">
+                      <label nz-checkbox
+                        [nzChecked]="getSubPerm(mod.id, sub.id, 'read')"
+                        (nzCheckedChange)="toggleSubPerm(mod.id, sub.id, 'read', $event)"
+                        class="cb-read">
+                      </label>
+                    </td>
+                    <td class="col-perm col-write perm-cell">
+                      <label nz-checkbox
+                        [nzChecked]="getSubPerm(mod.id, sub.id, 'write')"
+                        (nzCheckedChange)="toggleSubPerm(mod.id, sub.id, 'write', $event)"
+                        class="cb-write">
+                      </label>
+                    </td>
+                    <td class="col-perm col-update perm-cell">
+                      <label nz-checkbox
+                        [nzChecked]="getSubPerm(mod.id, sub.id, 'update')"
+                        (nzCheckedChange)="toggleSubPerm(mod.id, sub.id, 'update', $event)"
+                        class="cb-update">
+                      </label>
+                    </td>
+                    <td class="col-perm col-delete perm-cell">
+                      <label nz-checkbox
+                        [nzChecked]="getSubPerm(mod.id, sub.id, 'delete')"
+                        (nzCheckedChange)="toggleSubPerm(mod.id, sub.id, 'delete', $event)"
+                        class="cb-delete">
+                      </label>
+                    </td>
+                  </tr>
+                }
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (isDirty()) {
+        <div class="save-bar">
+          <span class="save-bar-hint">
+            <i [ngClass]="faIcon('exclamation-circle')"></i>
+            Unsaved permission changes
+          </span>
+          <div class="save-bar-actions">
+            <button nz-button nzType="default" nzSize="small" (click)="discardChanges()">
+              <i [ngClass]="faIcon('rollback')"></i>
+              Discard
+            </button>
+            <button nz-button nzType="primary" nzSize="small"
+              [nzLoading]="saving()"
+              (click)="savePermissions()">
+              <i [ngClass]="faIcon('save')"></i>
+              Save Permissions
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</div>
+
+<nz-modal
+  [nzVisible]="roleModalVisible()"
+  [nzTitle]="roleModalTitle"
+  (nzOnCancel)="roleModalVisible.set(false)"
+  (nzOnOk)="saveRole()"
+  [nzOkLoading]="saving()"
+  nzOkText="Save"
+  [nzWidth]="480">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="roleForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Role Name</nz-form-label>
+        <nz-form-control nzErrorTip="Name required (min 3 chars)">
+          <input nz-input formControlName="name" placeholder="e.g. Fleet Manager" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Description</nz-form-label>
+        <nz-form-control>
+          <textarea
+            nz-input
+            formControlName="description"
+            [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            placeholder="What does this role allow?"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

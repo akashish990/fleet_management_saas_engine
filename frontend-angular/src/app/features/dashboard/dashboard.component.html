@@ -1,0 +1,86 @@
+<div class="dash">
+  <ng-template #pageHeaderActions>
+    <div class="dash-filters">
+      <button nz-button [nzType]="period() === 'today' ? 'primary' : 'default'" (click)="setPeriod('today')">Today</button>
+      <button nz-button [nzType]="period() === '7d' ? 'primary' : 'default'" (click)="setPeriod('7d')">7 Days</button>
+      <button nz-button [nzType]="period() === '30d' ? 'primary' : 'default'" (click)="setPeriod('30d')">30 Days</button>
+      <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="onRangeChange($event)" nzFormat="dd MMM yyyy"></nz-range-picker>
+      @if (isAdmin()) {
+        <nz-select class="dash-user-filter" nzPlaceHolder="All users" nzAllowClear nzShowSearch
+          [ngModel]="filterUserId()" (ngModelChange)="onUserFilterChange($event)">
+          <nz-option nzValue="" nzLabel="All users"></nz-option>
+          @for (u of users(); track u.id) {
+            <nz-option [nzValue]="u.id + ''" [nzLabel]="u.first_name + ' ' + u.last_name + ' (' + u.email + ')'"></nz-option>
+          }
+        </nz-select>
+      }
+    </div>
+  </ng-template>
+
+  <!-- ─── KPI Strip ─── -->
+  <app-dash-kpi-bar
+    [stats]="stats()"
+    [analytics]="analytics()">
+  </app-dash-kpi-bar>
+
+  <!-- ─── Row 2: Map + Alerts + Fleet Status ─── -->
+  <div class="dash-row dash-row--map">
+    <div class="dash-col dash-col--map">
+      <app-dash-live-map [vehicles]="fleetVehicles()"></app-dash-live-map>
+    </div>
+    <div class="dash-col dash-col--alerts">
+      <app-dash-alerts-feed
+        [alerts]="recentAlerts()"
+        (viewAll)="navigateTo('/alerts')">
+      </app-dash-alerts-feed>
+    </div>
+    <div class="dash-col dash-col--fleet-status">
+      <app-dash-fleet-status
+        [fleetStatus]="analytics()?.fleet_status ?? null">
+      </app-dash-fleet-status>
+    </div>
+  </div>
+
+  <!-- ─── Row 3a: Fuel + Distance + Vehicle Util ─── -->
+  <div class="dash-row dash-row--charts">
+    <div class="dash-col dash-col--third">
+      <app-dash-fuel-chart [dailyStats]="analytics()?.daily_stats ?? null"></app-dash-fuel-chart>
+    </div>
+    <div class="dash-col dash-col--third">
+      <app-dash-distance-chart [dailyStats]="analytics()?.daily_stats ?? null"></app-dash-distance-chart>
+    </div>
+    <div class="dash-col dash-col--third">
+      <app-dash-vehicle-util [fleetStatus]="analytics()?.fleet_status ?? null"></app-dash-vehicle-util>
+    </div>
+  </div>
+
+  <!-- ─── Row 3b: Top Vehicles + Driver Table + Driver Score ─── -->
+  <div class="dash-row dash-row--charts">
+    <div class="dash-col dash-col--third">
+      <app-dash-top-vehicles [topVehicles]="topVehicles()"></app-dash-top-vehicles>
+    </div>
+    <div class="dash-col dash-col--third">
+      <app-dash-driver-table [drivers]="driverRows()"></app-dash-driver-table>
+    </div>
+    <div class="dash-col dash-col--third">
+      <app-dash-driver-score [legendData]="driverScoreLegend()"></app-dash-driver-score>
+    </div>
+  </div>
+
+  <!-- ─── Row 4: Active Trips + Maintenance + Cost ─── -->
+  <div class="dash-row dash-row--bottom">
+    <div class="dash-col dash-col--half">
+      <app-dash-active-trips
+        [trips]="activeTrips()"
+        (viewAll)="navigateTo('/trips')">
+      </app-dash-active-trips>
+    </div>
+    <div class="dash-col dash-col--quarter">
+      <app-dash-maintenance [data]="maintenanceStats()"></app-dash-maintenance>
+    </div>
+    <div class="dash-col dash-col--quarter">
+      <app-dash-cost-chart [data]="costSummary()"></app-dash-cost-chart>
+    </div>
+  </div>
+
+</div>

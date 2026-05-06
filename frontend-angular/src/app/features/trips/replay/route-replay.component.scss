@@ -1,0 +1,132 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.replay-page {
+  @include flex(row, stretch);
+  height: calc(100vh - #{$header-height} - #{$spacing-8});
+  gap: $spacing-4;
+  overflow: hidden;
+}
+
+.replay-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  @include flex-col;
+  gap: $spacing-3;
+  overflow-y: auto;
+  @include scrollbar;
+}
+
+.sidebar-header {
+  .page-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+  .page-subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin-top: $spacing-1;
+  }
+}
+
+.selector-card {
+  ::ng-deep .ant-card-body {
+    padding: $spacing-4;
+  }
+
+  .selector-label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-2;
+  }
+
+  .mt-4 { margin-top: $spacing-4; }
+}
+
+.controls-card {
+  ::ng-deep .ant-card-body {
+    padding: $spacing-4;
+  }
+
+  .controls-title {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-3;
+  }
+}
+
+.playback-buttons {
+  @include flex(row, center);
+  gap: $spacing-2;
+  margin-bottom: $spacing-4;
+
+  .play-btn {
+    flex: 1;
+  }
+}
+
+.slider-section {
+  .slider-label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    margin-bottom: $spacing-1;
+  }
+}
+
+.point-info {
+  margin-top: $spacing-3;
+  padding-top: $spacing-3;
+  border-top: 1px solid $color-border;
+
+  .info-row {
+    @include flex-between;
+    margin-bottom: $spacing-2;
+
+    .info-label {
+      font-size: $font-size-sm;
+      color: $color-text-muted;
+    }
+
+    .info-value {
+      font-size: $font-size-sm;
+      color: $color-text-primary;
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
+.loading-overlay {
+  @include flex-center;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-6;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+}
+
+.replay-map-container {
+  flex: 1;
+  position: relative;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  border: 1px solid $color-border;
+
+  .replay-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-placeholder {
+    @include absolute-fill;
+    @include flex-center;
+    background: $color-bg;
+    z-index: 10;
+  }
+}
+
+.full-width {
+  width: 100%;
+}

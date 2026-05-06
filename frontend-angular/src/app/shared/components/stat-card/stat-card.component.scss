@@ -1,0 +1,56 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.stat-card {
+  height: 100%;
+
+  &__inner {
+    @include flex(row, center, flex-start);
+    gap: $spacing-4;
+  }
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: $radius-lg;
+    @include flex-center;
+    flex-shrink: 0;
+    color: $color-white;
+    font-size: $font-size-xl;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__value {
+    font-size: $font-size-3xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    line-height: 1;
+    margin-bottom: $spacing-1;
+  }
+
+  &__label {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    font-weight: $font-weight-medium;
+    margin-bottom: $spacing-2;
+  }
+
+  &__trend {
+    @include flex(row, center, flex-start);
+    gap: $spacing-1;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+
+    &.positive { color: $color-success; }
+    &.negative { color: $color-danger;  }
+
+    .trend-period {
+      color: $color-text-muted;
+      font-weight: $font-weight-normal;
+    }
+  }
+}

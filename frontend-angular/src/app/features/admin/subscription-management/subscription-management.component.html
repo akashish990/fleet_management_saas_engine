@@ -1,0 +1,166 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openAssign()">
+      <span nz-icon nzType="plus"></span> Assign Subscription
+    </button>
+  </ng-template>
+
+  <nz-tabset>
+    <!-- Payment Requests Tab -->
+    <nz-tab [nzTitle]="'Payment Requests (' + pendingPayments().length + ' pending)'">
+      <nz-card>
+        <nz-table [nzData]="payments()" [nzLoading]="loadingPayments()">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th nzWidth="160px">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of payments(); track p.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-name">{{ userName(p) }}</div>
+                    <div class="user-email">{{ userEmail(p) }}</div>
+                  </div>
+                </td>
+                <td>{{ planName(p) }}</td>
+                <td><strong>${{ amount(p) }}</strong></td>
+                <td>{{ p.payment_method }}</td>
+                <td><span class="reference">{{ reference(p) }}</span></td>
+                <td>{{ p.created_at | date:'dd MMM yyyy' }}</td>
+                <td><nz-tag [nzColor]="paymentStatusColor(p.status)">{{ p.status | titlecase }}</nz-tag></td>
+                <td>
+                  @if (p.status === 'pending') {
+                    <button nz-button nzType="primary" nzSize="small" (click)="confirmPayment(p)" style="margin-right:8px">
+                      <span nz-icon nzType="check"></span>
+                    </button>
+                    <button nz-button nzDanger nzSize="small" (click)="openReject(p)">
+                      <span nz-icon nzType="close"></span>
+                    </button>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-card>
+    </nz-tab>
+
+    <!-- Active Subscriptions Tab -->
+    <nz-tab [nzTitle]="'All Subscriptions (' + subscriptions().length + ')'">
+      <nz-card>
+        <nz-table [nzData]="subscriptions()" [nzLoading]="loadingSubscriptions()">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Amount</th>
+              <th nzWidth="100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of subscriptions(); track s.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-name">{{ userName(s) }}</div>
+                    <div class="user-email">{{ userEmail(s) }}</div>
+                  </div>
+                </td>
+                <td>{{ planName(s) }}</td>
+                <td><nz-tag [nzColor]="subscriptionStatusColor(s.status)">{{ s.status | titlecase }}</nz-tag></td>
+                <td>{{ s.start_date | date:'dd MMM yyyy' }}</td>
+                <td>{{ s.end_date | date:'dd MMM yyyy' }}</td>
+                <td>${{ amount(s) }}</td>
+                <td>
+                  @if (s.status === 'active') {
+                    <button nz-button nzDanger nzSize="small"
+                      nz-popconfirm nzPopconfirmTitle="Cancel this subscription?"
+                      (nzOnConfirm)="cancelSubscription(s)">
+                      Cancel
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-card>
+    </nz-tab>
+  </nz-tabset>
+</div>
+
+<!-- Assign Subscription Modal -->
+<nz-modal [nzVisible]="assignModalVisible()" nzTitle="Assign Subscription"
+  (nzOnCancel)="assignModalVisible.set(false)" (nzOnOk)="assign()" [nzOkLoading]="saving()">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="assignForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>User</nz-form-label>
+        <nz-form-control nzErrorTip="Required">
+          <nz-select formControlName="user_id" nzShowSearch nzPlaceHolder="Select user" class="full-width">
+            @for (u of users(); track u.id) {
+              <nz-option [nzValue]="u.id" [nzLabel]="u.name + ' (' + u.email + ')'"></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Plan</nz-form-label>
+        <nz-form-control nzErrorTip="Required">
+          <nz-select formControlName="plan_id" nzPlaceHolder="Select plan" class="full-width">
+            @for (p of plans(); track p.id) {
+              <nz-option [nzValue]="p.id" [nzLabel]="p.name + ' (' + planPrice(p) + ')'"></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Billing Cycle</nz-form-label>
+        <nz-form-control nzErrorTip="Required">
+          <nz-select formControlName="billing_cycle">
+            <nz-option nzValue="monthly" nzLabel="Monthly"></nz-option>
+            <nz-option nzValue="yearly" nzLabel="Yearly"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Notes</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="notes" rows="2"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Reject Payment Modal -->
+<nz-modal [nzVisible]="rejectModalVisible()" nzTitle="Reject Payment"
+  (nzOnCancel)="rejectModalVisible.set(false)" (nzOnOk)="rejectPayment()"
+  nzOkDanger nzOkText="Reject" [nzOkLoading]="saving()">
+  <ng-container *nzModalContent>
+    @if (selectedPayment()) {
+      <nz-descriptions nzBordered nzSize="small" [nzColumn]="1" style="margin-bottom:16px">
+        <nz-descriptions-item nzTitle="User">{{ userName(selectedPayment()!) }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Plan">{{ planName(selectedPayment()!) }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Amount">${{ amount(selectedPayment()!) }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Reference">{{ reference(selectedPayment()!) }}</nz-descriptions-item>
+      </nz-descriptions>
+    }
+    <textarea nz-input [value]="rejectReason()" (input)="rejectReason.set($any($event.target).value)"
+      placeholder="Reason for rejection (optional)" [nzAutosize]="{ minRows: 3 }"></textarea>
+  </ng-container>
+</nz-modal>

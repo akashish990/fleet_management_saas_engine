@@ -1,0 +1,66 @@
+@use 'styles/variables' as *;
+
+.shell {
+  min-height: 100vh;
+
+  &__sider {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 760;
+    overflow: hidden;
+    background: var(--sidebar-bg) !important;
+
+    :deep(.ant-layout-sider-children) {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    :deep(.ant-layout-sider) {
+      background: var(--sidebar-bg) !important;
+    }
+  }
+
+  &__main {
+    margin-left: $sidebar-width;
+    min-height: 100vh;
+    transition: margin-left $transition-layout;
+    background: var(--bg-page);
+
+    &.collapsed {
+      margin-left: $sidebar-collapsed-width;
+    }
+  }
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: 720;
+    height: $header-height !important;
+    padding: 0;
+    background: var(--header-bg) !important;
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border-bottom: 1px solid var(--border-medium);
+    line-height: $header-height !important;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  &__page-header {
+    position: sticky;
+    top: $header-height;
+    z-index: 710;
+    background: transparent;
+    transition: background 0.3s ease;
+  }
+
+  &__content {
+    min-height: calc(100vh - #{$header-height} - 86px);
+    background: var(--bg-page);
+    overflow: auto;
+    transition: background 0.3s ease;
+  }
+}

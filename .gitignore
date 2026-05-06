@@ -3,21 +3,20 @@
 .env.local
 .env.*.local
 
+# Local runtime data
+.local/
+.cache/
+.claude/
+logs/
+*.log
+*.pid
+
 # Dependencies and build output
 node_modules/
 frontend/node_modules/
 frontend/dist/
 dist/
 build/
-
-# Runtime logs/temp files
-logs/
-.local/
-*.log
-*.pid
-*.tmp
-.postgres-data/
-.postgres-data.log
 
 # Go build artifacts
 *.exe
@@ -27,15 +26,24 @@ logs/
 *.test
 coverage.out
 
-# Python/cache/editor files
-__pycache__/
-*.pyc
+# Uploaded runtime files
+uploads/*
+!uploads/.gitkeep
+!uploads/documents/
+!uploads/documents/.gitkeep
+!uploads/receipts/
+!uploads/receipts/.gitkeep
+
+# OS/editor/temp files
 .DS_Store
 Thumbs.db
 desktop.ini
+~$*
+*.tmp
+*.swp
+*.swo
 .vscode/
 .idea/
 
-# User-uploaded files (runtime data, not source)
-backend/uploads/*
-!backend/uploads/.gitkeep
+# Angular specific
+.angular/

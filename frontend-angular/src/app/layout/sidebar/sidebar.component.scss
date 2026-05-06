@@ -1,0 +1,243 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--sidebar-bg);
+  transition: background 0.3s ease;
+
+  &__logo {
+    height: $header-height;
+    @include flex-center;
+    border-bottom: 1px solid var(--sidebar-border);
+    flex-shrink: 0;
+
+    .logo-full {
+      @include flex(row, center, flex-start);
+      gap: $spacing-3;
+      color: var(--sidebar-hover-text);
+
+      .logo-icon { font-size: $font-size-2xl; }
+      .logo-text  { font-size: $font-size-lg; font-weight: $font-weight-bold; letter-spacing: -0.02em; }
+    }
+
+    .logo-mini {
+      font-size: $font-size-2xl;
+      @include flex-center;
+    }
+  }
+
+  &__nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: $spacing-2 0;
+
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: $radius-full;
+    }
+    &::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+    :deep(.ant-menu) {
+      background: transparent !important;
+      border-inline-end: none !important;
+      color: var(--sidebar-text) !important;
+    }
+
+    :deep(.ant-menu-item),
+    :deep(.ant-menu-submenu-title) {
+      display: flex;
+      align-items: center;
+      height: 42px;
+      padding-inline: $spacing-4 !important;
+      line-height: 1 !important;
+    }
+
+    :deep(.ant-menu-title-content) {
+      min-width: 0;
+      display: inline-flex !important;
+      align-items: center;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .nav-title {
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .nav-icon {
+      width: 22px;
+      min-width: 22px;
+      margin-right: 14px;
+      text-align: center;
+      color: inherit;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    :deep(.ant-menu-item) {
+      border-radius: $radius-base;
+      margin: 2px 8px;
+      width: calc(100% - 16px);
+      color: var(--sidebar-text) !important;
+      transition: all $transition-base;
+
+      .anticon { color: inherit !important; }
+
+      &:hover {
+        background: var(--sidebar-hover) !important;
+        color: var(--sidebar-hover-text) !important;
+        .anticon { color: var(--sidebar-hover-text) !important; }
+        .nav-icon { color: var(--sidebar-hover-text) !important; }
+      }
+      &.ant-menu-item-selected {
+        background: var(--sidebar-active) !important;
+        color: var(--sidebar-active-text) !important;
+        .anticon { color: var(--sidebar-active-text) !important; }
+        .nav-icon { color: var(--sidebar-active-text) !important; }
+      }
+    }
+
+    :deep(.ant-menu-submenu-title) {
+      border-radius: $radius-base;
+      margin: 2px 8px;
+      width: calc(100% - 16px);
+      color: var(--sidebar-text) !important;
+      transition: all $transition-base;
+      .anticon { color: inherit !important; }
+      .ant-menu-submenu-arrow { color: var(--sidebar-text) !important; }
+      &:hover {
+        background: var(--sidebar-hover) !important;
+        color: var(--sidebar-hover-text) !important;
+        .anticon { color: var(--sidebar-hover-text) !important; }
+        .ant-menu-submenu-arrow { color: var(--sidebar-hover-text) !important; }
+      }
+    }
+
+    :deep(.ant-menu-submenu-open > .ant-menu-submenu-title) {
+      color: var(--sidebar-active-text) !important;
+      .anticon { color: var(--sidebar-active-text) !important; }
+      .ant-menu-submenu-arrow { color: var(--sidebar-active-text) !important; }
+    }
+
+    :deep(.ant-menu-sub) {
+      background: rgba(0,0,0,0.06) !important;
+    }
+
+    :deep(.ant-menu-sub .ant-menu-item) {
+      justify-content: flex-start;
+      padding-left: 42px !important;
+
+      .nav-icon {
+        margin-right: 12px !important;
+      }
+    }
+
+    :deep(.ant-menu-item-group-title) {
+      color: var(--sidebar-text);
+      opacity: 0.5;
+      font-size: $font-size-xs;
+      font-weight: $font-weight-semibold;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: $spacing-3 $spacing-4;
+    }
+
+    :deep(.ant-menu-inline-collapsed-tooltip) {
+      .ant-tooltip-inner { background: var(--bg-card-elevated) !important; color: var(--text-primary) !important; }
+    }
+  }
+
+  &--collapsed {
+    .sidebar__nav {
+      :deep(.ant-menu) {
+        width: $sidebar-collapsed-width !important;
+      }
+
+      :deep(.ant-menu-item) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px !important;
+        min-width: 48px !important;
+        max-width: 48px !important;
+        height: 48px;
+        margin: $spacing-1 $spacing-2 !important;
+        padding-inline: 0 !important;
+        border-radius: $radius-base !important;
+      }
+
+      :deep(.ant-menu-title-content) {
+        display: none !important;
+        width: 0 !important;
+        overflow: hidden !important;
+      }
+
+      :deep(.ant-menu-sub .ant-menu-title-content) {
+        display: inline-flex !important;
+        width: auto !important;
+      }
+
+      :deep(.ant-menu-submenu-title) {
+        width: 48px !important;
+        min-width: 48px !important;
+        max-width: 48px !important;
+        height: 48px;
+        margin: $spacing-1 $spacing-2 !important;
+        padding-inline: 0 !important;
+        border-radius: $radius-base !important;
+        justify-content: center;
+      }
+
+      .nav-icon {
+        margin-right: 0 !important;
+      }
+
+      :deep(.ant-menu-sub .nav-icon) {
+        margin-right: 12px !important;
+      }
+    }
+  }
+}
+
+:host-context([data-theme='light']) .sidebar {
+  &--collapsed {
+    .sidebar__logo {
+      color: var(--sidebar-text);
+      background: var(--sidebar-bg);
+    }
+
+    .sidebar__nav {
+      padding-top: 0;
+
+      :deep(.ant-menu-item),
+      :deep(.ant-menu-submenu-title) {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: 56px;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+
+      :deep(.ant-menu-item-selected),
+      :deep(.ant-menu-submenu-open > .ant-menu-submenu-title) {
+        background: var(--sidebar-active) !important;
+        color: var(--sidebar-active-text) !important;
+      }
+
+      .nav-icon {
+        color: inherit;
+        font-size: 16px;
+      }
+    }
+  }
+}

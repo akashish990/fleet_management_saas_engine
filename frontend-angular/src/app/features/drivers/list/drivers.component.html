@@ -1,0 +1,110 @@
+<div class="fleet-page">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Add Driver
+    </button>
+  </ng-template>
+
+  <section class="fleet-panel">
+    <div class="table-toolbar">
+      <nz-input-group [nzPrefix]="searchIcon" class="table-search">
+        <input nz-input placeholder="Search drivers..." [value]="searchText()" (input)="onSearch($any($event.target).value)">
+      </nz-input-group>
+      <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
+      <nz-select [ngModel]="statusFilter()" (ngModelChange)="onStatus($event)" nzPlaceHolder="Status" nzAllowClear style="width: 170px">
+        <nz-option nzValue="active" nzLabel="Active"></nz-option>
+        <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+        <nz-option nzValue="on_leave" nzLabel="On Leave"></nz-option>
+        <nz-option nzValue="terminated" nzLabel="Terminated"></nz-option>
+      </nz-select>
+      <button nz-button nzType="default" (click)="load()"><span nz-icon nzType="reload"></span></button>
+    </div>
+
+    <nz-table [nzData]="drivers()" [nzLoading]="loading()" [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()" [nzPageSize]="pageSize()" [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageChange($event)" nzShowSizeChanger [nzScroll]="{ x: '1000px' }">
+      <thead>
+        <tr>
+          <th>Driver</th>
+          <th>License</th>
+          <th>Contact</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Assigned Vehicle</th>
+          <th nzWidth="170px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of drivers(); track d.id) {
+          <tr>
+            <td>
+              <strong>{{ d.first_name }} {{ d.last_name }}</strong>
+              <small>{{ d.employee_id || d.email || '-' }}</small>
+            </td>
+            <td>
+              <span>{{ d.license_number || '-' }}</span>
+              <small>{{ d.license_expiry ? ('Exp ' + (d.license_expiry | date:'dd MMM yyyy')) : '' }}</small>
+            </td>
+            <td>
+              <span>{{ d.phone || '-' }}</span>
+              <small>{{ d.email || '' }}</small>
+            </td>
+            <td><strong>{{ d.performance_score || 0 | number:'1.0-0' }}</strong></td>
+            <td>@if (d.status) { <app-status-badge [status]="d.status"></app-status-badge> }</td>
+            <td>{{ d.vehicle ? d.vehicle.name + ' (' + (d.vehicle.registration_number || d.vehicle.plate_number || '-') + ')' : '-' }}</td>
+            <td>
+              <nz-space>
+                <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Assign Vehicle" (click)="openAssign(d)">
+                  <span nz-icon nzType="car"></span>
+                </button>
+                <button *nzSpaceItem nz-button nzType="text" (click)="openEdit(d)"><span nz-icon nzType="edit"></span></button>
+                <button *nzSpaceItem nz-button nzType="text" nzDanger nz-popconfirm nzPopconfirmTitle="Delete this driver?" (nzOnConfirm)="delete(d.id)">
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </nz-space>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </section>
+</div>
+
+<nz-modal [nzVisible]="modalVisible()" [nzTitle]="modalTitle"
+  (nzOnCancel)="closeModal()" (nzOnOk)="save()" [nzOkLoading]="saving()" nzOkText="Save" [nzWidth]="720">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <div class="form-grid">
+        <nz-form-item><nz-form-label nzRequired>First Name</nz-form-label><nz-form-control nzErrorTip="Required"><input nz-input formControlName="first_name"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label nzRequired>Last Name</nz-form-label><nz-form-control nzErrorTip="Required"><input nz-input formControlName="last_name"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>Email</nz-form-label><nz-form-control nzErrorTip="Invalid email"><input nz-input formControlName="email" type="email"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>Phone</nz-form-label><nz-form-control><input nz-input formControlName="phone"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>License Number</nz-form-label><nz-form-control><input nz-input formControlName="license_number"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>License Expiry</nz-form-label><nz-form-control><nz-date-picker formControlName="license_expiry" class="full-width"></nz-date-picker></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>License Type</nz-form-label><nz-form-control><input nz-input formControlName="license_type"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>Employee ID</nz-form-label><nz-form-control><input nz-input formControlName="employee_id"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>iButton ID</nz-form-label><nz-form-control><input nz-input formControlName="ibutton_id"></nz-form-control></nz-form-item>
+        <nz-form-item><nz-form-label>Status</nz-form-label><nz-form-control><nz-select formControlName="status"><nz-option nzValue="active" nzLabel="Active"></nz-option><nz-option nzValue="inactive" nzLabel="Inactive"></nz-option><nz-option nzValue="on_leave" nzLabel="On Leave"></nz-option><nz-option nzValue="terminated" nzLabel="Terminated"></nz-option></nz-select></nz-form-control></nz-form-item>
+      </div>
+      <nz-form-item><nz-form-label>Address</nz-form-label><nz-form-control><textarea nz-input formControlName="address" rows="2"></textarea></nz-form-control></nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<nz-modal [nzVisible]="assignModalVisible()" nzTitle="Assign Vehicle"
+  (nzOnCancel)="assignModalVisible.set(false)" (nzOnOk)="saveAssign()" nzOkText="Assign">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="assignForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label>Vehicle</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="vehicle_id" nzPlaceHolder="Select vehicle" class="full-width" nzAllowClear nzShowSearch>
+            @for (v of vehicles(); track v.id) {
+              <nz-option [nzValue]="v.id" [nzLabel]="v.name + ' (' + (v.registration_number || v.plate_number || '-') + ')'"></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

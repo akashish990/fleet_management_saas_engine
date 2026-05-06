@@ -1,0 +1,59 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.maint-tabs {
+  ::ng-deep .ant-tabs-nav {
+    padding: 0 $spacing-6;
+    margin: 0;
+  }
+
+  ::ng-deep .ant-tabs-content-holder {
+    padding: $spacing-4 $spacing-6 $spacing-6;
+  }
+}
+
+.tab-toolbar {
+  @include flex-between;
+  margin-bottom: $spacing-4;
+
+  .tab-count {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  .tab-actions {
+    @include flex(row, center);
+    gap: $spacing-2;
+  }
+}
+
+.record-title {
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.cost-value {
+  font-weight: $font-weight-medium;
+  color: $color-success;
+}
+
+.notes-cell {
+  max-width: 200px;
+  @include truncate;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+}
+
+.overdue {
+  color: $color-danger;
+  font-weight: $font-weight-medium;
+}
+
+.text-muted {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.full-width {
+  width: 100%;
+}

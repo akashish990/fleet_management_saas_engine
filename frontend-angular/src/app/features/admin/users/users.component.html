@@ -1,0 +1,192 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="user-add"></span> Add User
+    </button>
+  </ng-template>
+
+  <nz-card>
+    <div class="table-toolbar">
+      <span class="record-count">{{ total() }} users</span>
+      <button nz-button nzType="default" (click)="load()">
+        <span nz-icon nzType="reload"></span>
+      </button>
+    </div>
+
+    <nz-table
+      [nzData]="users()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageChange($event)"
+      nzShowSizeChanger
+      [nzScroll]="{ x: '1000px' }">
+      <thead>
+        <tr>
+          <th nzLeft>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Admin</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th nzRight nzWidth="180px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of users(); track u.id) {
+          <tr [class.inactive-row]="u.is_active === false">
+            <td nzLeft>
+              <div class="user-name">{{ u.first_name }} {{ u.last_name }}</div>
+            </td>
+            <td class="user-email">{{ u.email }}</td>
+            <td>
+              @if (u.role) {
+                <nz-tag nzColor="blue">{{ u.role.display_name }}</nz-tag>
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            </td>
+            <td>
+              @if (u.is_admin) {
+                <nz-tag nzColor="purple">Admin</nz-tag>
+              } @else {
+                <span class="text-muted">No</span>
+              }
+            </td>
+            <td>
+              <nz-tag [nzColor]="u.is_active !== false ? 'success' : 'error'">
+                {{ u.is_active !== false ? 'Active' : 'Inactive' }}
+              </nz-tag>
+            </td>
+            <td class="text-muted">{{ u.created_at | date:'dd MMM yyyy' }}</td>
+            <td nzRight>
+              <nz-space>
+                <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Edit"
+                  (click)="openEdit(u)">
+                  <span nz-icon nzType="edit"></span>
+                </button>
+                <button *nzSpaceItem nz-button nzType="text" nz-tooltip nzTooltipTitle="Reset Password"
+                  (click)="openResetPassword(u.id)">
+                  <span nz-icon nzType="key"></span>
+                </button>
+                <button *nzSpaceItem nz-button nzType="text"
+                  nz-tooltip [nzTooltipTitle]="u.is_active !== false ? 'Deactivate' : 'Activate'"
+                  (click)="toggleStatus(u)">
+                  <span nz-icon [nzType]="u.is_active !== false ? 'stop' : 'check-circle'"></span>
+                </button>
+                <button *nzSpaceItem nz-button nzType="text" nzDanger
+                  nz-popconfirm nzPopconfirmTitle="Delete this user permanently?"
+                  (nzOnConfirm)="deleteUser(u.id)">
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </nz-space>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+</div>
+
+<!-- Create/Edit Modal -->
+<nz-modal
+  [nzVisible]="modalVisible()"
+  [nzTitle]="modalTitle"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+  [nzOkLoading]="saving()"
+  [nzWidth]="640">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="userForm" nzLayout="vertical">
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>First Name</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <input nz-input formControlName="first_name" placeholder="First name">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Last Name</nz-form-label>
+            <nz-form-control nzErrorTip="Required">
+              <input nz-input formControlName="last_name" placeholder="Last name">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label nzRequired>Email</nz-form-label>
+            <nz-form-control nzErrorTip="Valid email required">
+              <input nz-input formControlName="email" placeholder="user@example.com"
+                [attr.disabled]="editingUser() ? '' : null">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Phone</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="phone" placeholder="+1 234 567 8900">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        @if (!editingUser()) {
+          <div nz-col [nzSpan]="12">
+            <nz-form-item>
+              <nz-form-label nzRequired>Password</nz-form-label>
+              <nz-form-control nzErrorTip="Minimum 8 characters">
+                <input nz-input type="password" formControlName="password" placeholder="Min 8 characters">
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        }
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Role</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="role_id" nzPlaceHolder="Select role"
+                nzAllowClear class="full-width">
+                @for (r of roles(); track r.id) {
+                  <nz-option [nzValue]="r.id" [nzLabel]="r.display_name"></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Admin Privileges</nz-form-label>
+            <nz-form-control>
+              <nz-switch formControlName="is_admin"
+                nzCheckedChildren="Yes" nzUnCheckedChildren="No"></nz-switch>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Reset Password Modal -->
+<nz-modal
+  [nzVisible]="resetPasswordModalVisible()"
+  nzTitle="Reset Password"
+  (nzOnCancel)="resetPasswordModalVisible.set(false)"
+  (nzOnOk)="submitResetPassword()"
+  [nzWidth]="400">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="resetPasswordForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>New Password</nz-form-label>
+        <nz-form-control nzErrorTip="Minimum 8 characters required">
+          <input nz-input type="password" formControlName="new_password"
+            placeholder="Enter new password">
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

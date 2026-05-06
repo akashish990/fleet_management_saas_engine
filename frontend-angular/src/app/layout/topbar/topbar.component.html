@@ -1,0 +1,68 @@
+<div class="topbar">
+  <div class="topbar__left">
+    <button
+      nz-button nzType="text"
+      class="topbar__toggle"
+      (click)="toggleSidebar.emit()">
+      <span nz-icon [nzType]="collapsed ? 'menu-unfold' : 'menu-fold'"></span>
+    </button>
+  </div>
+
+  <div class="topbar__right">
+
+    <!-- Theme Switcher -->
+    <div class="theme-switcher" role="group" aria-label="Theme">
+      @for (t of themes; track t.id) {
+        <button
+          class="ts-btn"
+          [class.ts-btn--active]="themeService.theme() === t.id"
+          [title]="t.label"
+          (click)="themeService.setTheme(t.id)">
+          <span class="ts-icon" [innerHTML]="t.icon"></span>
+          <span class="ts-label">{{ t.short }}</span>
+        </button>
+      }
+    </div>
+
+    <nz-divider nzType="vertical"></nz-divider>
+
+    <nz-badge [nzCount]="unreadCount()" [nzOverflowCount]="99">
+      <button
+        nz-button nzType="text"
+        class="topbar__icon-btn"
+        (click)="navigateTo('/alerts')">
+        <span nz-icon nzType="bell"></span>
+      </button>
+    </nz-badge>
+
+    <nz-divider nzType="vertical"></nz-divider>
+
+    <div nz-dropdown [nzDropdownMenu]="userMenu" nzPlacement="bottomRight" class="topbar__user">
+      @if (user?.avatar_url) {
+        <nz-avatar [nzSrc]="user!.avatar_url" [nzSize]="36"></nz-avatar>
+      } @else {
+        <nz-avatar [nzText]="initials" [nzSize]="36" class="topbar__avatar"></nz-avatar>
+      }
+      <div class="topbar__user-info">
+        <div class="user-name">{{ fullName }}</div>
+        <div class="user-role">{{ user?.role?.display_name || (user?.is_admin ? 'Admin' : 'User') }}</div>
+      </div>
+      <span nz-icon nzType="down" class="topbar__chevron"></span>
+    </div>
+
+    <nz-dropdown-menu #userMenu="nzDropdownMenu">
+      <ul nz-menu>
+        <li nz-menu-item (click)="navigateTo('/profile')">
+          <span nz-icon nzType="user"></span> Profile
+        </li>
+        <li nz-menu-item (click)="navigateTo('/subscription')">
+          <span nz-icon nzType="credit-card"></span> Subscription
+        </li>
+        <li nz-menu-divider></li>
+        <li nz-menu-item nzDanger (click)="logout()">
+          <span nz-icon nzType="logout"></span> Sign Out
+        </li>
+      </ul>
+    </nz-dropdown-menu>
+  </div>
+</div>

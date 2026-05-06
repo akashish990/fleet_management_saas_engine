@@ -1,0 +1,231 @@
+<div class="alerts-page">
+  <ng-template #pageHeaderActions>
+    <div class="header-actions">
+      @if (activeView() === 'notifications') {
+        <button nz-button nzType="default" (click)="markAllRead()" [disabled]="unreadCount() === 0">
+          <span nz-icon nzType="check-circle"></span> Mark All Read
+        </button>
+      }
+      @if (activeView() === 'rules') {
+        <button nz-button nzType="primary" (click)="openCreateRule()">
+          <span nz-icon nzType="plus"></span> New Rule
+        </button>
+      }
+      <button nz-button nzType="default" (click)="loadNotifications(); loadRules()">
+        <span nz-icon nzType="reload"></span>
+      </button>
+    </div>
+  </ng-template>
+
+  <section class="summary-strip">
+    <div><span>Unread</span><strong>{{ unreadCount() }}</strong></div>
+    <div><span>Critical</span><strong class="danger">{{ criticalCount() }}</strong></div>
+    <div><span>Rules</span><strong>{{ rulesTotal() }}</strong></div>
+    <div><span>Active Rules</span><strong class="success">{{ activeRules() }}</strong></div>
+  </section>
+
+  <section class="alerts-shell">
+    <nav class="compact-tabs">
+      <button [class.active]="activeView() === 'notifications'" (click)="activeView.set('notifications')">
+        <span nz-icon nzType="bell"></span> Notifications
+        @if (unreadCount() > 0) { <b>{{ unreadCount() }}</b> }
+      </button>
+      <button [class.active]="activeView() === 'rules'" (click)="activeView.set('rules')">
+        <span nz-icon nzType="control"></span> Alert Rules
+      </button>
+    </nav>
+
+    @if (activeView() === 'notifications') {
+      <nz-table
+        [nzData]="notifications()"
+        [nzLoading]="notifLoading()"
+        [nzTotal]="notifTotal()"
+        [nzPageIndex]="notifPage()"
+        [nzPageSize]="notifPageSize()"
+        [nzFrontPagination]="false"
+        (nzPageIndexChange)="onNotifPageChange($event)"
+        [nzScroll]="{ x: '980px' }"
+        nzSize="small"
+        class="alerts-table">
+        <thead>
+          <tr>
+            <th nzWidth="8px"></th>
+            <th>Alert</th>
+            <th nzWidth="160px">Vehicle</th>
+            <th nzWidth="140px">Type</th>
+            <th nzWidth="110px">Severity</th>
+            <th nzWidth="130px">Time</th>
+            <th nzRight nzWidth="120px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (n of notifications(); track n.id) {
+            <tr [class.unread-row]="!n.is_read">
+              <td><span class="severity-line" [class.critical]="n.severity === 'critical'" [class.info]="n.severity === 'info'"></span></td>
+              <td>
+                <div class="alert-cell">
+                  <div>
+                    @if (!n.is_read) { <nz-badge nzStatus="processing"></nz-badge> }
+                    <strong>{{ n.title || typeLabel(n.alert_type) }}</strong>
+                  </div>
+                  <p>{{ n.message }}</p>
+                </div>
+              </td>
+              <td>
+                @if (n.vehicle) {
+                  <span>{{ n.vehicle.name }}</span>
+                  <small>{{ n.vehicle.registration_number || n.vehicle.plate_number || '' }}</small>
+                } @else {
+                  <span class="muted">-</span>
+                }
+              </td>
+              <td><nz-tag>{{ typeLabel(n.alert_type) }}</nz-tag></td>
+              <td><nz-tag [nzColor]="severityColor(n.severity)">{{ n.severity | uppercase }}</nz-tag></td>
+              <td class="muted">{{ n.triggered_at | date:'dd MMM HH:mm' }}</td>
+              <td nzRight>
+                <button nz-button nzSize="small" nzType="default" [disabled]="n.is_read" (click)="markRead(n)">
+                  <span nz-icon nzType="check"></span>
+                </button>
+                <button nz-button nzSize="small" nzType="text" nz-tooltip nzTooltipTitle="Acknowledge"
+                  [disabled]="!!n.acknowledged_at"
+                  (click)="acknowledge(n)">
+                  <span nz-icon nzType="audit"></span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    } @else {
+      <nz-table
+        [nzData]="rules()"
+        [nzLoading]="rulesLoading()"
+        [nzPageSize]="rulesPageSize()"
+        [nzScroll]="{ x: '980px' }"
+        nzSize="small"
+        class="alerts-table">
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th nzWidth="150px">Type</th>
+            <th nzWidth="140px">Threshold</th>
+            <th nzWidth="160px">Vehicles</th>
+            <th nzWidth="170px">Notify</th>
+            <th nzWidth="110px">Status</th>
+            <th nzRight nzWidth="110px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rules(); track r.id) {
+            <tr>
+              <td class="rule-name">{{ r.name }}</td>
+              <td><nz-tag color="blue">{{ typeLabel(r.alert_type) }}</nz-tag></td>
+              <td>
+                @if (r.threshold_value) {
+                  {{ r.threshold_value }} {{ r.threshold_unit }}
+                } @else {
+                  <span class="muted">-</span>
+                }
+              </td>
+              <td>
+                @if ((r.vehicle_ids?.length ?? 0) > 0) {
+                  {{ r.vehicle_ids?.length }} selected
+                } @else {
+                  <span class="muted">All vehicles</span>
+                }
+              </td>
+              <td>
+                @if (r.notify_email) { <nz-tag>Email</nz-tag> }
+                @if (r.notify_push) { <nz-tag>Push</nz-tag> }
+                @if (r.notify_sms) { <nz-tag>SMS</nz-tag> }
+              </td>
+              <td><nz-badge [nzStatus]="r.is_active ? 'success' : 'default'" [nzText]="r.is_active ? 'Active' : 'Inactive'"></nz-badge></td>
+              <td nzRight>
+                <button nz-button nzSize="small" nzType="text" nz-tooltip nzTooltipTitle="Edit" (click)="openEditRule(r)">
+                  <span nz-icon nzType="edit"></span>
+                </button>
+                <button nz-button nzSize="small" nzType="text" nzDanger
+                  nz-popconfirm nzPopconfirmTitle="Delete this rule?"
+                  (nzOnConfirm)="deleteRule(r.id)">
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    }
+  </section>
+</div>
+
+<nz-modal
+  [nzVisible]="ruleModalVisible()"
+  [nzTitle]="modalTitle"
+  (nzOnCancel)="closeRuleModal()"
+  (nzOnOk)="saveRule()"
+  [nzOkLoading]="saving()"
+  nzOkText="Save Rule"
+  [nzWidth]="640">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="ruleForm" nzLayout="vertical" class="rule-form">
+      <nz-form-item>
+        <nz-form-label nzRequired>Rule Name</nz-form-label>
+        <nz-form-control nzErrorTip="Name is required">
+          <input nz-input formControlName="name" placeholder="e.g. Overspeed Alert">
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="form-grid">
+        <nz-form-item>
+          <nz-form-label nzRequired>Alert Type</nz-form-label>
+          <nz-form-control nzErrorTip="Type is required">
+            <nz-select formControlName="alert_type" class="full-width">
+              @for (t of alertTypes; track t.value) {
+                <nz-option [nzValue]="t.value" [nzLabel]="t.label"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Vehicles</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="vehicle_ids" nzMode="multiple" nzAllowClear nzShowSearch class="full-width" nzPlaceHolder="All vehicles">
+              @for (v of vehicles(); track v.id) {
+                <nz-option [nzValue]="v.id" [nzLabel]="v.name"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="form-grid compact">
+        <nz-form-item>
+          <nz-form-label>Threshold</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="threshold_value" class="full-width" [nzMin]="0"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>Unit</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="threshold_unit" placeholder="km/h, min">
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>Cooldown</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="cooldown_minutes" class="full-width" [nzMin]="1"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="switch-row">
+        <label><nz-switch formControlName="is_active"></nz-switch> Active</label>
+        <label><nz-switch formControlName="notify_email"></nz-switch> Email</label>
+        <label><nz-switch formControlName="notify_push"></nz-switch> Push</label>
+        <label><nz-switch formControlName="notify_sms"></nz-switch> SMS</label>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

@@ -1,0 +1,49 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.table-toolbar {
+  @include flex-between;
+  margin-bottom: $spacing-4;
+
+  .record-count {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+}
+
+.imei-code {
+  font-family: 'Monaco', 'Consolas', monospace;
+  font-size: $font-size-sm;
+  background: $color-bg;
+  padding: $spacing-1 $spacing-2;
+  border-radius: $radius-sm;
+  color: $color-text-primary;
+  border: 1px solid $color-border;
+  letter-spacing: 0.5px;
+}
+
+.vehicle-assign {
+  @include flex(row, center);
+  gap: $spacing-2;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+
+  .car-icon {
+    color: $color-primary;
+  }
+}
+
+.unassigned {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  font-style: italic;
+}
+
+.text-muted {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.full-width {
+  width: 100%;
+}

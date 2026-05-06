@@ -1,0 +1,180 @@
+@use 'variables' as *;
+
+// ============================================================
+// NG-ZORRO Theme Overrides
+// ============================================================
+
+// Card
+.ant-card {
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  border: 1px solid $color-border;
+  transition: box-shadow $transition-base;
+
+  &:hover { box-shadow: $shadow-card-hover; }
+
+  .ant-card-head {
+    border-bottom: 1px solid $color-border;
+    font-weight: $font-weight-semibold;
+    min-height: 52px;
+    padding: 0 $spacing-6;
+  }
+
+  .ant-card-body { padding: $spacing-6; }
+}
+
+// Table
+.ant-table {
+  font-size: $font-size-base;
+
+  .ant-table-thead > tr > th {
+    background: $color-bg;
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: $spacing-3 $spacing-4;
+    border-bottom: 1px solid $color-border;
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: $spacing-3 $spacing-4;
+    border-bottom: 1px solid $color-border-light;
+  }
+
+  .ant-table-tbody > tr:hover > td {
+    background: rgba($color-primary, 0.03);
+  }
+
+  .ant-table-pagination { padding: $spacing-4 0; }
+}
+
+// Button
+.ant-btn {
+  border-radius: $radius-base;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-base;
+  transition: all $transition-base;
+
+  &-primary {
+    background: $color-primary;
+    border-color: $color-primary;
+    box-shadow: 0 2px 8px rgba($color-primary, 0.25);
+
+    &:hover {
+      background: darken($color-primary, 5%);
+      border-color: darken($color-primary, 5%);
+      box-shadow: 0 4px 12px rgba($color-primary, 0.35);
+    }
+  }
+}
+
+// Modal
+.ant-modal {
+  .ant-modal-content { border-radius: $radius-xl; overflow: hidden; }
+  .ant-modal-header  { border-bottom: 1px solid $color-border; padding: $spacing-5 $spacing-6; }
+  .ant-modal-body    { padding: $spacing-6; }
+  .ant-modal-footer  { border-top: 1px solid $color-border; padding: $spacing-4 $spacing-6; }
+}
+
+// Drawer
+.ant-drawer {
+  .ant-drawer-header { border-bottom: 1px solid $color-border; padding: $spacing-5 $spacing-6; }
+  .ant-drawer-body   { padding: $spacing-6; }
+}
+
+// Form
+.ant-form-item-label > label {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-picker {
+  border-radius: $radius-base !important;
+  border-color: $color-border;
+  transition: border-color $transition-base, box-shadow $transition-base;
+
+  &:focus, &:hover, &-focused {
+    border-color: $color-primary !important;
+    box-shadow: 0 0 0 2px rgba($color-primary, 0.1) !important;
+  }
+}
+
+// Tag
+.ant-tag {
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  padding: 2px 8px;
+}
+
+// Menu (sidebar)
+.ant-menu-dark {
+  .ant-menu-item {
+    border-radius: $radius-base;
+    margin: 2px 8px;
+    width: calc(100% - 16px);
+    transition: all $transition-base;
+
+    &:hover {
+      background: $color-sidebar-hover;
+      color: $color-text-inverse;
+    }
+
+    &-selected {
+      background: $color-sidebar-active !important;
+      color: $color-sidebar-active-text !important;
+    }
+  }
+}
+
+// Notification / Message
+.ant-message {
+  .ant-message-notice-content {
+    border-radius: $radius-base;
+    box-shadow: $shadow-lg;
+    padding: $spacing-3 $spacing-5;
+  }
+}
+
+// Tabs
+.ant-tabs-tab {
+  font-weight: $font-weight-medium;
+  &.ant-tabs-tab-active .ant-tabs-tab-btn { color: $color-primary; }
+}
+
+// Tooltip
+.ant-tooltip-inner { border-radius: $radius-sm; font-size: $font-size-sm; }
+
+// Pagination
+.ant-pagination {
+  .ant-pagination-item { border-radius: $radius-sm; }
+  .ant-pagination-item-active {
+    background: $color-primary;
+    border-color: $color-primary;
+    a { color: $color-white; }
+  }
+}
+
+// Dropdown
+.ant-dropdown {
+  .ant-dropdown-menu {
+    border-radius: $radius-base;
+    box-shadow: $shadow-lg;
+    border: 1px solid $color-border;
+    padding: $spacing-1;
+
+    .ant-dropdown-menu-item {
+      border-radius: $radius-sm;
+      font-size: $font-size-base;
+      padding: $spacing-2 $spacing-3;
+    }
+  }
+}

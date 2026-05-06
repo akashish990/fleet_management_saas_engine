@@ -1,0 +1,36 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.table-toolbar {
+  @include flex-between;
+  margin-bottom: $spacing-4;
+
+  .record-count {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+}
+
+.user-name {
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.user-email {
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+}
+
+.inactive-row {
+  opacity: 0.65;
+  background: $color-bg;
+}
+
+.text-muted {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.full-width {
+  width: 100%;
+}

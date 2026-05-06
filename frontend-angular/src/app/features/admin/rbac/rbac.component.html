@@ -1,0 +1,104 @@
+<ng-template #tabModules>
+  <span class="tab-title"><i [ngClass]="faIcon('appstore')"></i> Modules</span>
+</ng-template>
+<ng-template #tabRoles>
+  <span class="tab-title"><i [ngClass]="faIcon('safety')"></i> Roles &amp; Permissions</span>
+</ng-template>
+<ng-template #tabUsers>
+  <span class="tab-title"><i [ngClass]="faIcon('team')"></i> User Assignments</span>
+</ng-template>
+<ng-template #tabAudit>
+  <span class="tab-title"><i [ngClass]="faIcon('history')"></i> Audit Log</span>
+</ng-template>
+
+<div class="page-content">
+  <div class="stats-grid">
+    <div class="stat-card stat-modules">
+      <span class="stat-icon"><i [ngClass]="faIcon('appstore')"></i></span>
+      <span class="stat-label">Modules</span>
+      <span class="stat-value">{{ stats().modules }}</span>
+    </div>
+    <div class="stat-card stat-submodules">
+      <span class="stat-icon"><i [ngClass]="faIcon('branches')"></i></span>
+      <span class="stat-label">Submodules</span>
+      <span class="stat-value">{{ stats().submodules }}</span>
+    </div>
+    <div class="stat-card stat-roles">
+      <span class="stat-icon"><i [ngClass]="faIcon('safety')"></i></span>
+      <span class="stat-label">Roles</span>
+      <span class="stat-value">{{ stats().roles }}</span>
+    </div>
+    <div class="stat-card stat-users">
+      <span class="stat-icon"><i [ngClass]="faIcon('team')"></i></span>
+      <span class="stat-label">Users</span>
+      <span class="stat-value">{{ stats().users }}</span>
+    </div>
+  </div>
+
+  <nz-tabset [nzType]="'line'" [nzAnimated]="false" class="rbac-tabs">
+    <nz-tab [nzTitle]="tabModules">
+      <ng-template nz-tab>
+        <app-module-manager></app-module-manager>
+      </ng-template>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="tabRoles">
+      <ng-template nz-tab>
+        <app-role-manager></app-role-manager>
+      </ng-template>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="tabUsers">
+      <ng-template nz-tab>
+        <app-user-role-assignment></app-user-role-assignment>
+      </ng-template>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="tabAudit">
+      <ng-template nz-tab>
+        <div class="audit-panel">
+          <div class="audit-header">
+            <span class="audit-title">Recent Permission Changes</span>
+            <button class="refresh-btn" (click)="loadAudit()">
+              <i [ngClass]="faIcon('reload')"></i> Refresh
+            </button>
+          </div>
+
+          <nz-table
+            [nzData]="auditLog()"
+            [nzLoading]="loadingAudit()"
+            [nzFrontPagination]="true"
+            [nzPageSize]="20"
+            nzSize="small">
+            <thead>
+              <tr>
+                <th nzWidth="120px">Action</th>
+                <th nzWidth="110px">Type</th>
+                <th>Entity</th>
+                <th>Detail</th>
+                <th nzWidth="130px">Changed By</th>
+                <th nzWidth="155px">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of auditLog(); track entry.id) {
+                <tr>
+                  <td>
+                    <nz-tag [nzColor]="actionColors[entry.action]" class="action-tag">
+                      {{ entry.action | uppercase }}
+                    </nz-tag>
+                  </td>
+                  <td><span class="entity-type">{{ entry.entity_type | titlecase }}</span></td>
+                  <td><strong>{{ entry.entity_name }}</strong></td>
+                  <td class="audit-detail">{{ entry.detail }}</td>
+                  <td>{{ entry.changed_by }}</td>
+                  <td class="audit-time">{{ formatDate(entry.timestamp) }}</td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </div>
+      </ng-template>
+    </nz-tab>
+  </nz-tabset>
+</div>

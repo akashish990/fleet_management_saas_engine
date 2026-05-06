@@ -1,0 +1,95 @@
+<div class="page-content">
+  <ng-template #pageHeaderActions>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Add Document
+    </button>
+  </ng-template>
+  <nz-card>
+    <nz-table [nzData]="documents()" [nzLoading]="loading()">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Vehicle</th>
+          <th>Type</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+          <th nzWidth="160px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of documents(); track d.id) {
+          <tr>
+            <td class="doc-title">{{ d.title }}</td>
+            <td>{{ d.vehicle?.name || '—' }}</td>
+            <td>{{ d.type || '—' }}</td>
+            <td>{{ d.expiry_date ? (d.expiry_date | date:'dd MMM yyyy') : '—' }}</td>
+            <td>
+              @if (isExpired(d.expiry_date)) {
+                <nz-tag nzColor="red">Expired</nz-tag>
+              } @else if (isExpiringSoon(d.expiry_date)) {
+                <nz-tag nzColor="orange">Expiring Soon</nz-tag>
+              } @else if (d.expiry_date) {
+                <nz-tag nzColor="green">Valid</nz-tag>
+              } @else {
+                <nz-tag>No Expiry</nz-tag>
+              }
+            </td>
+            <td>
+              <nz-space>
+                <a *nzSpaceItem [href]="d.file_url" target="_blank" nz-button nzType="text">
+                  <span nz-icon nzType="eye"></span>
+                </a>
+                <button *nzSpaceItem nz-button nzType="text" (click)="openEdit(d)"><span nz-icon nzType="edit"></span></button>
+                <button *nzSpaceItem nz-button nzType="text" nzDanger
+                  nz-popconfirm nzPopconfirmTitle="Delete?" (nzOnConfirm)="delete(d.id)">
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </nz-space>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+</div>
+<nz-modal [nzVisible]="modalVisible()" [nzTitle]="modalTitle"
+  (nzOnCancel)="modalVisible.set(false)" (nzOnOk)="save()" [nzOkLoading]="saving()">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Title</nz-form-label>
+        <nz-form-control nzErrorTip="Required"><input nz-input formControlName="title" placeholder="Document title"></nz-form-control>
+      </nz-form-item>
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Vehicle</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="vehicle_id" nzPlaceHolder="Select vehicle" class="full-width" nzAllowClear>
+                @for (v of vehicles(); track v.id) { <nz-option [nzValue]="v.id" [nzLabel]="v.name"></nz-option> }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Type</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="type" nzPlaceHolder="Select type" class="full-width" nzAllowClear>
+                @for (t of docTypes; track t) { <nz-option [nzValue]="t" [nzLabel]="t"></nz-option> }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+      <nz-form-item>
+        <nz-form-label nzRequired>File URL</nz-form-label>
+        <nz-form-control nzErrorTip="Required"><input nz-input formControlName="file_url" placeholder="https://..."></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Expiry Date</nz-form-label>
+        <nz-form-control><nz-date-picker formControlName="expiry_date" class="full-width"></nz-date-picker></nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

@@ -1,0 +1,155 @@
+<div class="fleet-page">
+  <ng-template #pageHeaderActions>
+    <form nz-form [formGroup]="filterForm" nzLayout="inline" class="filter-form header-filter-form">
+      <nz-select formControlName="vehicle_id" nzPlaceHolder="Vehicle" [nzLoading]="vehiclesLoading()" nzAllowClear nzShowSearch>
+        @for (v of vehicles(); track v.id) {
+          <nz-option [nzValue]="v.id" [nzLabel]="v.name + ' (' + (v.registration_number || v.plate_number || '-') + ')'"></nz-option>
+        }
+      </nz-select>
+      <nz-select formControlName="driver_id" nzPlaceHolder="Driver" nzAllowClear nzShowSearch>
+        @for (d of drivers(); track d.id) {
+          <nz-option [nzValue]="d.id" [nzLabel]="d.first_name + ' ' + d.last_name"></nz-option>
+        }
+      </nz-select>
+      <nz-select formControlName="status" nzPlaceHolder="Status" nzAllowClear>
+        <nz-option nzValue="ongoing" nzLabel="Ongoing"></nz-option>
+        <nz-option nzValue="completed" nzLabel="Completed"></nz-option>
+        <nz-option nzValue="cancelled" nzLabel="Cancelled"></nz-option>
+      </nz-select>
+      <nz-date-picker formControlName="date_from" nzPlaceHolder="From" nzFormat="yyyy-MM-dd"></nz-date-picker>
+      <nz-date-picker formControlName="date_to" nzPlaceHolder="To" nzFormat="yyyy-MM-dd"></nz-date-picker>
+      <button nz-button nzType="primary" (click)="applyFilter()"><span nz-icon nzType="filter"></span> Apply</button>
+      <button nz-button nzType="default" (click)="clearFilter()">Clear</button>
+    </form>
+  </ng-template>
+
+  <section class="fleet-metrics">
+    <div><span>Total Trips</span><strong>{{ summary()?.total_trips || total() }}</strong></div>
+    <div><span>Total Distance</span><strong>{{ summary()?.total_distance_km || totalDistance() | number:'1.0-0' }} km</strong></div>
+    <div><span>Avg Speed</span><strong>{{ summary()?.avg_speed_kmh || 0 | number:'1.0-1' }} km/h</strong></div>
+    <div><span>Max Speed</span><strong>{{ summary()?.max_speed_kmh || maxSpeed(trips()[0]) || 0 }} km/h</strong></div>
+  </section>
+
+  <section class="fleet-panel">
+    <div class="table-toolbar">
+      <span class="summary-text">{{ total() }} trips</span>
+      <button nz-button nzType="default" (click)="load()"><span nz-icon nzType="reload"></span></button>
+    </div>
+
+    <nz-table
+      [nzData]="trips()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      [nzFrontPagination]="false"
+      (nzPageIndexChange)="onPageChange($event)"
+      nzShowSizeChanger
+      [nzScroll]="{ x: '1100px' }"
+      nzSize="middle">
+      <thead>
+        <tr>
+          <th>Vehicle</th>
+          <th>Driver</th>
+          <th>Start</th>
+          <th>Distance</th>
+          <th>Duration</th>
+          <th>Avg Speed</th>
+          <th>Max Speed</th>
+          <th>Status</th>
+          <th nzRight nzWidth="120px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of trips(); track t.id) {
+          <tr>
+            <td>
+              <strong>{{ t.vehicle?.name || '-' }}</strong>
+              <small>{{ t.vehicle?.registration_number || t.vehicle?.plate_number || '' }}</small>
+            </td>
+            <td>{{ t.driver ? (t.driver.first_name + ' ' + t.driver.last_name) : '-' }}</td>
+            <td>
+              <span>{{ tripStart(t) | date:'dd MMM yyyy' }}</span>
+              <small>{{ tripStart(t) | date:'HH:mm' }}</small>
+            </td>
+            <td><strong>{{ distanceKm(t) | number:'1.0-1' }} km</strong></td>
+            <td>{{ formatDuration(durationValue(t)) }}</td>
+            <td>{{ avgSpeed(t) || 0 | number:'1.0-1' }} km/h</td>
+            <td>{{ maxSpeed(t) || 0 }} km/h</td>
+            <td><nz-tag [nzColor]="statusColor(t.status)">{{ t.status | titlecase }}</nz-tag></td>
+            <td nzRight>
+              <button nz-button nzType="text" nz-tooltip nzTooltipTitle="View details" (click)="viewTrip(t)">
+                <span nz-icon nzType="eye"></span>
+              </button>
+              <button nz-button nzType="text" nzDanger nz-tooltip nzTooltipTitle="Delete trip"
+                nz-popconfirm nzPopconfirmTitle="Delete this trip?"
+                (nzOnConfirm)="deleteTrip(t.id)">
+                <span nz-icon nzType="delete"></span>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </section>
+</div>
+
+<nz-drawer
+  [nzVisible]="detailOpen()"
+  nzTitle="Trip Details"
+  [nzWidth]="520"
+  (nzOnClose)="closeDetail()">
+  <ng-container *nzDrawerContent>
+    @if (selectedTrip(); as trip) {
+      <nz-descriptions nzBordered nzSize="small" [nzColumn]="2">
+        <nz-descriptions-item nzTitle="Vehicle" [nzSpan]="2">
+          {{ trip.vehicle?.name || '-' }} {{ trip.vehicle?.registration_number || trip.vehicle?.plate_number || '' }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Driver">
+          {{ trip.driver ? (trip.driver.first_name + ' ' + trip.driver.last_name) : '-' }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Status">
+          <nz-tag [nzColor]="statusColor(trip.status)">{{ trip.status | titlecase }}</nz-tag>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Distance">{{ distanceKm(trip) | number:'1.0-1' }} km</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Duration">{{ formatDuration(durationValue(trip)) }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Avg Speed">{{ avgSpeed(trip) || 0 | number:'1.0-1' }} km/h</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Max Speed">{{ maxSpeed(trip) || 0 }} km/h</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Overspeed">{{ trip.overspeed_count || 0 }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Harsh Brake">{{ trip.harsh_brake_count || 0 }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Start" [nzSpan]="2">{{ tripStart(trip) | date:'dd MMM yyyy HH:mm' }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="End" [nzSpan]="2">{{ tripEnd(trip) ? (tripEnd(trip) | date:'dd MMM yyyy HH:mm') : '-' }}</nz-descriptions-item>
+      </nz-descriptions>
+
+      <div class="trip-route-summary">
+        <div>
+          <span>Route Points</span>
+          <strong>{{ routePoints().length }}</strong>
+        </div>
+        <div>
+          <span>Start Location</span>
+          <strong>{{ trip.start_location || '-' }}</strong>
+        </div>
+        <div>
+          <span>End Location</span>
+          <strong>{{ trip.end_location || '-' }}</strong>
+        </div>
+      </div>
+
+      @if (routeLoading()) {
+        <div class="state-box">Loading route...</div>
+      } @else if (routePoints().length > 0) {
+        <div class="route-list">
+          @for (p of routePoints().slice(0, 8); track p.timestamp) {
+            <div>
+              <span>{{ p.timestamp | date:'HH:mm:ss' }}</span>
+              <strong>{{ p.latitude | number:'1.4-4' }}, {{ p.longitude | number:'1.4-4' }}</strong>
+            </div>
+          }
+        </div>
+      } @else {
+        <nz-empty nzDescription="No telemetry route points for this trip"></nz-empty>
+      }
+    }
+  </ng-container>
+</nz-drawer>

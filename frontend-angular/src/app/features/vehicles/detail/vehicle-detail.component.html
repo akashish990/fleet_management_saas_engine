@@ -1,0 +1,275 @@
+<div class="vd-page">
+  <ng-template #pageHeaderActions>
+    <button class="vd-back-btn" (click)="goBack()" nz-tooltip nzTooltipTitle="Back to vehicles">
+      <span nz-icon nzType="arrow-left"></span>
+    </button>
+  </ng-template>
+
+  <aside class="vd-console">
+    <header class="vd-topbar">
+      <div>
+        <span class="vd-kicker">Vehicle workspace</span>
+        <strong>{{ vehicleTitle() }}</strong>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <div class="vd-loading"><nz-spin nzSize="large"></nz-spin></div>
+    } @else {
+      <nav class="vd-tabs">
+        <button class="vd-tab" [class.active]="tab() === 'live'" (click)="switchTab('live')">
+          <span nz-icon nzType="environment"></span>
+          Live
+        </button>
+        <button class="vd-tab" [class.active]="tab() === 'history'" (click)="switchTab('history')">
+          <span nz-icon nzType="history"></span>
+          History
+        </button>
+      </nav>
+
+      <div class="vd-scroll" #scrollRef>
+        @if (tab() === 'live') {
+          <section class="live-hero" [style.--state-color]="liveStatus().color">
+            <div>
+              <span class="state-dot"></span>
+              <strong>{{ liveStatus().label }}</strong>
+              <small>{{ offlineDuration() || 'Updated moments ago' }}</small>
+            </div>
+            <div class="speed-readout">
+              <strong>{{ livePoint()?.speed_kmh || 0 }}</strong>
+              <span>km/h</span>
+            </div>
+          </section>
+
+          <section class="info-panel">
+            <div class="section-title">Position</div>
+            <div class="location-line">
+              <span nz-icon nzType="environment"></span>
+              <strong>{{ livePoint()?.address || formatCoords(livePoint()) }}</strong>
+            </div>
+            <div class="driver-line">
+              <span nz-icon nzType="share-alt"></span>
+              <span>{{ driverName() }}</span>
+            </div>
+          </section>
+
+          <section class="metric-grid">
+            <div>
+              <span>GPS satellites</span>
+              <strong>{{ livePoint()?.satellites ?? 0 }}</strong>
+            </div>
+            <div>
+              <span>Ignition</span>
+              <strong>{{ livePoint()?.ignition ? 'ON' : 'OFF' }}</strong>
+            </div>
+            <div>
+              <span>Movement</span>
+              <strong>{{ livePoint()?.movement ? 'Moving' : 'Still' }}</strong>
+            </div>
+            <div>
+              <span>Coordinates</span>
+              <strong>{{ formatCoords(livePoint()) }}</strong>
+            </div>
+          </section>
+
+          <section class="summary-stack">
+            <div class="section-title">Today</div>
+            <div class="summary-row">
+              <span>Travel time</span>
+              <strong>0m</strong>
+            </div>
+            <div class="summary-row">
+              <span>Distance</span>
+              <strong>{{ vehicle()?.distance_today_km || 0 }} km</strong>
+            </div>
+            <div class="summary-row">
+              <span>Stopped time</span>
+              <strong>{{ livePoint()?.movement ? '0m' : formatDuration(3600) }}</strong>
+            </div>
+          </section>
+        }
+
+        @if (tab() === 'history') {
+          <section class="history-query">
+            <div class="section-title">Route history</div>
+            <div class="range-row">
+              <nz-range-picker class="vd-range-picker" [ngModel]="range()" (ngModelChange)="onRangeChange($event)"
+                [nzShowTime]="true" nzFormat="dd-MM-yyyy hh:mm a"></nz-range-picker>
+              <button class="load-route-btn" (click)="loadHistory()" [disabled]="historyLoading()">
+                <span nz-icon nzType="environment"></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="history-summary">
+            <div>
+              <span>Travel</span>
+              <strong>{{ formatDuration(summary().travel_seconds) }}</strong>
+            </div>
+            <div>
+              <span>Distance</span>
+              <strong>{{ summary().distance_km || 0 }} km</strong>
+            </div>
+            <div>
+              <span>Stopped</span>
+              <strong>{{ formatDuration(summary().stopped_seconds) }}</strong>
+            </div>
+          </section>
+
+          <section class="history-filters">
+            @for (f of [
+              { key: 'all', label: 'All', count: eventCounts().all },
+              { key: 'movements', label: 'Moves', count: eventCounts().movements },
+              { key: 'stoppages', label: 'Stops', count: eventCounts().stoppages },
+              { key: 'alerts', label: 'Alerts', count: eventCounts().alerts }
+            ]; track f.key) {
+              <button [class.active]="historyFilter() === f.key" (click)="setFilter(f.key)">
+                <span>{{ f.label }}</span>
+                <strong>{{ f.count }}</strong>
+              </button>
+            }
+          </section>
+
+          <section class="history-toggles">
+            <label nz-checkbox [ngModel]="showStops()" (ngModelChange)="showStops.set($event)">
+              Stoppages over 10 min
+            </label>
+            <label nz-checkbox [ngModel]="showAlerts()" (ngModelChange)="showAlerts.set($event)">
+              Alerts
+            </label>
+          </section>
+
+          <section class="timeline">
+            @if (historyLoading()) {
+              <div class="vd-history-loading">
+                <nz-spin></nz-spin>
+                <span>Loading history...</span>
+              </div>
+            } @else if (!historyLoading() && events().length === 0) {
+              <nz-empty nzDescription="No route details found" class="vd-empty"></nz-empty>
+            } @else {
+              @for (event of events(); track $index) {
+                <article class="timeline-item" [class.alert]="event.type === 'alert'"
+                  [class.stop]="event.type === 'stoppage' || event.type === 'idle'">
+                  <div class="timeline-pin"></div>
+                  <div class="timeline-body">
+                    <div class="timeline-head">
+                      <strong>
+                        @if (event.type === 'alert') {
+                          <span nz-icon nzType="bell"></span>
+                        }
+                        {{ event.title }}
+                      </strong>
+                      <time>{{ formatDate(event.time) }}</time>
+                    </div>
+                    <p>{{ event.message || formatCoords(event.point) }}</p>
+                    @if (event.type === 'movement' || event.type === 'stoppage' || event.type === 'idle') {
+                      <div class="event-stats">
+                        <span>Duration <strong>{{ formatDuration(event.durationSeconds) }}</strong></span>
+                        <span>Distance <strong>{{ (event.distanceKm || 0).toFixed(2) }} km</strong></span>
+                        <span>Speed <strong>{{ (event.maxSpeed || 0).toFixed(0) }} km/h</strong></span>
+                      </div>
+                    }
+                    @if (event.type === 'alert') {
+                      <div class="event-stats">
+                        <span>Speed <strong>{{ (event.speed || 0).toFixed(0) }} km/h</strong></span>
+                        <span>Coordinates <strong>{{ formatCoords(event.point) }}</strong></span>
+                      </div>
+                    }
+                    @if (event.endTime) {
+                      <small class="until">Until {{ formatDate(event.endTime) }}</small>
+                    }
+                  </div>
+                </article>
+              }
+            }
+          </section>
+
+          <button class="vd-scroll-top" (click)="scrollRef.scrollTo({ top: 0, behavior: 'smooth' })" title="Back to top">
+            <span nz-icon nzType="up"></span>
+          </button>
+        }
+      </div>
+    }
+  </aside>
+
+  <main class="vd-map-shell">
+    <div class="vd-map-toolbar">
+      <button class="vd-map-opts-btn" (click)="openMapOptions()">
+        <span nz-icon nzType="setting"></span>
+        Map options
+      </button>
+    </div>
+
+    <div id="vehicle-detail-map" class="vd-map"></div>
+
+    @if (tab() === 'history') {
+      <div class="vd-playback">
+        <button class="vd-play-btn" (click)="togglePlayback()" [disabled]="points().length < 2"
+          [title]="isPlaying() ? 'Pause replay' : 'Play replay'">
+          <span nz-icon [nzType]="isPlaying() ? 'pause-circle' : 'play-circle'" [nzTheme]="'fill'"></span>
+          <span>{{ isPlaying() ? 'Pause' : 'Play' }}</span>
+        </button>
+        <div class="vd-slider-wrap">
+          <nz-slider [nzMin]="0" [nzMax]="maxPlaybackIndex()" [ngModel]="playbackIndex()"
+            (ngModelChange)="setPlaybackIndex($event)" [nzTipFormatter]="playbackTipFormatter"></nz-slider>
+          <div class="vd-slider-labels">
+            <span>{{ playbackPoint() ? formatDateFull(playbackPoint().timestamp) : 'No point' }}</span>
+            <span>{{ playbackPoint() ? (playbackPoint().speed_kmh || 0) + ' km/h' : '' }}</span>
+          </div>
+        </div>
+        <div class="vd-speed-btns">
+          @for (s of SPEED_OPTIONS; track s) {
+            <button [class.active]="playbackSpeed() === s" (click)="setPlaybackSpeed(s)">{{ s }}x</button>
+          }
+        </div>
+      </div>
+    }
+  </main>
+
+  <nz-drawer [nzVisible]="mapOptionsOpen()" [nzTitle]="drawerTitleTpl" nzPlacement="right"
+    [nzWidth]="320" [nzFooter]="drawerFooterTpl" (nzOnClose)="closeMapOptions()">
+    <ng-container *nzDrawerContent>
+      <section class="opts-section">
+        <div class="opts-label">Map style</div>
+        <div class="style-grid">
+          @for (s of STYLE_OPTIONS; track s.key) {
+            <button class="style-opt" (click)="draftStyle.set(s.key)">
+              <span class="style-preview" [class.selected]="draftStyle() === s.key" [style.background]="s.bg"></span>
+              <small [class.active]="draftStyle() === s.key">{{ s.label }}</small>
+            </button>
+          }
+        </div>
+      </section>
+      <nz-divider></nz-divider>
+      <section class="opts-section">
+        <div class="opts-size-header">
+          <div class="opts-label">Icon size</div>
+          <span class="size-badge">{{ draftIconSize() }}px</span>
+        </div>
+        <nz-slider [nzMin]="22" [nzMax]="44" [ngModel]="draftIconSize()"
+          (ngModelChange)="draftIconSize.set($event)" [nzTipFormatter]="nullFormatter"></nz-slider>
+      </section>
+    </ng-container>
+  </nz-drawer>
+
+  <ng-template #drawerTitleTpl>
+    <div class="drawer-title">
+      <span nz-icon nzType="setting"></span>
+      <strong>Map options</strong>
+    </div>
+  </ng-template>
+
+  <ng-template #drawerFooterTpl>
+    <button nz-button nzType="primary" nzBlock nzSize="large" class="apply-btn" (click)="applyMapOptions()">
+      Apply changes
+    </button>
+  </ng-template>
+</div>
+
+<style>
+  .vd-marker { display:flex; flex-direction:column; align-items:center; line-height:0; }
+  .vd-marker-shell { background:transparent!important; border:none!important; }
+  .vd-marker img { display:block; filter:drop-shadow(0 8px 14px rgba(15,23,42,0.25)); transform-origin:center; object-fit:contain; }
+  .vd-marker span { margin-top:3px; padding:3px 7px; border-radius:999px; background:#fff; color:#0f172a; font-size:10px; font-weight:850; line-height:1; box-shadow:0 8px 18px rgba(15,23,42,0.16); }
+</style>

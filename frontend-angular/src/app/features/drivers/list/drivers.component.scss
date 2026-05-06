@@ -1,0 +1,9 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+.table-toolbar {
+  @include flex(row, center, flex-start);
+  gap: $spacing-3;
+  margin-bottom: $spacing-4;
+}
+.table-search { max-width: 320px; flex: 1; }

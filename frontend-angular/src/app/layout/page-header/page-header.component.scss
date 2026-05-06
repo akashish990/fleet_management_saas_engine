@@ -1,0 +1,133 @@
+.page-shell-header {
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 28px;
+  background:
+    linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--bg-card-elevated) 80%, #ffffff 20%) 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.035);
+}
+
+.ph-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ph-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  border-radius: 14px;
+  color: #1677ff;
+  font-size: 30px;
+  background: linear-gradient(135deg, rgba(22, 119, 255, 0.16), rgba(22, 119, 255, 0.04));
+  box-shadow: inset 0 0 0 1px rgba(22, 119, 255, 0.08);
+}
+
+:host-context([data-theme='dark']) .page-shell-header {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-card) 86%, var(--header-bg) 14%) 0%, var(--bg-page) 100%);
+  border-bottom-color: var(--border-medium);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+:host-context([data-theme='glass']) .page-shell-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.ph-copy {
+  min-width: 0;
+}
+
+.ph-copy h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.ph-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ph-crumbs {
+  margin-top: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ph-crumbs ::ng-deep .ant-breadcrumb-link,
+.ph-crumbs ::ng-deep .ant-breadcrumb-separator {
+  color: var(--text-tertiary);
+  font-weight: 700;
+}
+
+.ph-crumbs ::ng-deep a {
+  color: #1677ff;
+  font-weight: 800;
+}
+
+.ph-crumbs ::ng-deep a:hover {
+  color: #4096ff;
+}
+
+.ph-crumbs span {
+  color: var(--text-secondary);
+  font-weight: 800;
+}
+
+:host-context([data-theme='dark']) .ph-crumbs span {
+  color: var(--text-primary);
+}
+
+:host-context([data-theme='glass']) .ph-crumbs ::ng-deep a,
+:host-context([data-theme='dark']) .ph-crumbs ::ng-deep a {
+  color: #60a5fa;
+}
+
+@media (max-width: 1180px) {
+  .page-shell-header {
+    height: auto;
+    padding: 16px 20px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ph-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .ph-icon {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    font-size: 24px;
+  }
+
+  .ph-copy h1 {
+    font-size: 24px;
+  }
+
+}

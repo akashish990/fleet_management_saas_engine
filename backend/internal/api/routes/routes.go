@@ -107,6 +107,7 @@ func Setup(r *gin.Engine, tripSvc *services.TripService, alertSvc *services.Aler
 	protected.GET("/vehicles/:id/stats", vehicles.GetStats)
 	protected.GET("/vehicles/:id/history", vehicles.GetHistory)
 	protected.PUT("/vehicles/:id/device", vehicles.AssignDevice)
+	protected.GET("/vehicles/:id/driver-info", vehicles.GetDriverInfo)
 
 	// Telemetry (authenticated)
 	protected.GET("/telemetry/latest/:vehicle_id", telemetry.GetLatest)
@@ -176,6 +177,11 @@ func Setup(r *gin.Engine, tripSvc *services.TripService, alertSvc *services.Aler
 	protected.DELETE("/expenses/:id", expensesH.Delete)
 	protected.GET("/expenses/categories", expensesH.GetCategories)
 	protected.GET("/expenses/summary", expensesH.GetSummary)
+	protected.GET("/expenses/:id/documents", expensesH.GetDocuments)
+	protected.POST("/expenses/:id/documents", expensesH.UploadDocument)
+	protected.DELETE("/expenses/documents/:doc_id", expensesH.DeleteDocument)
+	// View uses ?token= query param so the browser can open it directly (no blob needed)
+	api.GET("/expense-docs/:doc_id/view", expensesH.ViewDocument)
 
 	// Documents
 	docsH := handlers.NewDocumentHandler()

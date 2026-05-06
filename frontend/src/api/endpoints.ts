@@ -32,6 +32,8 @@ export const vehiclesAPI = {
     client.get(`/vehicles/${id}/history`, { params }).then((r: any) => r.data),
   assignDevice: (id: number, deviceID: number | null) =>
     client.put(`/vehicles/${id}/device`, { device_id: deviceID }).then((r: any) => r.data),
+  getDriverInfo: (id: number) =>
+    client.get(`/vehicles/${id}/driver-info`).then((r: any) => r.data),
 }
 
 // Vehicle Groups
@@ -138,6 +140,17 @@ export const expensesAPI = {
   delete: (id: number) => client.delete(`/expenses/${id}`).then((r: any) => r.data),
   getCategories: () => client.get('/expenses/categories').then((r: any) => r.data),
   getSummary: () => client.get('/expenses/summary').then((r: any) => r.data),
+  getDocuments: (id: number) =>
+    client.get(`/expenses/${id}/documents`).then((r: any) => r.data),
+  uploadDocument: (id: number, file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return client.post(`/expenses/${id}/documents`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r: any) => r.data)
+  },
+  deleteDocument: (docId: number) =>
+    client.delete(`/expenses/documents/${docId}`).then((r: any) => r.data),
 }
 
 // Documents

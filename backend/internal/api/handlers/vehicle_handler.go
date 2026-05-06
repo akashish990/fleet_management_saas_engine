@@ -461,6 +461,46 @@ func (h *VehicleHandler) AssignDevice(c *gin.Context) {
 	c.JSON(http.StatusOK, models.MessageResponse("Device assigned successfully"))
 }
 
+// GetDriverInfo returns the registration number and currently assigned driver name for a vehicle.
+// Used by the expense form to auto-populate vehicle details on selection.
+func (h *VehicleHandler) GetDriverInfo(c *gin.Context) {
+	id := c.Param("id")
+	userID := middleware.GetUserID(c)
+	isAdmin := middleware.IsAdmin(c)
+	db := database.GetDB()
+
+	var vehicle models.Vehicle
+	q := db.Where("deleted_at IS NULL")
+	if !isAdmin {
+		q = q.Where("id = ? AND user_id = ?", id, userID)
+	} else {
+		q = q.Where("id = ?", id)
+	}
+	if err := q.First(&vehicle).Error; err != nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("Vehicle not found"))
+		return
+	}
+
+	driverName := ""
+	var assignment models.DriverVehicleAssignment
+	if err := db.Where("vehicle_id = ? AND is_active = ?", vehicle.ID, true).First(&assignment).Error; err == nil {
+		var driver models.Driver
+		if err := db.Where("id = ?", assignment.DriverID).First(&driver).Error; err == nil {
+			driverName = driver.FullName()
+		}
+	}
+
+	var driverID *uint
+	if assignment.DriverID != 0 {
+		driverID = &assignment.DriverID
+	}
+	c.JSON(http.StatusOK, models.SuccessResponse(gin.H{
+		"registration_number": vehicle.RegistrationNumber,
+		"driver_name":         driverName,
+		"driver_id":           driverID,
+	}))
+}
+
 // backfillLastPosition seeds vehicle_last_positions with the most recent telemetry
 // row for the given IMEI. Called after a device is assigned so the live map
 // shows the vehicle immediately without waiting for the next live packet.

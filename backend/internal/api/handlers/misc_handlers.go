@@ -4,8 +4,13 @@ import (
 	"fleet-management/internal/api/middleware"
 	"fleet-management/internal/database"
 	"fleet-management/internal/models"
+	pkgauth "fleet-management/pkg/auth"
 	"fmt"
+	"io"
+	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -137,6 +142,161 @@ func (h *ExpenseHandler) GetSummary(c *gin.Context) {
 		GROUP BY month ORDER BY month`, userID).Scan(&monthly)
 
 	c.JSON(http.StatusOK, models.SuccessResponse(gin.H{"monthly": monthly}))
+}
+
+func (h *ExpenseHandler) GetDocuments(c *gin.Context) {
+	id := c.Param("id")
+	userID := middleware.GetUserID(c)
+	db := database.GetDB()
+
+	var expense models.Expense
+	if err := db.Where("id = ? AND user_id = ?", id, userID).First(&expense).Error; err != nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("Expense not found"))
+		return
+	}
+
+	var docs []models.ExpenseDocument
+	db.Where("expense_id = ?", expense.ID).Order("uploaded_at DESC").Find(&docs)
+	c.JSON(http.StatusOK, models.SuccessResponse(docs))
+}
+
+func (h *ExpenseHandler) UploadDocument(c *gin.Context) {
+	id := c.Param("id")
+	userID := middleware.GetUserID(c)
+	db := database.GetDB()
+
+	var expense models.Expense
+	if err := db.Where("id = ? AND user_id = ?", id, userID).First(&expense).Error; err != nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("Expense not found"))
+		return
+	}
+
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse("No file provided"))
+		return
+	}
+	defer file.Close()
+
+	contentType := header.Header.Get("Content-Type")
+	ext := strings.ToLower(filepath.Ext(header.Filename))
+	if contentType != "application/pdf" && ext != ".pdf" {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse("Only PDF files are allowed"))
+		return
+	}
+	if header.Size > 10<<20 {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse("File too large (max 10 MB)"))
+		return
+	}
+
+	fileData, err := io.ReadAll(file)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse("Failed to read file"))
+		return
+	}
+
+	doc := models.ExpenseDocument{
+		ExpenseID:  expense.ID,
+		FileName:   header.Filename,
+		FilePath:   "",
+		FileSize:   header.Size,
+		FileData:   fileData,
+		UploadedAt: time.Now().UTC(),
+	}
+	if err := db.Create(&doc).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse("Failed to save document"))
+		return
+	}
+	c.JSON(http.StatusCreated, models.SuccessResponse(doc))
+}
+
+func (h *ExpenseHandler) DeleteDocument(c *gin.Context) {
+	docID := c.Param("doc_id")
+	userID := middleware.GetUserID(c)
+	db := database.GetDB()
+
+	var doc models.ExpenseDocument
+	if err := db.Where("id = ?", docID).First(&doc).Error; err != nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("Document not found"))
+		return
+	}
+
+	var expense models.Expense
+	if err := db.Where("id = ? AND user_id = ?", doc.ExpenseID, userID).First(&expense).Error; err != nil {
+		c.JSON(http.StatusForbidden, models.ErrorResponse("Access denied"))
+		return
+	}
+
+	if doc.FilePath != "" {
+		os.Remove(strings.TrimPrefix(doc.FilePath, "/"))
+	}
+	db.Delete(&doc)
+	c.JSON(http.StatusOK, models.MessageResponse("Document deleted"))
+}
+
+func (h *ExpenseHandler) ViewDocument(c *gin.Context) {
+	docID := c.Param("doc_id")
+	db := database.GetDB()
+
+	// Support token via query param so the browser can open the URL directly
+	// (avoids blob URL issues). Fall back to the context user set by AuthMiddleware.
+	userID := middleware.GetUserID(c)
+	if userID == 0 {
+		if tokenStr := c.Query("token"); tokenStr != "" {
+			if claims, err := pkgauth.ValidateToken(tokenStr); err == nil {
+				userID = claims.UserID
+			}
+		}
+		if userID == 0 {
+			c.JSON(http.StatusUnauthorized, models.ErrorResponse("Unauthorized"))
+			return
+		}
+	}
+
+	var doc models.ExpenseDocument
+	if err := db.Where("id = ?", docID).First(&doc).Error; err != nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("Document not found"))
+		return
+	}
+
+	var expense models.Expense
+	if err := db.Where("id = ? AND user_id = ?", doc.ExpenseID, userID).First(&expense).Error; err != nil {
+		c.JSON(http.StatusForbidden, models.ErrorResponse("Access denied"))
+		return
+	}
+
+	// Decide inline vs attachment
+	disposition := "inline"
+	if c.Query("download") == "1" {
+		disposition = "attachment"
+	}
+
+	if len(doc.FileData) > 0 {
+		log.Printf("[ViewDocument] doc %s: serving %d bytes from DB", docID, len(doc.FileData))
+		c.Header("Content-Disposition", fmt.Sprintf(`%s; filename="%s"`, disposition, doc.FileName))
+		c.Header("Content-Length", fmt.Sprintf("%d", len(doc.FileData)))
+		c.Data(http.StatusOK, "application/pdf", doc.FileData)
+		return
+	}
+
+	// Fallback: serve from disk (documents uploaded before DB storage was enabled)
+	if doc.FilePath == "" {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("No file data found — please re-upload this document"))
+		return
+	}
+	relPath := filepath.FromSlash(strings.TrimPrefix(doc.FilePath, "/"))
+	absPath, err := filepath.Abs(relPath)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.ErrorResponse("Path error"))
+		return
+	}
+	data, err := os.ReadFile(absPath)
+	if err != nil {
+		c.JSON(http.StatusNotFound, models.ErrorResponse("File not found on disk — please re-upload this document"))
+		return
+	}
+	c.Header("Content-Disposition", fmt.Sprintf(`%s; filename="%s"`, disposition, doc.FileName))
+	c.Data(http.StatusOK, "application/pdf", data)
 }
 
 // ============================================================

@@ -58,12 +58,40 @@ func (h *VehicleHandler) List(c *gin.Context) {
 	var vehicles []models.Vehicle
 	query.Offset((page - 1) * pageSize).Limit(pageSize).Order("created_at DESC").Find(&vehicles)
 
-	// Attach last positions
-	for i := range vehicles {
-		var pos models.VehicleLastPosition
-		if err := db.Where("vehicle_id = ?", vehicles[i].ID).First(&pos).Error; err == nil {
-			attachIgnitionOnTelemetryFallbacks(&pos, vehicles[i].IMEI)
-			vehicles[i].LastPosition = &pos
+	// Attach last positions and driver names in bulk
+	if len(vehicles) > 0 {
+		vids := make([]uint, len(vehicles))
+		for i, v := range vehicles {
+			vids[i] = v.ID
+		}
+
+		// Bulk-load active driver assignments
+		type driverRow struct {
+			VehicleID  uint   `gorm:"column:vehicle_id"`
+			DriverID   uint   `gorm:"column:driver_id"`
+			DriverName string `gorm:"column:driver_name"`
+		}
+		var driverRows []driverRow
+		db.Raw(`SELECT dva.vehicle_id, d.id as driver_id,
+				CONCAT(d.first_name, ' ', d.last_name) as driver_name
+			FROM driver_vehicle_assignments dva
+			JOIN drivers d ON d.id = dva.driver_id
+			WHERE dva.vehicle_id IN ? AND dva.is_active = true`, vids).Scan(&driverRows)
+		driverMap := make(map[uint]driverRow)
+		for _, r := range driverRows {
+			driverMap[r.VehicleID] = r
+		}
+
+		for i := range vehicles {
+			if r, ok := driverMap[vehicles[i].ID]; ok {
+				vehicles[i].DriverName = r.DriverName
+				vehicles[i].AssignedDriverID = &r.DriverID
+			}
+			var pos models.VehicleLastPosition
+			if err := db.Where("vehicle_id = ?", vehicles[i].ID).First(&pos).Error; err == nil {
+				attachIgnitionOnTelemetryFallbacks(&pos, vehicles[i].IMEI)
+				vehicles[i].LastPosition = &pos
+			}
 		}
 	}
 

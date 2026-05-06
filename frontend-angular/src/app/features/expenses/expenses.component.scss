@@ -1,1 +1,323 @@
 @use 'styles/variables' as *;
+
+// ── Shared helpers ─────────────────────────────────────────────
+.full-width { width: 100%; }
+
+// ── Summary stats row ──────────────────────────────────────────
+.summary-row {
+  display: grid;
+  grid-template-columns: 180px 180px 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .stat-card {
+    :host-context(.ant-card-body) { padding: 16px 20px; }
+  }
+
+  .range-card {
+    display: flex;
+    align-items: center;
+
+    ::ng-deep .ant-card-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+  }
+
+  .range-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ant-color-text-secondary, #888);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+}
+
+// ── Charts row (bar left, pie right) ──────────────────────────
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.expense-chart {
+  height: 260px;
+  width: 100%;
+}
+
+.chart-loading,
+.chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 200px;
+  color: var(--ant-color-text-quaternary, #aaa);
+
+  p { margin: 0; font-size: 14px; }
+}
+
+.readonly-input {
+  background: var(--ant-color-fill-quaternary, #f5f5f5) !important;
+  cursor: default;
+  color: var(--ant-color-text-secondary, #666);
+}
+
+.empty-row {
+  text-align: center;
+  color: var(--ant-color-text-quaternary, #aaa);
+  padding: 32px 0;
+}
+
+// ── Section dividers in the form ───────────────────────────────
+.section-divider {
+  margin: 16px 0 12px !important;
+  font-weight: 600;
+}
+
+// ── Vehicle auto-fill block ────────────────────────────────────
+.vehicle-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ant-color-text-secondary, #666);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.vehicle-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: var(--ant-color-fill-quaternary, #fafafa);
+  border: 1px solid var(--ant-color-border, #e8e8e8);
+  border-radius: 6px;
+
+  .info-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .info-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ant-color-text-secondary, #888);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .info-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ant-color-text, #333);
+    padding: 4px 0;
+    min-height: 22px;
+  }
+}
+
+// ── Document upload section ────────────────────────────────────
+.upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .upload-btn {
+    width: 100%;
+    height: 48px;
+    border-style: dashed;
+    font-size: 14px;
+  }
+
+  .upload-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ant-color-text-quaternary, #aaa);
+  }
+}
+
+.staged-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.staged-file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--ant-color-fill-quaternary, #fafafa);
+  border: 1px solid var(--ant-color-border, #e8e8e8);
+  border-radius: 6px;
+
+  .file-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .file-size {
+    font-size: 11px;
+    color: var(--ant-color-text-quaternary, #aaa);
+    flex-shrink: 0;
+  }
+}
+
+// ── Existing docs in edit modal ───────────────────────────────
+.docs-loading-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ant-color-text-secondary, #666);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.no-existing-docs {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--ant-color-text-quaternary, #aaa);
+}
+
+.existing-doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.existing-doc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--ant-color-fill-quaternary, #fafafa);
+  border: 1px solid var(--ant-color-border, #e8e8e8);
+  border-radius: 6px;
+
+  .doc-icon { font-size: 18px; flex-shrink: 0; }
+
+  .doc-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+
+    .doc-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ant-color-text, rgba(0,0,0,0.88));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .doc-size {
+      font-size: 11px;
+      color: var(--ant-color-text-tertiary, #888);
+    }
+  }
+}
+
+// ── Audit info footer ─────────────────────────────────────────
+.audit-info {
+  display: flex;
+  gap: 24px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ant-color-border, #e8e8e8);
+  font-size: 11px;
+  color: var(--ant-color-text-quaternary, #aaa);
+}
+
+// ── Documents view modal ───────────────────────────────────────
+.docs-loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: var(--ant-color-text-secondary, #888);
+}
+
+.no-docs-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 0;
+  color: var(--ant-color-text-quaternary, #aaa);
+
+  p { margin: 0; font-size: 14px; }
+}
+
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--ant-color-fill-quaternary, #fafafa);
+  border: 1px solid var(--ant-color-border, #e8e8e8);
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+
+  &:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+  .doc-type-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .doc-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .doc-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ant-color-text, rgba(0,0,0,0.88));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .doc-size {
+    font-size: 11px;
+    color: var(--ant-color-text-tertiary, #888);
+  }
+
+  .doc-actions {
+    flex-shrink: 0;
+  }
+}

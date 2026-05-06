@@ -64,6 +64,27 @@ func (h *ExpenseHandler) List(c *gin.Context) {
 	var expenses []models.Expense
 	query.Offset((page - 1) * pageSize).Limit(pageSize).Order("expense_date DESC").Find(&expenses)
 
+	// Populate DocCount for each expense via a single subquery
+	if len(expenses) > 0 {
+		type docCount struct {
+			ExpenseID uint  `gorm:"column:expense_id"`
+			Count     int64 `gorm:"column:count"`
+		}
+		ids := make([]uint, len(expenses))
+		for i, e := range expenses {
+			ids[i] = e.ID
+		}
+		var counts []docCount
+		db.Raw("SELECT expense_id, COUNT(*) as count FROM expense_documents WHERE expense_id IN ? GROUP BY expense_id", ids).Scan(&counts)
+		countMap := make(map[uint]int64)
+		for _, dc := range counts {
+			countMap[dc.ExpenseID] = dc.Count
+		}
+		for i := range expenses {
+			expenses[i].DocCount = countMap[expenses[i].ID]
+		}
+	}
+
 	c.JSON(http.StatusOK, models.SuccessResponse(models.PaginatedResponse{
 		Data: expenses, Total: total, Page: page, PageSize: pageSize,
 		TotalPages: int((total + int64(pageSize) - 1) / int64(pageSize)),
@@ -131,17 +152,75 @@ func (h *ExpenseHandler) GetSummary(c *gin.Context) {
 	userID := middleware.GetUserID(c)
 	db := database.GetDB()
 
-	type MonthlyExpense struct {
-		Month string  `json:"month"`
-		Total float64 `json:"total"`
+	rangeParam := c.DefaultQuery("range", "30d")
+
+	var groupFmt, labelFmt string
+	var since time.Time
+	now := time.Now().UTC()
+
+	switch rangeParam {
+	case "7d":
+		since = now.AddDate(0, 0, -7)
+		groupFmt = "YYYY-MM-DD"
+		labelFmt = "DD Mon"
+	case "3m":
+		since = now.AddDate(0, -3, 0)
+		groupFmt = "YYYY-MM-DD"
+		labelFmt = "DD Mon"
+	case "6m":
+		since = now.AddDate(0, -6, 0)
+		groupFmt = "YYYY-MM"
+		labelFmt = "Mon YYYY"
+	case "1y":
+		since = now.AddDate(-1, 0, 0)
+		groupFmt = "YYYY-MM"
+		labelFmt = "Mon YYYY"
+	default: // 30d
+		since = now.AddDate(0, 0, -30)
+		groupFmt = "YYYY-MM-DD"
+		labelFmt = "DD Mon"
 	}
 
-	var monthly []MonthlyExpense
-	db.Raw(`SELECT TO_CHAR(expense_date, 'YYYY-MM') as month, SUM(amount) as total
-		FROM expenses WHERE user_id = ? AND expense_date >= CURRENT_TIMESTAMP - INTERVAL '12 months'
-		GROUP BY month ORDER BY month`, userID).Scan(&monthly)
+	type SeriesPoint struct {
+		Period string  `gorm:"column:period" json:"period"`
+		Label  string  `gorm:"column:label" json:"label"`
+		Total  float64 `gorm:"column:total" json:"total"`
+	}
+	var series []SeriesPoint
+	db.Raw(`SELECT TO_CHAR(expense_date, ?) as period,
+				TO_CHAR(expense_date, ?) as label,
+				SUM(amount) as total
+			FROM expenses
+			WHERE user_id = ? AND expense_date >= ?
+			GROUP BY period, label ORDER BY period`,
+		groupFmt, labelFmt, userID, since).Scan(&series)
 
-	c.JSON(http.StatusOK, models.SuccessResponse(gin.H{"monthly": monthly}))
+	type TotalRow struct {
+		Total float64 `gorm:"column:total"`
+		Count int64   `gorm:"column:count"`
+	}
+	var totals TotalRow
+	db.Raw(`SELECT COALESCE(SUM(amount),0) as total, COUNT(*) as count
+		FROM expenses WHERE user_id = ? AND expense_date >= ?`,
+		userID, since).Scan(&totals)
+
+	type TypeBreakdown struct {
+		ExpenseType string  `gorm:"column:expense_type" json:"expense_type"`
+		Total       float64 `gorm:"column:total" json:"total"`
+	}
+	var byType []TypeBreakdown
+	db.Raw(`SELECT COALESCE(NULLIF(expense_type,''), 'Others') as expense_type, SUM(amount) as total
+		FROM expenses WHERE user_id = ? AND expense_date >= ?
+		GROUP BY expense_type ORDER BY total DESC`,
+		userID, since).Scan(&byType)
+
+	c.JSON(http.StatusOK, models.SuccessResponse(gin.H{
+		"total_amount": totals.Total,
+		"count":        totals.Count,
+		"series":       series,
+		"by_type":      byType,
+		"range":        rangeParam,
+	}))
 }
 
 func (h *ExpenseHandler) GetDocuments(c *gin.Context) {
@@ -178,14 +257,13 @@ func (h *ExpenseHandler) UploadDocument(c *gin.Context) {
 	}
 	defer file.Close()
 
-	contentType := header.Header.Get("Content-Type")
 	ext := strings.ToLower(filepath.Ext(header.Filename))
-	if contentType != "application/pdf" && ext != ".pdf" {
-		c.JSON(http.StatusBadRequest, models.ErrorResponse("Only PDF files are allowed"))
+	if !isAllowedExpenseFileType(ext) {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse("Only PDF, JPG, PNG, GIF, WebP, and HEIC files are allowed"))
 		return
 	}
-	if header.Size > 10<<20 {
-		c.JSON(http.StatusBadRequest, models.ErrorResponse("File too large (max 10 MB)"))
+	if header.Size > 20<<20 {
+		c.JSON(http.StatusBadRequest, models.ErrorResponse("File too large (max 20 MB)"))
 		return
 	}
 
@@ -272,10 +350,11 @@ func (h *ExpenseHandler) ViewDocument(c *gin.Context) {
 	}
 
 	if len(doc.FileData) > 0 {
-		log.Printf("[ViewDocument] doc %s: serving %d bytes from DB", docID, len(doc.FileData))
+		mimeType := mimeTypeForFileExt(strings.ToLower(filepath.Ext(doc.FileName)))
+		log.Printf("[ViewDocument] doc %s: serving %d bytes from DB mime=%s", docID, len(doc.FileData), mimeType)
 		c.Header("Content-Disposition", fmt.Sprintf(`%s; filename="%s"`, disposition, doc.FileName))
 		c.Header("Content-Length", fmt.Sprintf("%d", len(doc.FileData)))
-		c.Data(http.StatusOK, "application/pdf", doc.FileData)
+		c.Data(http.StatusOK, mimeType, doc.FileData)
 		return
 	}
 
@@ -295,8 +374,42 @@ func (h *ExpenseHandler) ViewDocument(c *gin.Context) {
 		c.JSON(http.StatusNotFound, models.ErrorResponse("File not found on disk — please re-upload this document"))
 		return
 	}
+	mimeType := mimeTypeForFileExt(strings.ToLower(filepath.Ext(doc.FileName)))
 	c.Header("Content-Disposition", fmt.Sprintf(`%s; filename="%s"`, disposition, doc.FileName))
-	c.Data(http.StatusOK, "application/pdf", data)
+	c.Data(http.StatusOK, mimeType, data)
+}
+
+// isAllowedExpenseFileType returns true for PDF and common image extensions.
+func isAllowedExpenseFileType(ext string) bool {
+	switch ext {
+	case ".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".bmp", ".tiff":
+		return true
+	}
+	return false
+}
+
+// mimeTypeForFileExt maps a lowercase file extension to its MIME type.
+func mimeTypeForFileExt(ext string) string {
+	switch ext {
+	case ".pdf":
+		return "application/pdf"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".png":
+		return "image/png"
+	case ".gif":
+		return "image/gif"
+	case ".webp":
+		return "image/webp"
+	case ".heic", ".heif":
+		return "image/heif"
+	case ".bmp":
+		return "image/bmp"
+	case ".tiff":
+		return "image/tiff"
+	default:
+		return "application/octet-stream"
+	}
 }
 
 // ============================================================

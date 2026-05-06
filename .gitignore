@@ -20,11 +20,14 @@ build/
 
 # Go build artifacts
 *.exe
+*.exe~
 *.dll
 *.so
 *.dylib
 *.test
 coverage.out
+backend/fleet-server
+backend/main
 
 # Uploaded runtime files
 uploads/*

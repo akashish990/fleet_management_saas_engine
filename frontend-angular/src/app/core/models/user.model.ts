@@ -16,6 +16,9 @@ export interface User {
   role_id: number | null;
   role?: Role;
   permissions?: Record<string, boolean>;
+  country?: string;
+  timezone?: string;
+  language?: string;
   created_at?: string;
   updated_at?: string;
   is_active?: boolean;

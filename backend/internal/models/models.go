@@ -257,7 +257,9 @@ type Vehicle struct {
 	DeletedAt          *time.Time `gorm:"index" json:"deleted_at,omitempty"`
 
 	// Virtual fields
-	LastPosition *VehicleLastPosition `gorm:"-" json:"last_position,omitempty"`
+	LastPosition     *VehicleLastPosition `gorm:"-" json:"last_position,omitempty"`
+	DriverName       string               `gorm:"-" json:"driver_name,omitempty"`
+	AssignedDriverID *uint                `gorm:"-" json:"assigned_driver_id,omitempty"`
 }
 
 func (Vehicle) TableName() string { return "vehicles" }
@@ -626,6 +628,7 @@ type Expense struct {
 	InvoiceNumber string `gorm:"size:100" json:"invoice_number"`
 
 	Documents []ExpenseDocument `gorm:"foreignKey:ExpenseID" json:"documents,omitempty"`
+	DocCount  int64             `gorm:"-" json:"doc_count"`
 	CreatedAt time.Time         `json:"created_at"`
 	UpdatedAt time.Time         `json:"updated_at"`
 }

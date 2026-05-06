@@ -43,6 +43,7 @@ export interface Vehicle {
   driver?: { id: number; first_name: string; last_name: string };
   last_position?: VehicleLastPosition;
   driver_name?: string;
+  assigned_driver_id?: number;
   distance_today_km?: number;
   odometer_m?: number;
   insurance_number?: string;

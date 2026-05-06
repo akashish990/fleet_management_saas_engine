@@ -27,6 +27,7 @@ func main() {
 	if db == nil {
 		log.Fatal("Failed to connect to database")
 	}
+	database.RunMigrations(db)
 
 	// Start WebSocket hub
 	go ws.Hub.Run()

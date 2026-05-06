@@ -619,11 +619,30 @@ type Expense struct {
 	ApprovedBy     *uint            `json:"approved_by"`
 	ApprovedAt     *time.Time       `json:"approved_at"`
 	Notes          string           `gorm:"type:text" json:"notes"`
-	CreatedAt      time.Time        `json:"created_at"`
-	UpdatedAt      time.Time        `json:"updated_at"`
+	// Enhanced fields
+	ExpenseType   string `gorm:"size:50" json:"expense_type"`
+	Location      string `gorm:"size:500" json:"location"`
+	RecipientType string `gorm:"size:50" json:"recipient_type"`
+	InvoiceNumber string `gorm:"size:100" json:"invoice_number"`
+
+	Documents []ExpenseDocument `gorm:"foreignKey:ExpenseID" json:"documents,omitempty"`
+	CreatedAt time.Time         `json:"created_at"`
+	UpdatedAt time.Time         `json:"updated_at"`
 }
 
 func (Expense) TableName() string { return "expenses" }
+
+type ExpenseDocument struct {
+	ID         uint      `gorm:"primaryKey" json:"id"`
+	ExpenseID  uint      `gorm:"not null;index" json:"expense_id"`
+	FileName   string    `gorm:"size:300;not null" json:"file_name"`
+	FilePath   string    `gorm:"size:500;default:''" json:"file_path"`
+	FileSize   int64     `gorm:"default:0" json:"file_size"`
+	FileData   []byte    `gorm:"type:bytea" json:"-"`
+	UploadedAt time.Time `gorm:"default:CURRENT_TIMESTAMP" json:"uploaded_at"`
+}
+
+func (ExpenseDocument) TableName() string { return "expense_documents" }
 
 // ============================================================
 // DOCUMENTS
